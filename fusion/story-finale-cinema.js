@@ -264,7 +264,7 @@
   }
 
   const update = document.querySelector('.menuUpdateBubble');
-  if (update) update.textContent = 'Mise à jour · v0.436 · Générique : incrustations stables, sans clignotement';
+  if (update) update.textContent = 'Mise à jour · v0.437 · Générique : incrustations stables et fluides';
 
   window.SylviniaFinaleCinema = {
     src: SRC,

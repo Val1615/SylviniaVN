@@ -1,5 +1,16 @@
 # Journal · Final du Tome I
 
+## v0.437 (branche `feat/generique-v0437`)
+
+Retour de l’auteur sur la v0.436 (Fold, Chrome Android) : « ça rame et saccadé ».
+
+- Cause : le fondu cuit de la v0.436 était encodé en PNG (`toBlob`) à la taille affichée × DPR 2 (canvas de 1106×1654). Pire, `syncBg()` tourne à chaque frame et `showBg` relançait un nouveau bake tant que le précédent n’était pas fini : un encodage PNG de plus à chaque frame, soit 41 à 53 long tasks par scénario et 23 à 25 i/s à CPU x4 (4,1 s de `toBlob` sur 9,7 s de profil). Le canvas de particules était aussi à DPR 2.
+- Correctif : un seul bake par image (une image en préparation n’est plus relancée) ; plus de PNG, le canvas est affiché tel quel ; taille = taille affichée × min(DPR, 1,5), plafonnée à 1400 px ; plus de filtre de contexte ; canvas libéré quand le calque est fondu ; cache de 3 images décodées au plus ; recuisson seulement si la taille change vraiment. Calques promus réduits au strict nécessaire (plus de `translateZ`, `will-change` ni `contain` sur les couches fixes) ; particules à DPR 1,25 au plus.
+- Mesure (CPU x4, 1024×880, DPR 2,625, 14 à 20 s par scénario) : v0.436, 23 à 25 i/s, 41 à 53 long tasks par scénario. v0.437, 52 à 58 i/s, 0 à 2 long tasks, tenue à 59 i/s (la v0.435 était à 45 à 47 i/s sur les souvenirs). Mémoire JS stable (11 Mo). Détail : `perf-resume.md`.
+- Stabilité conservée (écart de luminance image par image, zone opaque) : souvenir 0,002 (0,738 en v0.435), buste 0,061 (0,055 en v0.436).
+- Fichiers d’images inchangés. Scénario, routes, choix, combats, sauvegardes `sylvinia_vn_v82`, CA et Studio inchangés.
+- Bulle de mise à jour : « v0.437 · Générique : incrustations stables et fluides ».
+
 ## v0.436 (branche `feat/generique-v0436`)
 
 Retours de l’auteur sur la v0.435 : les bustes et les souvenirs clignotaient encore un peu (le texte, lui, était stable).
