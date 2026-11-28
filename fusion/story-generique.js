@@ -9,7 +9,7 @@
   const C = window.SylviniaChronique;
   if (!D || !C) return;
 
-  const GAME_VERSION = 'v0.436';
+  const GAME_VERSION = 'v0.437';
   const STATE_KEY = 'tome1Chronicle';                     // capture versionnée, rangée à côté des flags (jamais dedans)
   const MIRROR_KEY = 'sylvinia_vn_chronique_tome1_v1';     // copie de la dernière chronique terminée (relectures de chapitre, Ma Chronique)
   const ROOT_ID = 'sylviniaGenerique';
@@ -275,8 +275,11 @@
 /* ==== Composition en trois couches : 01 course de Hylee, 02 illustrations, 03 texte et interface ==== */
 #${ROOT_ID}{isolation:isolate}
 .gq-score{position:absolute;width:0;height:0;overflow:hidden;pointer-events:none}
-.gq-course{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:#050407;isolation:isolate;transform:translateZ(0)}
-.gq-bg,.gq-veil,.gq-motes,.gq-view,.gq-cartons{isolation:isolate;transform:translateZ(0)}
+.gq-course{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:#050407;isolation:isolate}
+.gq-bg,.gq-veil,.gq-motes,.gq-view,.gq-cartons{isolation:isolate}
+.gq-bake{position:absolute;inset:0;width:100%;height:100%;display:none;pointer-events:none}
+.gq-layer.baked .gq-bake{display:block}
+.gq-layer.baked .gq-img{display:none}
 .gq-bg{z-index:1;pointer-events:none}
 .gq-veil{z-index:2}.gq-motes{z-index:3}.gq-view{z-index:4}.gq-cartons{z-index:4}.gq-opening{z-index:5}
 .gq-curtain,.gq-prelude,.gq-launch{z-index:6}.gq-gate{z-index:7}.gq-paused,.gq-quick,.gq-ctrl,.gq-confirm{z-index:8}
@@ -289,7 +292,7 @@
 .gq-warm.on{opacity:1}
 /* Course active : les illustrations deviennent des souvenirs latéraux, la course reste visible */
 #${ROOT_ID}.course-on{background:transparent}
-#${ROOT_ID}.course-on .gq-layer{inset:auto;top:5%;right:0;width:53%;height:86%;opacity:0;isolation:isolate;transform:translateZ(0);will-change:transform;contain:paint}
+#${ROOT_ID}.course-on .gq-layer{inset:auto;top:5%;right:0;width:53%;height:86%;opacity:0}
 #${ROOT_ID}.course-on .gq-layer.vis{opacity:1}
 #${ROOT_ID}.course-on .gq-fill{display:none}
 #${ROOT_ID}.course-on .gq-layer .gq-img{-webkit-mask-image:radial-gradient(ellipse 50% 50% at 52% 46%,#000 0%,#000 28%,rgba(0,0,0,.88) 48%,rgba(0,0,0,.5) 68%,rgba(0,0,0,.16) 84%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 52% 46%,#000 0%,#000 28%,rgba(0,0,0,.88) 48%,rgba(0,0,0,.5) 68%,rgba(0,0,0,.16) 84%,transparent 100%);filter:saturate(.94) brightness(1.02)}
@@ -579,23 +582,24 @@
     if (loaded.size > 14) { const first = loaded.keys().next().value; loaded.delete(first); } // libère les anciens médias
     return pr;
   }
-  const bitmaps = new Map();
-  const bakeUrls = new Map();
+  /* Fondu des bustes et des souvenirs : cuit une seule fois dans un <canvas> affiché tel quel (pas de PNG, pas de masque CSS
+     recalculé par la vidéo). Taille = taille affichée × min(DPR, 1,5), jamais le plein DPR du Fold. */
+  const bitmaps = new Map(); // petit cache d’images décodées (3 au plus)
   function loadBitmap(src) {
-    if (bitmaps.has(src)) return bitmaps.get(src);
+    if (bitmaps.has(src)) { const v = bitmaps.get(src); bitmaps.delete(src); bitmaps.set(src, v); return v; }
     const pr = new Promise((res, rej) => {
-      const im = new Image();
-      im.decoding = 'async';
+      const im = new Image(); im.decoding = 'async';
       im.onload = () => { const done = () => res(im); if (im.decode) im.decode().then(done, done); else done(); };
       im.onerror = () => rej(new Error('bitmap'));
       im.src = src;
     });
     bitmaps.set(src, pr);
+    while (bitmaps.size > 3) bitmaps.delete(bitmaps.keys().next().value);
     return pr;
   }
   function parseFocus(focus, fallback) {
     const parts = String(focus || fallback || '50% 45%').trim().split(/\s+/);
-    const num = (s, d) => { const m = String(s || '').match(/^([\d.]+)%$/); return m ? (parseFloat(m[1]) / 100) : d; };
+    const num = (t, d) => { const m = String(t || '').match(/^([\d.]+)%$/); return m ? (parseFloat(m[1]) / 100) : d; };
     return [num(parts[0], 0.5), num(parts[1], 0.45)];
   }
   function drawFitted(ctx, im, w, h, fit, pos) {
@@ -607,137 +611,92 @@
   }
   function applySpriteMask(ctx, w, h) {
     const g = ctx.createLinearGradient(0, 0, 0, h);
-    g.addColorStop(0, 'rgba(0,0,0,1)');
-    g.addColorStop(0.78, 'rgba(0,0,0,1)');
-    g.addColorStop(0.99, 'rgba(0,0,0,0)');
-    g.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.globalCompositeOperation = 'destination-in';
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, w, h);
-    ctx.globalCompositeOperation = 'source-over';
+    g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.78, 'rgba(0,0,0,1)'); g.addColorStop(0.99, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.globalCompositeOperation = 'destination-in'; ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); ctx.globalCompositeOperation = 'source-over';
   }
   function applySouvenirMask(ctx, w, h) {
-    const cx = w * 0.52, cy = h * 0.46, rx = Math.max(1, w * 0.5), ry = Math.max(1, h * 0.5);
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.scale(rx, ry);
+    ctx.save(); ctx.translate(w * 0.52, h * 0.46); ctx.scale(Math.max(1, w * 0.5), Math.max(1, h * 0.5));
     const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
-    g.addColorStop(0, 'rgba(0,0,0,1)');
-    g.addColorStop(0.42, 'rgba(0,0,0,1)');
-    g.addColorStop(0.60, 'rgba(0,0,0,0.85)');
-    g.addColorStop(0.75, 'rgba(0,0,0,0.45)');
-    g.addColorStop(0.88, 'rgba(0,0,0,0.12)');
-    g.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.globalCompositeOperation = 'destination-in';
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.arc(0, 0, 1, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
+    g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.42, 'rgba(0,0,0,1)'); g.addColorStop(0.60, 'rgba(0,0,0,0.85)');
+    g.addColorStop(0.75, 'rgba(0,0,0,0.45)'); g.addColorStop(0.88, 'rgba(0,0,0,0.12)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.globalCompositeOperation = 'destination-in'; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 1, 0, Math.PI * 2); ctx.fill(); ctx.restore();
     ctx.globalCompositeOperation = 'source-over';
   }
   function courseWantsBake() { return Boolean(P && P.root && P.root.classList.contains('course-on')); }
-  function bakeOverlay(src, kind, layer, focus) {
-    if (!src || !layer) return Promise.resolve(null);
-    const r = layer.getBoundingClientRect();
-    if (r.width < 8 || r.height < 8) return Promise.resolve(null);
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
-    const key = src + '|' + (kind || '') + '|' + w + 'x' + h + '|' + (focus || '');
-    if (bakeUrls.has(key)) return Promise.resolve(bakeUrls.get(key));
-    return loadBitmap(src).then((im) => new Promise((res) => {
-      const canvas = document.createElement('canvas');
-      canvas.width = w; canvas.height = h;
-      const ctx = canvas.getContext('2d', { alpha: true });
-      if (!ctx) { res(src); return; }
-      ctx.filter = kind === 'sprite' ? 'brightness(0.98)' : 'saturate(0.94) brightness(1.02)';
-      const fit = kind === 'sprite' ? 'contain' : 'cover';
-      const pos = kind === 'sprite' ? [0.5, 1] : parseFocus(focus, '60% 45%');
-      drawFitted(ctx, im, w, h, fit, pos);
-      ctx.filter = 'none';
-      if (kind === 'sprite') applySpriteMask(ctx, w, h); else applySouvenirMask(ctx, w, h);
-      canvas.toBlob((blob) => {
-        if (!blob) { res(src); return; }
-        const url = URL.createObjectURL(blob);
-        bakeUrls.set(key, url);
-        if (bakeUrls.size > 24) {
-          const first = bakeUrls.keys().next().value;
-          const old = bakeUrls.get(first);
-          const used = P && P.layers && P.layers.some((ly) => { const i = ly.querySelector('.gq-img'); return i && i.src === old; });
-          if (!used) {
-            bakeUrls.delete(first);
-            if (old && String(old).indexOf('blob:') === 0) try { URL.revokeObjectURL(old); } catch (_e) { /* ignore */ }
-          }
-        }
-        res(url);
-      }, 'image/png');
-    })).catch(() => src);
+  function bakeCanvas(layer) {
+    let cv = layer.querySelector('.gq-bake');
+    if (!cv) { cv = document.createElement('canvas'); cv.className = 'gq-bake'; cv.setAttribute('aria-hidden', 'true'); layer.appendChild(cv); }
+    return cv;
   }
+  function bakeSize(layer) {
+    const cw = layer.offsetWidth, ch = layer.offsetHeight; if (cw < 8 || ch < 8) return null;
+    const k = Math.min(1.5, window.devicePixelRatio || 1), cap = 1400 / Math.max(cw, ch, 1);
+    const sc = Math.min(k, cap);
+    return { w: Math.max(1, Math.round(cw * sc)), h: Math.max(1, Math.round(ch * sc)) };
+  }
+  // Dessine une fois dans le canvas du calque ; résout true si le bitmap est prêt.
+  function bakeInto(layer, src, kind, focus) {
+    const sz = bakeSize(layer); if (!sz) return Promise.resolve(false);
+    return loadBitmap(src).then((im) => {
+      const cv = bakeCanvas(layer);
+      if (cv.width !== sz.w || cv.height !== sz.h) { cv.width = sz.w; cv.height = sz.h; }
+      const ctx = cv.getContext('2d', { alpha: true }); if (!ctx) return false;
+      ctx.clearRect(0, 0, sz.w, sz.h);
+      drawFitted(ctx, im, sz.w, sz.h, kind === 'sprite' ? 'contain' : 'cover', kind === 'sprite' ? [0.5, 1] : parseFocus(focus, '60% 45%'));
+      if (kind === 'sprite') applySpriteMask(ctx, sz.w, sz.h); else applySouvenirMask(ctx, sz.w, sz.h);
+      layer.dataset.bw = String(layer.offsetWidth); layer.dataset.bh = String(layer.offsetHeight);
+      return true;
+    }).catch(() => false);
+  }
+  function freeBake(layer) {
+    const cv = layer && layer.querySelector('.gq-bake');
+    if (cv && cv.width > 1) { cv.width = 1; cv.height = 1; }
+    if (layer) { layer.classList.remove('baked'); delete layer.dataset.bw; delete layer.dataset.bh; }
+  }
+  // Après un changement de taille ou d’orientation : on recuit seulement si la taille a vraiment bougé.
   function rebakeVisible() {
     const p = P; if (!p || !courseWantsBake() || !p.layers) return;
     p.layers.forEach((layer) => {
-      const img = layer.querySelector('.gq-img');
-      if (!img) return;
-      const raw = img.dataset.rawSrc || ((layer.classList.contains('vis') && p.bgSrc) || '');
-      if (!raw) return;
-      const kind = layer.classList.contains('kind-sprite') ? 'sprite' : (layer.classList.contains('kind-carte') ? 'carte' : '');
-      const focus = img.dataset.focus || '';
-      bakeOverlay(raw, kind, layer, focus).then((url) => {
-        if (!P || !url || img.dataset.rawSrc && img.dataset.rawSrc !== raw) return;
-        img.dataset.rawSrc = raw;
-        img.dataset.focus = focus;
-        layer.classList.add('baked');
-        if (img.src !== url) img.src = url;
-        img.style.animation = 'none';
-        img.style.filter = '';
-      });
+      if (!layer.classList.contains('vis')) return;
+      const img = layer.querySelector('.gq-img'); const raw = img && img.dataset.rawSrc; if (!raw) return;
+      if (layer.classList.contains('baked') && Math.abs((+layer.dataset.bw || 0) - layer.offsetWidth) < 6 && Math.abs((+layer.dataset.bh || 0) - layer.offsetHeight) < 6) return;
+      const kind = layer.classList.contains('kind-sprite') ? 'sprite' : 'carte';
+      const tok = (layer.__bk = (layer.__bk || 0) + 1);
+      bakeInto(layer, raw, kind, img.dataset.focus || '').then((ok) => { if (ok && P && layer.__bk === tok) layer.classList.add('baked'); });
     });
   }
   function showBg(src, focus, kind = '') {
     const p = P; if (!p) return;
-    if (src === p.bgSrc) return;
-    const token = ++p.bgToken;
+    if (src === p.bgSrc || (p.bgPending !== undefined && src === p.bgPending)) return; // déjà affiché, ou déjà en préparation
+    const token = ++p.bgToken; p.bgPending = src;
     const layers = p.layers; const next = layers[p.bgIdx ^ 1], cur = layers[p.bgIdx];
     const img = next.querySelector('.gq-img'), fill = next.querySelector('.gq-fill');
-    const reveal = (url, baked) => {
+    const reveal = (baked) => {
       if (!P || token !== p.bgToken) return;
-      if (url) {
-        img.dataset.rawSrc = src;
-        img.dataset.focus = focus || '';
-        img.src = url;
-        img.style.setProperty('--focus', focus || '60% 45%');
-        img.style.visibility = '';
+      if (src) {
+        img.dataset.rawSrc = src; img.dataset.focus = focus || '';
+        img.style.setProperty('--focus', focus || '60% 45%'); img.style.visibility = '';
         fill.style.backgroundImage = 'url("' + String(src).replace(/"/g, '%22') + '")';
+        if (baked) img.removeAttribute('src'); else img.src = src;
       } else {
-        delete img.dataset.rawSrc;
-        img.removeAttribute('src');
-        img.style.visibility = 'hidden';
-        fill.style.backgroundImage = 'none';
+        delete img.dataset.rawSrc; img.removeAttribute('src'); img.style.visibility = 'hidden'; fill.style.backgroundImage = 'none';
       }
-      if (!baked) { img.style.animation = 'none'; void img.offsetWidth; img.style.animation = ''; }
-      else img.style.animation = 'none';
-      next.classList.toggle('kind-sprite', kind === 'sprite');
-      next.classList.toggle('kind-carte', kind === 'carte');
-      next.classList.toggle('baked', Boolean(baked));
-      const goVis = () => {
-        if (!P || token !== p.bgToken) return;
-        next.classList.add('vis'); cur.classList.remove('vis');
-        p.bgIdx ^= 1; p.bgSrc = src; p.bgSince = p.clock;
-      };
-      if (url && img.decode) img.decode().then(goVis, goVis); else goVis();
+      if (!baked) { img.style.animation = 'none'; void img.offsetWidth; img.style.animation = ''; } // relance la dérive de caméra
+      next.classList.toggle('kind-sprite', kind === 'sprite'); next.classList.toggle('kind-carte', kind === 'carte');
+      next.classList.toggle('baked', baked);
+      next.classList.add('vis'); cur.classList.remove('vis');
+      p.bgIdx ^= 1; p.bgSrc = src; p.bgPending = undefined; p.bgSince = p.clock;
+      // l’ancien calque, une fois fondu, libère son canvas
+      setTimeout(() => { if (P === p && !cur.classList.contains('vis')) freeBake(cur); }, (T.crossfade + 0.6) * 1000);
     };
     const start = (ok) => {
       if (!P || token !== p.bgToken) return;
-      if (src && !ok) return; // asset manquant : on garde le fond valide
+      if (src && !ok) { p.bgPending = undefined; return; } // asset manquant : on garde le fond valide
+      // le calque cible doit déjà avoir sa géométrie finale (classes de genre posées avant la mesure)
+      next.classList.toggle('kind-sprite', kind === 'sprite'); next.classList.toggle('kind-carte', kind === 'carte');
       if (src && courseWantsBake()) {
-        bakeOverlay(src, kind, next, focus).then((url) => {
-          const baked = Boolean(url && String(url).indexOf('blob:') === 0);
-          reveal(url || src, baked);
-        });
-      } else {
-        next.classList.remove('baked');
-        reveal(src, false);
-      }
+        bakeInto(next, src, kind, focus).then((done) => { if (!P || token !== p.bgToken) return; if (!done) freeBake(next); reveal(done); });
+      } else { freeBake(next); reveal(false); }
     };
     if (!src) start(true); else preload(src).then(start);
   }
@@ -902,7 +861,7 @@
   /* ---- Cendres et poussières ---- */
   function sizeMotes() {
     const p = P; if (!p) return;
-    const c = p.canvas, r = Math.min(2, window.devicePixelRatio || 1);
+    const c = p.canvas, r = Math.min(1.25, window.devicePixelRatio || 1);
     const w = Math.round(window.innerWidth * r), h = Math.round(window.innerHeight * r);
     const n = lite() ? 14 : (p.orient === 'portrait' ? 46 : 30);
     if (p.moteW === w && p.moteH === h && p.motes && p.motes.length === n) return;
@@ -1154,7 +1113,7 @@
       mode, root, chronicle, opts,
       view: root.querySelector('.gq-view'), strip: root.querySelector('.gq-strip'), opening: root.querySelector('.gq-opening'),
       layers: [...root.querySelectorAll('.gq-layer')], canvas: root.querySelector('.gq-motes'), confirm: root.querySelector('.gq-confirm'),
-      orient: orientation(), clock: 0, offset: 0, phase: opts.prelude ? 'prelude' : 'opening', preStart: 0, covered: !opts.prelude && !opts.onCovered, paused: false, started: false, gain: 0, bgIdx: 0, bgToken: 0, bgSince: -99, bgSrc: undefined, blockSince: {}, devSpeed: 1, userSpeed: 1,
+      orient: orientation(), clock: 0, offset: 0, phase: opts.prelude ? 'prelude' : 'opening', preStart: 0, covered: !opts.prelude && !opts.onCovered, paused: false, started: false, gain: 0, bgIdx: 0, bgToken: 0, bgSince: -99, bgSrc: undefined, bgPending: undefined, blockSince: {}, devSpeed: 1, userSpeed: 1,
       prevMusicKey: (musicEl() && musicEl().dataset.currentKey) || '', prevMusicPaused: !musicEl() || musicEl().paused,
     };
     P.openEnd = T.openingIn + T.openingHold + (mode === 'chronique' ? -1.5 : 0);
@@ -1460,7 +1419,7 @@
   }
 
   const update = document.querySelector('.menuUpdateBubble');
-  if (update) update.textContent = 'Mise à jour · ' + GAME_VERSION + ' · Générique : incrustations stables, sans clignotement';
+  if (update) update.textContent = 'Mise à jour · ' + GAME_VERSION + ' · Générique : incrustations stables et fluides';
 
   window.SylviniaGenerique = {
     version: GAME_VERSION,

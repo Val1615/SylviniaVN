@@ -68,4 +68,4 @@ Les boucles V01 à V05 se raccordent par un fondu entre les deux lecteurs, pour 
 
 ## Incrustations stables (v0.436)
 
-Le fondu des bustes et des souvenirs est pré-rendu dans un calque bitmap, sans `mask-image` ni filtre CSS pendant l’affichage. La dérive de caméra est coupée tant que la course est visible, pour éviter qu’un masque animé scintille au-dessus de la vidéo.
+Le fondu des bustes et des souvenirs est pré-rendu une seule fois dans un `<canvas>` affiché tel quel (taille affichée × min(DPR, 1,5)), sans `mask-image` ni filtre CSS pendant l’affichage, et sans encodage PNG. La dérive de caméra est coupée tant que la course est visible, pour éviter qu’un masque animé scintille au-dessus de la vidéo.
