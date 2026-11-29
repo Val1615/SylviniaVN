@@ -18,17 +18,20 @@
   const BG_PORTE = 'finale_bg_porte_noire_plaine';
   const BG_CHAMP = 'finale_bg_champ_bataille';
 
-  const M_TENSION = 'music_tension';
+  // Refonte musicale v0.438 : une piste par grand bloc, sans relance entre deux écrans qui partagent la même clé.
+  // Prélude (c17_rassemblement → c17_feu_5, choix de regard compris) : une seule ambiance oppressante.
+  // Arbitrage éditorial proposé (fonction narrative, pas d’écoute comparative), soumis à validation de l’auteur.
   const M_HORREUR = 'music_c10_horreur';
-  const M_PORTAIL = 'music_c10_group_portal';
-  const M_AMANEA = 'music_c13i_amanea_reine_noire';
-  const M_COMBAT = 'music_c3_combat_ombres';
-  const M_DUEL = 'music_duel';
+  // « Thème Sylvinia, trailer edit » (fichier de l’auteur, copié à l’identique) : de c17_assaut à c17_regard_tia_3,
+  // adieux et choix compris. Fichier et codex : fusion/story-finale-media.js.
+  const M_TRAILER = 'music_finale_sylvinia_trailer';
   const M_TRAGEDIE = 'music_c10_amanea';
-  // « Amanea, Final destination » (OST fournie par l’auteur, copiée à l’identique) : de la bascule du duel
-  // (Puissance révélée, c17_revelation) jusqu’à la fin du Chapitre XVII. Le Game Over garde M_TRAGEDIE.
-  // Fichier et codex : fusion/story-finale-media.js.
+  // « Amanea, Final destination » (OST fournie par l’auteur, copiée à l’identique) : dès la moisson des âmes
+  // (c17_moisson) jusqu’à la fin du Chapitre XVII. Le Game Over garde M_TRAGEDIE.
   const M_FINAL_AMANEA = 'music_finale_amanea';
+  // Première phase du duel S04 (c17_valurn_surgit → c17_m3) : continuité recommandée avec Amanea, Final destination.
+  // Si l’auteur préfère un thème distinct pour cette phase, il suffit de changer cette constante.
+  const M_DUEL_S04 = M_FINAL_AMANEA;
 
   const hyleeShaken = ['hylee', 'hylee2_sad', 'left'];
   const hylee = ['hylee', 'hylee2_determined', 'left'];
@@ -63,7 +66,7 @@
   const calc = (step) => window.SylviniaFinaleDuels ? window.SylviniaFinaleDuels.calc('s04', step) : { valurn: 10, amanea: 10, power: 0, temps: 0 };
   const RESET_S04 = { s04M1: null, s04M2: null, s04M3: null, s04M4: null, s04M5: null, s04Qte: null };
   const ds = (sub, text, next, chars, step, extra = {}) => ({
-    ...scene(sub, BG_PORTE, step >= 4 ? M_FINAL_AMANEA : M_DUEL, 'Narrateur', text, next, chars), fduel: 's04', fstep: step, pov: 'valurn', ...extra,
+    ...scene(sub, BG_PORTE, step >= 4 ? M_FINAL_AMANEA : M_DUEL_S04, 'Narrateur', text, next, chars), fduel: 's04', fstep: step, pov: 'valurn', ...extra,
   });
   const dsNext = (sub, text, step, chars, ok, test) => {
     const o = ds(sub, text, null, chars, step);
@@ -86,7 +89,7 @@
 
     // S02 · Avant la marche : un regard (flag s02Regard)
     c17_choix_regard: {
-      ...scene('Un instant avant la marche', BG_AKUHN, M_TENSION, 'Narrateur',
+      ...scene('Un instant avant la marche', BG_AKUHN, M_HORREUR, 'Narrateur',
         `Les officiers se dispersent. Hylee a une seconde pour elle avant que la colonne ne s’ébranle.`,
         null, [hylee, remerii]),
       choices: [
@@ -94,14 +97,14 @@
         { label: 'Rester près de Remerii', next: 'c17_regard_remerii', flags: { s02Regard: 'remerii' } },
       ],
     },
-    c17_regard_demendras: scene('Le conseiller', BG_AKUHN, M_TENSION, 'Narrateur',
+    c17_regard_demendras: scene('Le conseiller', BG_AKUHN, M_HORREUR, 'Narrateur',
       `Démendras ne regarde pas les visages. Il replie la carte avec une lenteur exacte, coin contre coin, comme on referme un livre dont on connaît déjà la fin. Ses lunettes renvoient un instant le ciel couvert ; son masque, lui, ne laisse rien paraître.
 
 Quand il passe près d’elle, il ne s’arrête pas. Il incline à peine la tête, un salut poli, presque distrait, puis rejoint l’Impératrice.
 
 Hylee garde de cette seconde une impression qu’elle ne sait pas nommer. Celle d’avoir été comptée.`,
       'c17_marche', [hylee]),
-    c17_regard_remerii: scene('Derrière moi', BG_AKUHN, M_TENSION, 'Narrateur',
+    c17_regard_remerii: scene('Derrière moi', BG_AKUHN, M_HORREUR, 'Narrateur',
       `Remerii ne dit rien d’abord. Elle vérifie les sangles du sac d’Hylee, puis la boucle de sa cape, puis l’étoile à son cou, comme si chaque geste pouvait encore retarder la marche.
 
 « Tu restes derrière moi, dit-elle enfin. Quoi qu’il arrive. »
@@ -111,7 +114,7 @@ Hylee hoche la tête. Elle ne sait pas encore à quel point cette promesse va pe
 
     // S02 · Après « Je reviendrai » (flag s02Adieu, rappelé au Chapitre XVIII et dans l’Épilogue)
     c17_choix_adieu: {
-      ...scene('Ce qu’elle n’a pas dit', BG_PORTE, M_COMBAT, 'Narrateur',
+      ...scene('Ce qu’elle n’a pas dit', BG_PORTE, M_TRAILER, 'Narrateur',
         `Il lui reste le goût du baiser, et une phrase qu’elle n’a pas eu le temps de dire.`,
         null, [hyleeShaken]),
       choices: [
@@ -119,10 +122,10 @@ Hylee hoche la tête. Elle ne sait pas encore à quel point cette promesse va pe
         { label: 'Murmurer son nom, trop tard', next: 'c17_adieu_peur', flags: { s02Adieu: 'peur' } },
       ],
     },
-    c17_adieu_confiance: scene('Je reviendrai', BG_PORTE, M_COMBAT, 'Narrateur',
+    c17_adieu_confiance: scene('Je reviendrai', BG_PORTE, M_TRAILER, 'Narrateur',
       `Les doigts d’Hylee se referment sur le pendentif. Je reviendrai. Elle se répète les deux mots jusqu’à ce qu’ils couvrent le fracas, jusqu’à ce qu’ils deviennent un rythme, quelque chose à quoi s’accrocher quand tout le reste se dérobe.`,
       'c17_bouclier', [hyleeShaken, saidin]),
-    c17_adieu_peur: scene('Un nom dans le tumulte', BG_PORTE, M_COMBAT, 'Narrateur',
+    c17_adieu_peur: scene('Un nom dans le tumulte', BG_PORTE, M_TRAILER, 'Narrateur',
       `« Remerii… »
 
 Le nom se perd dans le tumulte. Hylee la regarde partir sans elle, ce nom qu’elle n’a pas crié à temps au bord des lèvres, et la peur qui lui serre la gorge prend la forme exacte d’un regret.`,

@@ -23,18 +23,25 @@
 
   const M_TENSION = 'music_tension';
   const M_HORREUR = 'music_c10_horreur';
+  // Refonte musicale v0.438 : une piste par grand bloc, sans relance entre deux écrans qui partagent la même clé.
+  // « Storm Without You » : toute la survie de Draven, Lineva et la grotte comprises (c18_dp_intro → c18_effondrement_4),
+  // puis la chute de Remerii jusqu’au carton de fin de chapitre (c18_remerii_tombe → c18_fin), sans relance à Al’Gratal.
   const M_DRAVEN = 'music_draven_storm';
-  const M_LINEVA = 'music_draven_bond';
-  const M_PLAINTE = 'music_c11_complainte';
+  // « Bond » : la découverte de Draven par Remerii, le dernier hommage et l’adieu (c18_remerii_draven → c18_s06_fin).
+  const M_BOND = 'music_draven_bond';
+  // Complainte instrumentale : thème d’Amanea et de Tia, réservé au deuil des sœurs Farae (c18_ip_intro → c18_etreinte_2).
+  // La version chantée (music_c11_complainte) et le thème de rencontre d’Iriana (music_iriana) ne sont plus utilisés ici.
+  // Les Game Over S06 à S08 gardent cette piste en attendant l’arbitrage de l’auteur.
   const M_PLAINTE_I = 'music_c11_complainte_instru';
+  // « L’Héritage empoisonné » (fichier de l’auteur, copié à l’identique) : nouveau thème d’Alamma, de c18_ip_portail
+  // à c18_s07_fin, sauf l’interlude du pacte (c18_pacte_valurn → c18_pacte_valurn_6, M_VALURN).
+  const M_HERITAGE = 'music_finale_heritage_empoisonne';
   // « Ensemble » (OST fournie par l’auteur) : tout le combat contre Bhaal, de son apparition au dragon de glace.
   // Le souvenir de la leçon d’Arcane garde sa musique (M_SOURCE).
   const M_BHAAL = 'music_finale_ensemble';
-  const M_IRIANA = 'music_iriana';
   const M_VALURN = 'music_c8_valurn_pacte';
   const M_BLIZZARD = M_BHAAL;
   const M_SOURCE = 'music_c6_nuit_etoiles';
-  const M_ALGRATAL = 'music_algratal';
 
   // Hylee garde ses sprites habituels jusqu’à la canalisation ; ensuite, aucune silhouette tant que la forme finale n’a pas de sprite.
   const hylee = ['hylee', 'hylee2_determined', 'left'];
@@ -107,8 +114,9 @@
   const pick = (key, texts) => () => texts[flags()[key]] || Object.values(texts)[0];
 
   // Fin d’une perspective facultative : carton temporel, retour automatique vers S08.
-  const branchEnd = (sub, text, chars = [], bg = BG_PORTE) => {
-    const o = scene(sub, bg, M_TENSION, 'Narrateur', text, null, chars);
+  // music : la piste de la branche se prolonge sur ce dernier écran (par défaut, Tension).
+  const branchEnd = (sub, text, chars = [], bg = BG_PORTE, music = M_TENSION) => {
+    const o = scene(sub, bg, music, 'Narrateur', text, null, chars);
     if (bg !== BG_PORTE) o.hideChars = true;
     Object.defineProperty(o, 'choices', {
       enumerable: true, configurable: true,
@@ -166,7 +174,7 @@ Loin du portail, l’Amiral de Forthaven se bat encore. Cette nuit, c’est à t
       }),
       'c18_pere', [dravenSoot]),
     c18_dp_lineva: {
-      ...scene('Point de vue · Draven', BG_CREVASSE, M_LINEVA, 'Narrateur',
+      ...scene('Point de vue · Draven', BG_CREVASSE, M_DRAVEN, 'Narrateur',
         `La voix grésille encore. Il a une seconde. Une seule.`,
         null, [dravenLineva]),
       pov: 'draven',
@@ -176,7 +184,7 @@ Loin du portail, l’Amiral de Forthaven se bat encore. Cette nuit, c’est à t
         { label: 'Lui dire qu’il est fier d’elle', next: 'c18_je_rentre', flags: { s06LinevaWords: 'fierte' } },
       ],
     },
-    c18_dp_echo: scene('Point de vue · Draven', BG_CREVASSE, M_LINEVA, 'Narrateur',
+    c18_dp_echo: scene('Point de vue · Draven', BG_CREVASSE, M_DRAVEN, 'Narrateur',
       () => (flags().chapter4DComplete ? 'Derrière la voix, il devine la maison. Il revoit la cour de Forthaven, la lame d’entraînement trop lourde pour elle, son menton levé malgré tout.\n\n' : '') + ({
         mere: `Avant que le parchemin ne se taise, il ajoute, plus bas :
 
@@ -222,7 +230,7 @@ La manœuvre de la grotte n’aura jamais lieu.`),
       `Le coup glisse sur la roche. La voûte tremble, gronde… et tient. Les morts referment le cercle avant qu’il ne puisse frapper de nouveau.
 
 La horde passe, et la grotte reste debout.`),
-    c18_dp_adieu: scene('Point de vue · Draven', BG_CREVASSE, M_PLAINTE_I, 'Narrateur',
+    c18_dp_adieu: scene('Point de vue · Draven', BG_CREVASSE, M_BOND, 'Narrateur',
       () => {
         const words = {
           promesse: 'Ses derniers mots à Lineva étaient une promesse. Il a laissé à d’autres le soin de la tenir.',
@@ -234,21 +242,21 @@ La horde passe, et la grotte reste debout.`),
       'c18_s06_fin', [dravenSoot]),
     c18_s06_fin: branchEnd('Pendant ce temps', `Pendant ce temps, face au portail…
 
-Remerii laisse Draven à son dernier silence et rejoint les siens. Là-bas, la nuit bascule.`, [remeriiSad]),
+Remerii laisse Draven à son dernier silence et rejoint les siens. Là-bas, la nuit bascule.`, [remeriiSad], BG_PORTE, M_BOND),
 
     // ───── S07 · Iriana (facultatif) ─────
-    c18_ip_intro: scene('Pendant ce temps', BG_PORTE, M_IRIANA, 'Narrateur',
+    c18_ip_intro: scene('Pendant ce temps', BG_PORTE, M_PLAINTE_I, 'Narrateur',
       `Pendant ce temps, près du corps d’Amanea…
 
 Iriana et Tia ont couru jusqu’au bout de la nuit. Cette nuit, c’est à travers les yeux d’Iriana qu’elle se vit, et ce sont ses gestes qui la décident.`,
       'c18_trop_tard', [irianaStern]),
-    c18_ip_portail: scene('Pendant ce temps', BG_PORTE, M_IRIANA, 'Narrateur',
+    c18_ip_portail: scene('Pendant ce temps', BG_PORTE, M_HERITAGE, 'Narrateur',
       `Plus tard, le portail s’ouvre. Dans le chaos qui suit, quand chacun cherche à fuir ou à se battre, Iriana s’éloigne seule, sans un mot.
 
 Elle sait qui l’attend devant la faille.`,
       'c18_alamma', [irianaStern]),
     c18_ip_maitrise: {
-      ...duelScene('s07', 0, 'Duel · La signature d’Alamma', BG_PORTE, M_IRIANA,
+      ...duelScene('s07', 0, 'Duel · La signature d’Alamma', BG_PORTE, M_HERITAGE,
         `L’air se resserre autour d’Iriana. Ce sort porte la signature de son père : elle l’a vu se tisser cent fois dans les livres de son enfance.`,
         null, [irianaStern], { fintro: true }),
       choices: [
@@ -257,7 +265,7 @@ Elle sait qui l’attend devant la faille.`,
         { label: 'Attendre qu’il frappe le premier', next: 'c18_ip_maitrise_r', flags: { s07Maitrise: 'attendre' } },
       ],
     },
-    c18_ip_maitrise_r: duelScene('s07', 1, 'Duel · La signature d’Alamma', BG_PORTE, M_IRIANA,
+    c18_ip_maitrise_r: duelScene('s07', 1, 'Duel · La signature d’Alamma', BG_PORTE, M_HERITAGE,
       pick('s07Maitrise', {
         lire: 'Ses doigts tracent le contre-glyphe à l’envers, comme il le lui avait appris sans le savoir. L’étreinte se dénoue. Alamma hausse un sourcil : sa fille vient de le surprendre, et son emprise a reculé.',
         frapper: 'Un trait d’Arcane pure jaillit de sa paume. Alamma le dévie d’un revers, mais il a dû le dévier. Iriana gagne un pas, puis un autre.',
@@ -265,7 +273,7 @@ Elle sait qui l’attend devant la faille.`,
       }),
       'c18_ip_domination', [irianaStern]),
     c18_ip_domination: {
-      ...duelScene('s07', 2, 'Duel · Domination', BG_PORTE, M_IRIANA,
+      ...duelScene('s07', 2, 'Duel · Domination', BG_PORTE, M_HERITAGE,
         `Le troisième sort ne lui laisse rien à briser. Il tombe sur elle de tout son poids ; l’air se fissure autour d’elle. Son père n’a même pas levé la voix. Il lui reste un fil.`,
         null, [irianaTroubled]),
       choices: [
@@ -274,7 +282,7 @@ Elle sait qui l’attend devant la faille.`,
         { label: 'Lâcher prise pour reprendre souffle', next: 'c18_ip_domination_r', flags: { s07Garde: 'lacher' } },
       ],
     },
-    c18_ip_domination_r: withNext(duelScene('s07', 3, 'Duel · Domination', BG_PORTE, M_IRIANA,
+    c18_ip_domination_r: withNext(duelScene('s07', 3, 'Duel · Domination', BG_PORTE, M_HERITAGE,
       pick('s07Garde', {
         esprit: 'Elle replie ce qui lui reste d’Arcane au creux de sa poitrine, minuscule, têtu. Il peut l’écraser. Il ne peut pas le trouver.',
         regard: 'Elle lève les yeux vers lui. Elle ne gagnera pas ce duel-là, pas maintenant, mais elle ne lui donnera pas la satisfaction de baisser la tête.',
@@ -282,17 +290,17 @@ Elle sait qui l’attend devant la faille.`,
       }),
       null, [irianaTroubled]), 'c18_pacte_valurn', () => (calc('s07', 3).arcane <= 0 ? 'c18_ip_gameover_brisee' : null)),
     c18_ip_flux: {
-      ...duelScene('s07', 4, 'Pivot · Le flux de Valurn', BG_PORTE, M_IRIANA,
+      ...duelScene('s07', 4, 'Pivot · Le flux de Valurn', BG_PORTE, M_HERITAGE,
         `Le fragment de Valurn coule en elle : Ombre, Chaos, Mort. Il faut l’accueillir sans le saisir, avant qu’il ne la déchire.`,
         null, [irianaTroubled], { freveal: 'chaos', fprev: 3 }),
       fqte: { label: 'Stabiliser le flux', ms: () => 4500 + calc('s07', 3).arcane * 400 + (flags().s07Garde === 'esprit' ? 1000 : 0), fail: 'c18_ip_gameover_chaos' },
       choices: [{ label: '⚡ Ouvrir l’Arcane au flux', next: 'c18_ip_flux_r', flags: { s07Flux: 'accord' }, best: true }],
     },
-    c18_ip_flux_r: duelScene('s07', 5, 'Pivot · Le flux de Valurn', BG_PORTE, M_IRIANA,
+    c18_ip_flux_r: duelScene('s07', 5, 'Pivot · Le flux de Valurn', BG_PORTE, M_HERITAGE,
       `Elle ne saisit rien. Elle laisse la chose trouver sa place, comme une eau trouve sa pente. Le halo sombre s’adoucit et se modèle à son Arcane. La douleur reste, mais elle a une forme. L’emprise de son père vient de se fendre.`,
       'c18_peu_importe', [irianaTroubled]),
     c18_ip_renversement: {
-      ...duelScene('s07', 6, 'Duel · Renversement', BG_PORTE, M_IRIANA,
+      ...duelScene('s07', 6, 'Duel · Renversement', BG_PORTE, M_HERITAGE,
         `Il recule vers la faille. Ombre, Chaos et Mort répondent à sa main. Encore un pas, et il sera hors d’atteinte.`,
         null, [irianaStern]),
       get choices() {
@@ -305,7 +313,7 @@ Elle sait qui l’attend devant la faille.`,
         return list;
       },
     },
-    c18_ip_renversement_r: duelScene('s07', 7, 'Duel · Renversement', BG_PORTE, M_IRIANA,
+    c18_ip_renversement_r: duelScene('s07', 7, 'Duel · Renversement', BG_PORTE, M_HERITAGE,
       () => `${({
         question: '« Le pacte ! crie-t-elle. Dis-moi comment le briser ! »\n\nAlamma la regarde, et pour la première fois, il hésite. Il ne répond pas.',
         mort: 'Le trait mortifère part plus vite que sa pensée. Alamma l’arrête d’un mur d’énergie, mais le mur se fend, et lui avec, d’un pouce.',
@@ -324,7 +332,7 @@ Quand le fragment de Valurn arrive enfin, il ne trouve plus personne pour l’ac
 Alamma la regarde tomber sans un mot. Puis il se retourne vers le portail.`),
     c18_s07_fin: branchEnd('Pendant ce temps', `Pendant ce temps, face au portail…
 
-Ce qu’Iriana laisse derrière elle continue sans elle. Là-bas, la nuit bascule, et le récit rejoint ceux qui s’y tiennent encore.`, [], 'c18_cg_s07_24_la_foret_sans_iriana'),
+Ce qu’Iriana laisse derrière elle continue sans elle. Là-bas, la nuit bascule, et le récit rejoint ceux qui s’y tiennent encore.`, [], 'c18_cg_s07_24_la_foret_sans_iriana', M_HERITAGE),
 
     // ───── S08 · Remerii, Hylee, Bhaal (obligatoire) ─────
     c18_bh_blizzard: {
@@ -429,7 +437,7 @@ Il franchit le portail. Derrière lui, l’Ombre se déverse sur Medig.`),
 Bhaal franchit la tempête morte et passe le portail.`),
 
     c18_fin: {
-      ...scene('Fin du Chapitre XVIII', BG_ALGRATAL, M_ALGRATAL, 'Narrateur',
+      ...scene('Fin du Chapitre XVIII', BG_ALGRATAL, M_DRAVEN, 'Narrateur',
         `Fin du Chapitre XVIII · Début de la fin.`, null, [hyleeF('calme', 'center')]),
       chapterEnd: true,
       get choices() {

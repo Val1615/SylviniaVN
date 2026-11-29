@@ -18,7 +18,9 @@
   const BG_CHAMP = 'finale_bg_champ_bataille';
   const M_CONSEIL = 'music_c14_council_v0340';
   const M_CHAMBRE = 'music_c13g_une_nuit_soft';
-  const M_REINE = 'music_c13i_amanea_reine_noire';
+  // « Chute d’une Farae » (fichier de l’auteur, copié à l’identique) : le seul point de vue d’Allenna
+  // (c19_allenna → c19_serment_6). Fichier et codex : fusion/story-finale-media.js.
+  const M_CHUTE = 'music_finale_chute_farae';
   const M_END = 'music_end';
 
   const saidinDown = ['saidin', 'saidin_downcast', 'right'];
@@ -157,5 +159,5 @@ L’histoire continue dans le Tome II.`;
     String(id).startsWith('c19_') ? 'Chapitre XIX · ' + chapter : previousLabel(id);  // « XIX » sert seulement au rangement de l’interface (carte ch19).
 
   const update = document.querySelector('.menuUpdateBubble');
-  if (update) update.textContent = 'Mise à jour · v0.437 · Générique : incrustations stables et fluides';
+  if (update) update.textContent = 'Mise à jour · v0.438 · Refonte musicale du final et souvenir de la Source';
 })();

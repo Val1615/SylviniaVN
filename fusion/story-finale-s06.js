@@ -23,18 +23,25 @@
 
   const M_TENSION = 'music_tension';
   const M_HORREUR = 'music_c10_horreur';
+  // Refonte musicale v0.438 : une piste par grand bloc, sans relance entre deux écrans qui partagent la même clé.
+  // « Storm Without You » : toute la survie de Draven, Lineva et la grotte comprises (c18_dp_intro → c18_effondrement_4),
+  // puis la chute de Remerii jusqu’au carton de fin de chapitre (c18_remerii_tombe → c18_fin), sans relance à Al’Gratal.
   const M_DRAVEN = 'music_draven_storm';
-  const M_LINEVA = 'music_draven_bond';
-  const M_PLAINTE = 'music_c11_complainte';
+  // « Bond » : la découverte de Draven par Remerii, le dernier hommage et l’adieu (c18_remerii_draven → c18_s06_fin).
+  const M_BOND = 'music_draven_bond';
+  // Complainte instrumentale : thème d’Amanea et de Tia, réservé au deuil des sœurs Farae (c18_ip_intro → c18_etreinte_2).
+  // La version chantée (music_c11_complainte) et le thème de rencontre d’Iriana (music_iriana) ne sont plus utilisés ici.
+  // Les Game Over S06 à S08 gardent cette piste en attendant l’arbitrage de l’auteur.
   const M_PLAINTE_I = 'music_c11_complainte_instru';
+  // « L’Héritage empoisonné » (fichier de l’auteur, copié à l’identique) : nouveau thème d’Alamma, de c18_ip_portail
+  // à c18_s07_fin, sauf l’interlude du pacte (c18_pacte_valurn → c18_pacte_valurn_6, M_VALURN).
+  const M_HERITAGE = 'music_finale_heritage_empoisonne';
   // « Ensemble » (OST fournie par l’auteur) : tout le combat contre Bhaal, de son apparition au dragon de glace.
   // Le souvenir de la leçon d’Arcane garde sa musique (M_SOURCE).
   const M_BHAAL = 'music_finale_ensemble';
-  const M_IRIANA = 'music_iriana';
   const M_VALURN = 'music_c8_valurn_pacte';
   const M_BLIZZARD = M_BHAAL;
   const M_SOURCE = 'music_c6_nuit_etoiles';
-  const M_ALGRATAL = 'music_algratal';
 
   // Hylee garde ses sprites habituels jusqu’à la canalisation ; ensuite, aucune silhouette tant que la forme finale n’a pas de sprite.
   const hylee = ['hylee', 'hylee2_determined', 'left'];
@@ -107,8 +114,9 @@
   const pick = (key, texts) => () => texts[flags()[key]] || Object.values(texts)[0];
 
   // Fin d’une perspective facultative : carton temporel, retour automatique vers S08.
-  const branchEnd = (sub, text, chars = [], bg = BG_PORTE) => {
-    const o = scene(sub, bg, M_TENSION, 'Narrateur', text, null, chars);
+  // music : la piste de la branche se prolonge sur ce dernier écran (par défaut, Tension).
+  const branchEnd = (sub, text, chars = [], bg = BG_PORTE, music = M_TENSION) => {
+    const o = scene(sub, bg, music, 'Narrateur', text, null, chars);
     if (bg !== BG_PORTE) o.hideChars = true;
     Object.defineProperty(o, 'choices', {
       enumerable: true, configurable: true,
@@ -166,7 +174,7 @@ Loin du portail, l’Amiral de Forthaven se bat encore. Cette nuit, c’est à t
       }),
       'c18_pere', [dravenSoot]),
     c18_dp_lineva: {
-      ...scene('Point de vue · Draven', BG_CREVASSE, M_LINEVA, 'Narrateur',
+      ...scene('Point de vue · Draven', BG_CREVASSE, M_DRAVEN, 'Narrateur',
         `La voix grésille encore. Il a une seconde. Une seule.`,
         null, [dravenLineva]),
       pov: 'draven',
@@ -176,7 +184,7 @@ Loin du portail, l’Amiral de Forthaven se bat encore. Cette nuit, c’est à t
         { label: 'Lui dire qu’il est fier d’elle', next: 'c18_je_rentre', flags: { s06LinevaWords: 'fierte' } },
       ],
     },
-    c18_dp_echo: scene('Point de vue · Draven', BG_CREVASSE, M_LINEVA, 'Narrateur',
+    c18_dp_echo: scene('Point de vue · Draven', BG_CREVASSE, M_DRAVEN, 'Narrateur',
       () => (flags().chapter4DComplete ? 'Derrière la voix, il devine la maison. Il revoit la cour de Forthaven, la lame d’entraînement trop lourde pour elle, son menton levé malgré tout.\n\n' : '') + ({
         mere: `Avant que le parchemin ne se taise, il ajoute, plus bas :
 
@@ -222,7 +230,7 @@ La manœuvre de la grotte n’aura jamais lieu.`),
       `Le coup glisse sur la roche. La voûte tremble, gronde… et tient. Les morts referment le cercle avant qu’il ne puisse frapper de nouveau.
 
 La horde passe, et la grotte reste debout.`),
-    c18_dp_adieu: scene('Point de vue · Draven', BG_CREVASSE, M_PLAINTE_I, 'Narrateur',
+    c18_dp_adieu: scene('Point de vue · Draven', BG_CREVASSE, M_BOND, 'Narrateur',
       () => {
         const words = {
           promesse: 'Ses derniers mots à Lineva étaient une promesse. Il a laissé à d’autres le soin de la tenir.',
@@ -234,21 +242,21 @@ La horde passe, et la grotte reste debout.`),
       'c18_s06_fin', [dravenSoot]),
     c18_s06_fin: branchEnd('Pendant ce temps', `Pendant ce temps, face au portail…
 
-Remerii laisse Draven à son dernier silence et rejoint les siens. Là-bas, la nuit bascule.`, [remeriiSad]),
+Remerii laisse Draven à son dernier silence et rejoint les siens. Là-bas, la nuit bascule.`, [remeriiSad], BG_PORTE, M_BOND),
 
     // ───── S07 · Iriana (facultatif) ─────
-    c18_ip_intro: scene('Pendant ce temps', BG_PORTE, M_IRIANA, 'Narrateur',
+    c18_ip_intro: scene('Pendant ce temps', BG_PORTE, M_PLAINTE_I, 'Narrateur',
       `Pendant ce temps, près du corps d’Amanea…
 
 Iriana et Tia ont couru jusqu’au bout de la nuit. Cette nuit, c’est à travers les yeux d’Iriana qu’elle se vit, et ce sont ses gestes qui la décident.`,
       'c18_trop_tard', [irianaStern]),
-    c18_ip_portail: scene('Pendant ce temps', BG_PORTE, M_IRIANA, 'Narrateur',
+    c18_ip_portail: scene('Pendant ce temps', BG_PORTE, M_HERITAGE, 'Narrateur',
       `Plus tard, le portail s’ouvre. Dans le chaos qui suit, quand chacun cherche à fuir ou à se battre, Iriana s’éloigne seule, sans un mot.
 
 Elle sait qui l’attend devant la faille.`,
       'c18_alamma', [irianaStern]),
     c18_ip_maitrise: {
-      ...duelScene('s07', 0, 'Duel · La signature d’Alamma', BG_PORTE, M_IRIANA,
+      ...duelScene('s07', 0, 'Duel · La signature d’Alamma', BG_PORTE, M_HERITAGE,
         `L’air se resserre autour d’Iriana. Ce sort porte la signature de son père : elle l’a vu se tisser cent fois dans les livres de son enfance.`,
         null, [irianaStern], { fintro: true }),
       choices: [
@@ -257,7 +265,7 @@ Elle sait qui l’attend devant la faille.`,
         { label: 'Attendre qu’il frappe le premier', next: 'c18_ip_maitrise_r', flags: { s07Maitrise: 'attendre' } },
       ],
     },
-    c18_ip_maitrise_r: duelScene('s07', 1, 'Duel · La signature d’Alamma', BG_PORTE, M_IRIANA,
+    c18_ip_maitrise_r: duelScene('s07', 1, 'Duel · La signature d’Alamma', BG_PORTE, M_HERITAGE,
       pick('s07Maitrise', {
         lire: 'Ses doigts tracent le contre-glyphe à l’envers, comme il le lui avait appris sans le savoir. L’étreinte se dénoue. Alamma hausse un sourcil : sa fille vient de le surprendre, et son emprise a reculé.',
         frapper: 'Un trait d’Arcane pure jaillit de sa paume. Alamma le dévie d’un revers, mais il a dû le dévier. Iriana gagne un pas, puis un autre.',
@@ -265,7 +273,7 @@ Elle sait qui l’attend devant la faille.`,
       }),
       'c18_ip_domination', [irianaStern]),
     c18_ip_domination: {
-      ...duelScene('s07', 2, 'Duel · Domination', BG_PORTE, M_IRIANA,
+      ...duelScene('s07', 2, 'Duel · Domination', BG_PORTE, M_HERITAGE,
         `Le troisième sort ne lui laisse rien à briser. Il tombe sur elle de tout son poids ; l’air se fissure autour d’elle. Son père n’a même pas levé la voix. Il lui reste un fil.`,
         null, [irianaTroubled]),
       choices: [
@@ -274,7 +282,7 @@ Elle sait qui l’attend devant la faille.`,
         { label: 'Lâcher prise pour reprendre souffle', next: 'c18_ip_domination_r', flags: { s07Garde: 'lacher' } },
       ],
     },
-    c18_ip_domination_r: withNext(duelScene('s07', 3, 'Duel · Domination', BG_PORTE, M_IRIANA,
+    c18_ip_domination_r: withNext(duelScene('s07', 3, 'Duel · Domination', BG_PORTE, M_HERITAGE,
       pick('s07Garde', {
         esprit: 'Elle replie ce qui lui reste d’Arcane au creux de sa poitrine, minuscule, têtu. Il peut l’écraser. Il ne peut pas le trouver.',
         regard: 'Elle lève les yeux vers lui. Elle ne gagnera pas ce duel-là, pas maintenant, mais elle ne lui donnera pas la satisfaction de baisser la tête.',
@@ -282,17 +290,17 @@ Elle sait qui l’attend devant la faille.`,
       }),
       null, [irianaTroubled]), 'c18_pacte_valurn', () => (calc('s07', 3).arcane <= 0 ? 'c18_ip_gameover_brisee' : null)),
     c18_ip_flux: {
-      ...duelScene('s07', 4, 'Pivot · Le flux de Valurn', BG_PORTE, M_IRIANA,
+      ...duelScene('s07', 4, 'Pivot · Le flux de Valurn', BG_PORTE, M_HERITAGE,
         `Le fragment de Valurn coule en elle : Ombre, Chaos, Mort. Il faut l’accueillir sans le saisir, avant qu’il ne la déchire.`,
         null, [irianaTroubled], { freveal: 'chaos', fprev: 3 }),
       fqte: { label: 'Stabiliser le flux', ms: () => 4500 + calc('s07', 3).arcane * 400 + (flags().s07Garde === 'esprit' ? 1000 : 0), fail: 'c18_ip_gameover_chaos' },
       choices: [{ label: '⚡ Ouvrir l’Arcane au flux', next: 'c18_ip_flux_r', flags: { s07Flux: 'accord' }, best: true }],
     },
-    c18_ip_flux_r: duelScene('s07', 5, 'Pivot · Le flux de Valurn', BG_PORTE, M_IRIANA,
+    c18_ip_flux_r: duelScene('s07', 5, 'Pivot · Le flux de Valurn', BG_PORTE, M_HERITAGE,
       `Elle ne saisit rien. Elle laisse la chose trouver sa place, comme une eau trouve sa pente. Le halo sombre s’adoucit et se modèle à son Arcane. La douleur reste, mais elle a une forme. L’emprise de son père vient de se fendre.`,
       'c18_peu_importe', [irianaTroubled]),
     c18_ip_renversement: {
-      ...duelScene('s07', 6, 'Duel · Renversement', BG_PORTE, M_IRIANA,
+      ...duelScene('s07', 6, 'Duel · Renversement', BG_PORTE, M_HERITAGE,
         `Il recule vers la faille. Ombre, Chaos et Mort répondent à sa main. Encore un pas, et il sera hors d’atteinte.`,
         null, [irianaStern]),
       get choices() {
@@ -305,7 +313,7 @@ Elle sait qui l’attend devant la faille.`,
         return list;
       },
     },
-    c18_ip_renversement_r: duelScene('s07', 7, 'Duel · Renversement', BG_PORTE, M_IRIANA,
+    c18_ip_renversement_r: duelScene('s07', 7, 'Duel · Renversement', BG_PORTE, M_HERITAGE,
       () => `${({
         question: '« Le pacte ! crie-t-elle. Dis-moi comment le briser ! »\n\nAlamma la regarde, et pour la première fois, il hésite. Il ne répond pas.',
         mort: 'Le trait mortifère part plus vite que sa pensée. Alamma l’arrête d’un mur d’énergie, mais le mur se fend, et lui avec, d’un pouce.',
@@ -324,7 +332,7 @@ Quand le fragment de Valurn arrive enfin, il ne trouve plus personne pour l’ac
 Alamma la regarde tomber sans un mot. Puis il se retourne vers le portail.`),
     c18_s07_fin: branchEnd('Pendant ce temps', `Pendant ce temps, face au portail…
 
-Ce qu’Iriana laisse derrière elle continue sans elle. Là-bas, la nuit bascule, et le récit rejoint ceux qui s’y tiennent encore.`, [], 'c18_cg_s07_24_la_foret_sans_iriana'),
+Ce qu’Iriana laisse derrière elle continue sans elle. Là-bas, la nuit bascule, et le récit rejoint ceux qui s’y tiennent encore.`, [], 'c18_cg_s07_24_la_foret_sans_iriana', M_HERITAGE),
 
     // ───── S08 · Remerii, Hylee, Bhaal (obligatoire) ─────
     c18_bh_blizzard: {
@@ -429,7 +437,7 @@ Il franchit le portail. Derrière lui, l’Ombre se déverse sur Medig.`),
 Bhaal franchit la tempête morte et passe le portail.`),
 
     c18_fin: {
-      ...scene('Fin du Chapitre XVIII', BG_ALGRATAL, M_ALGRATAL, 'Narrateur',
+      ...scene('Fin du Chapitre XVIII', BG_ALGRATAL, M_DRAVEN, 'Narrateur',
         `Fin du Chapitre XVIII · Début de la fin.`, null, [hyleeF('calme', 'center')]),
       chapterEnd: true,
       get choices() {
@@ -453,10 +461,10 @@ Maintenant, il est seul, entouré de morts ne demeurant pas dans le trépas.`,
 
 Il respire profondément.`,
       "c18_dp_crevasse", []), hideChars: true, camera: "recul" },
-    c18_pere: scene("Père ?", BG_CREVASSE, M_LINEVA, 'Narrateur',
+    c18_pere: scene("Père ?", BG_CREVASSE, M_DRAVEN, 'Narrateur',
       `Ses muscles le brûlent. Son bras tremble sous le poids de son épée. Il est fatigué. Epuisé. Mais il n’a pas le droit de tomber. Il est acculé. Sa seule issue est temporaire… s’enfoncer dans la grotte derrière lui, et gagner quelques minutes de plus… mais un bruit parasite grésille soudainement.`,
       "c18_pere_2", [dravenSoot]),
-    c18_pere_2: { ...scene("Père ?", "c18_cg_s06_03_le_parchemin", M_LINEVA, 'Narrateur',
+    c18_pere_2: { ...scene("Père ?", "c18_cg_s06_03_le_parchemin", M_DRAVEN, 'Narrateur',
       `Il baisse les yeux. Son parchemin de communication.
 
 Il n’a même pas réalisé qu’il était encore actif. Et une voix résonne.
@@ -465,17 +473,17 @@ Il n’a même pas réalisé qu’il était encore actif. Et une voix résonne.
 
 Son cœur manque un battement.`,
       "c18_pere_3", []), hideChars: true, camera: "approche", voices: [["« Père ? »", "Lineva"]] },
-    c18_pere_3: scene("Père ?", BG_CREVASSE, M_LINEVA, 'Narrateur',
+    c18_pere_3: scene("Père ?", BG_CREVASSE, M_DRAVEN, 'Narrateur',
       `Lineva.
 
 Il reste figé une seconde, pris au dépourvu. Elle essaie de le contacter. Seuls quelques mots échappent à son souffle.`,
       "c18_dp_lineva", [dravenSoot]),
-    c18_je_rentre: { ...scene("Je rentre bientôt", "c18_cg_s06_04_je_rentre_bientot", M_LINEVA, 'Narrateur',
+    c18_je_rentre: { ...scene("Je rentre bientôt", "c18_cg_s06_04_je_rentre_bientot", M_DRAVEN, 'Narrateur',
       `« Je rentre bientôt… »
 
 Sa voix est rauque, brisée. Il sait qu’il ment. Mais il veut qu’elle l’entende.`,
       "c18_je_rentre_2", []), hideChars: true, camera: "approche", voices: [["« Je rentre bientôt… »", "Draven"]] },
-    c18_je_rentre_2: { ...scene("Je rentre bientôt", "c18_cg_s06_05_epee_relevee", M_LINEVA, 'Narrateur',
+    c18_je_rentre_2: { ...scene("Je rentre bientôt", "c18_cg_s06_05_epee_relevee", M_DRAVEN, 'Narrateur',
       `Qu’elle y croie. Puis il relève son épée, une nouvelle flamme brûlant en lui. Dans ce calvaire infini… il prend conscience que sa fille est toujours en vie. Cela lui suffit, maintenant, son combat l’attend.`,
       "c18_dp_echo", []), hideChars: true, camera: "approche" },
     c18_grotte: { ...scene("La grotte", "c18_cg_s06_06_les_morts_frappent", M_DRAVEN, 'Narrateur',
@@ -516,10 +524,10 @@ Puis…
 
 Le silence.`,
       "c18_remerii_draven", []), hideChars: true, camera: "impact" },
-    c18_remerii_draven: scene("Il a l’air d’attendre", BG_CREVASSE, M_PLAINTE_I, 'Narrateur',
+    c18_remerii_draven: scene("Il a l’air d’attendre", BG_CREVASSE, M_BOND, 'Narrateur',
       `La bataille a continué sans lui. Le front a avancé, laissant derrière lui un champ de ruines.`,
       "c18_remerii_draven_2", [remeriiSad]),
-    c18_remerii_draven_2: { ...scene("Il a l’air d’attendre", "c18_cg_s06_15_remerii_dans_les_ruines", M_PLAINTE_I, 'Narrateur',
+    c18_remerii_draven_2: { ...scene("Il a l’air d’attendre", "c18_cg_s06_15_remerii_dans_les_ruines", M_BOND, 'Narrateur',
       `Remerii marche seule. Séparée d’Iriana à l’initiative de la princesse afin de chercher des survivants. Mais à mesure qu’elle s’éloigne des autres, une sensation lourde l’envahit. Une pression sourde dans sa poitrine. Un mauvais pressentiment.
 
 Puis, elle le voit.
@@ -528,7 +536,7 @@ Là, au milieu des gravats.
 
 Draven.`,
       "c18_remerii_draven_3", []), hideChars: true, camera: "recul" },
-    c18_remerii_draven_3: { ...scene("Il a l’air d’attendre", "c18_cg_s06_16_la_decouverte", M_PLAINTE_I, 'Narrateur',
+    c18_remerii_draven_3: { ...scene("Il a l’air d’attendre", "c18_cg_s06_16_la_decouverte", M_BOND, 'Narrateur',
       `Son dos est appuyé contre une roche, son épée fichée dans le sol entre ses jambes.
 
 Il ne bouge pas.
@@ -537,7 +545,7 @@ Son visage est calme. Ses yeux, à demi-ouverts, fixent un point invisible.
 
 Il a l’air d’attendre.`,
       "c18_remerii_draven_4", []), hideChars: true, camera: "approche" },
-    c18_remerii_draven_4: { ...scene("Il a l’air d’attendre", BG_CREVASSE, M_PLAINTE_I, 'Narrateur',
+    c18_remerii_draven_4: { ...scene("Il a l’air d’attendre", BG_CREVASSE, M_BOND, 'Narrateur',
       `Elle s’approche lentement.
 
 « Draven… ? »
@@ -546,20 +554,20 @@ Aucune réponse.
 
 Ses lèvres sont entrouvertes, comme s’il avait voulu dire quelque chose… et qu’il s’était arrêté en plein souffle.`,
       "c18_remerii_draven_5", [remeriiSad]), voices: [["« Draven… ? »", "Remerii"]] },
-    c18_remerii_draven_5: { ...scene("Il a l’air d’attendre", "c18_cg_s06_17_la_main_sur_l_epaule", M_PLAINTE_I, 'Narrateur',
+    c18_remerii_draven_5: { ...scene("Il a l’air d’attendre", "c18_cg_s06_17_la_main_sur_l_epaule", M_BOND, 'Narrateur',
       `Elle s’agenouille devant lui, pose une main tremblante sur son épaule. Son corps est froid.
 
 Elle baisse les yeux… et comprend.
 
 Il n’a aucune blessure mortelle. Pas de sang. Pas de coup fatal. Il est juste… fatigué. Draven n’est pas tombé sous les coups. Il est mort d’épuisement.`,
       "c18_remerii_draven_6", []), hideChars: true, camera: "approche" },
-    c18_remerii_draven_6: { ...scene("Il a l’air d’attendre", "c18_cg_s06_18_les_plaques", M_PLAINTE_I, 'Narrateur',
+    c18_remerii_draven_6: { ...scene("Il a l’air d’attendre", "c18_cg_s06_18_les_plaques", M_BOND, 'Narrateur',
       `La fatigue, les combats, la perte des siens… il est simplement parti après avoir accompli son maximum. Elle l’observe de haut en bas… mais un détail attire son attention. Dans chaque main, l’Amiral renferme ce qui lui est le plus cher. A droite, toutes les plaques qu’il a ramassées. L’identification des siens tombés au combat, mais ce qui fait saccader le souffle de Remerii est le médaillon qu’il tient dans son autre main.`,
       "c18_remerii_draven_7", []), hideChars: true, camera: "approche" },
-    c18_remerii_draven_7: { ...scene("Il a l’air d’attendre", "c18_cg_s06_19_le_medaillon", M_PLAINTE_I, 'Narrateur',
+    c18_remerii_draven_7: { ...scene("Il a l’air d’attendre", "c18_cg_s06_19_le_medaillon", M_BOND, 'Narrateur',
       `Elle le prend, l’ouvre, et y découvre deux personnes gravées respectivement de chaque côté. L’une est assez âgée, comme Draven, sans doute sa femme. La deuxième elle est beaucoup plus jeune, à peine plus vieille que Remerii. La ressemblance entre les deux est frappante, deux brunes, au visage dur, mais bon. Elles sont heureuses, et sourient. Dans cette même main se trouve le parchemin de communication, désactivé. L’Archimage lève les yeux et détaille le visage de l’homme. Il s’est éteint en paix…`,
       "c18_remerii_draven_8", []), hideChars: true, camera: "approche" },
-    c18_remerii_draven_8: { ...scene("Il a l’air d’attendre", "c18_cg_s06_20_un_dernier_geste", M_PLAINTE_I, 'Narrateur',
+    c18_remerii_draven_8: { ...scene("Il a l’air d’attendre", "c18_cg_s06_20_un_dernier_geste", M_BOND, 'Narrateur',
       `Elle ferme lentement les yeux. Et, sans un mot, elle lui prend doucement la main.
 
 Le vent souffle autour d’eux.
@@ -568,7 +576,7 @@ Un dernier adieu.
 
 Remerii se repose à ses côtés,`,
       "c18_remerii_draven_9", []), hideChars: true, camera: "approche" },
-    c18_remerii_draven_9: { ...scene("Il a l’air d’attendre", "c18_cg_s06_21_le_silence_qu_il_merite", M_PLAINTE_I, 'Narrateur',
+    c18_remerii_draven_9: { ...scene("Il a l’air d’attendre", "c18_cg_s06_21_le_silence_qu_il_merite", M_BOND, 'Narrateur',
       `et lui accorde le silence qu’il mérite…`,
       "c18_dp_adieu", []), hideChars: true, camera: "recul" },
     c18_trop_tard: { ...scene("Trop tard", "c18_cg_amanea_01_trop_tard", M_PLAINTE_I, 'Narrateur',
@@ -671,7 +679,7 @@ Elle inspire profondément, sa poitrine se soulevant dans un effort visible.
 
 « Et par ma faute… elle ne connaîtra jamais le repos qu’elle devrait avoir… »`,
       "c18_regret", []), hideChars: true, camera: "approche", voices: [["« Elle est ma sœur. »", "Tia"], ["« Et par ma faute… elle ne connaîtra jam", "Tia"]] },
-    c18_regret: scene("Du regret", BG_PORTE, M_PLAINTE, 'Narrateur',
+    c18_regret: scene("Du regret", BG_PORTE, M_PLAINTE_I, 'Narrateur',
       `Iriana sent son cœur se serrer.
 
 Elle comprend.
@@ -686,7 +694,7 @@ La culpabilité est écrasante.
 
 Un silence tendu plane entre elles, uniquement troublé par le portail qui brûle, dévore et attend.`,
       "c18_regret_2", [irianaSad, tia('troubled')]),
-    c18_regret_2: { ...scene("Du regret", "c18_cg_amanea_11_du_regret", M_PLAINTE, 'Narrateur',
+    c18_regret_2: { ...scene("Du regret", "c18_cg_amanea_11_du_regret", M_PLAINTE_I, 'Narrateur',
       `Iriana n’a pas les mots.
 
 Elle n’a plus de colère, plus d’amertume. Seulement une immense tristesse. Pour la première fois, elle voit quelque chose de différent dans les yeux de Tia. Quelque chose de plus fragile, de plus humain.
@@ -695,23 +703,23 @@ Du regret.
 
 Le silence pèse, lourd comme une chape de plomb. Tout autour d’elles semble s’éloigner, comme si le monde entier s’était replié sur cet instant figé dans le temps. Le portail gronde derrière elles, affamé, insatiable, mais ni Iriana ni Tia n’y prêtent attention. Elles ne voient que le corps inerte d’Amanea, étendu devant elles, une ombre déchue aux ailes brisées, une reine tombée dont le destin tragique semble enfin scellé. Tia ne dit rien. Elle reste figée, droite, imposante, mais ce n’est qu’une façade. L’impératrice n’est plus une impératrice en cet instant. Elle est simplement une sœur, une jumelle privée de son autre moitié, une guerrière qui a remporté une bataille qu’elle n’a jamais voulu vraiment gagner. Elle se sent vide. Elle a perdu une, si ce n’est son objectif… sa raison de vivre.`,
       "c18_souvenirs", []), hideChars: true, camera: "approche" },
-    c18_souvenirs: scene("Les jardins d’Al’Gratal", BG_PORTE, M_PLAINTE, 'Narrateur',
+    c18_souvenirs: scene("Les jardins d’Al’Gratal", BG_PORTE, M_PLAINTE_I, 'Narrateur',
       `Ses doigts effleurent une fois de plus la peau d’Amanea, froide, dure comme la pierre, marquée par les ravages de la corruption. Autrefois, cette chair avait été la même que la sienne. Autrefois, ces traits avaient été identiques aux siens. Amanea et elle étaient nées ensemble, avaient grandi ensemble, avaient marché dans les mêmes couloirs, appris sous le même toit. Elles avaient partagé leurs premiers rires, leurs premiers chagrins, leurs premiers espoirs… et leurs premières rancœurs.
 
 Tia ferme les yeux. Elle se souvient.`,
       "c18_souvenirs_2", [irianaSad, tia('sad')]),
-    c18_souvenirs_2: { ...scene("Les jardins d’Al’Gratal", "c18_cg_amanea_11a_jardins_al_gratal", M_PLAINTE, 'Narrateur',
+    c18_souvenirs_2: { ...scene("Les jardins d’Al’Gratal", "c18_cg_amanea_11a_jardins_al_gratal", M_PLAINTE_I, 'Narrateur',
       `Elle se souvient d’Amanea, enfant, qui la dépassait toujours d’un pas lorsqu’elles couraient dans les jardins d’Al’Gratal.`,
       "c18_souvenirs_3", []), hideChars: true, camera: "recul" },
-    c18_souvenirs_3: { ...scene("Les jardins d’Al’Gratal", "c18_cg_amanea_11b_sous_les_constellations", M_PLAINTE, 'Narrateur',
+    c18_souvenirs_3: { ...scene("Les jardins d’Al’Gratal", "c18_cg_amanea_11b_sous_les_constellations", M_PLAINTE_I, 'Narrateur',
       `Elle se souvient des nuits passées sous les constellations, allongées sur l’herbe humide, se racontant des histoires inventées, rêvant du monde qu’elles bâtiraient ensemble. Elles s’étaient jurées de ne jamais se séparer. Elle se souvient du regard enflammé de sa sœur lorsqu’elle lui parlait de ses idéaux, de son ambition, de cette passion dévorante qui la consumait. Elle se rappelle comment sa jumelle aspirait à la surpasser, non par rivalité, mais par le simple désir de lire la fierté dans son regard. Elle se souvient du moment où leurs chemins avaient commencé à diverger, où les premiers désaccords avaient laissé place aux premiers affrontements. Elle se souvient des disputes, des cris, des accusations. De ce jour fatidique où elles n’avaient plus été des sœurs, mais des ennemies.`,
       "c18_souvenirs_fin", []), hideChars: true, camera: "recul" },
-    c18_souvenirs_fin: scene("Les jardins d’Al’Gratal", BG_PORTE, M_PLAINTE, 'Narrateur',
+    c18_souvenirs_fin: scene("Les jardins d’Al’Gratal", BG_PORTE, M_PLAINTE_I, 'Narrateur',
       `Elle rouvre les yeux. Amanea n’est plus.
 
 Le conflit s’est terminé d’une seule lame, une lame qui n’a pas seulement transpercé le cœur d’une sœur… mais des deux jumelles. Iriana observe Tia, incapable de détourner le regard. Elle n’a jamais vu son impassible tante ainsi. Si immobile, si fragile. Tia respire lentement, son visage de marbre figé dans un calme trompeur, mais tout son être semble secoué d’une tempête intérieure. Alors, elle bouge enfin.`,
       "c18_etreinte", [irianaSad, tia('sad')]),
-    c18_etreinte: { ...scene("J’aurais dû t’écouter", "c18_cg_amanea_13_larmes_de_tia", M_PLAINTE, 'Narrateur',
+    c18_etreinte: { ...scene("J’aurais dû t’écouter", "c18_cg_amanea_13_larmes_de_tia", M_PLAINTE_I, 'Narrateur',
       `Elle avance doucement contre sa jumelle. Ses gestes sont lents, mesurés, comme si elle craignait qu’Amanea ne disparaisse en poussière à la moindre pression. Ses bras se tendent, et enfin… elle la prend dans ses bras.
 
 Iriana écarquille les yeux.
@@ -742,7 +750,7 @@ pourtant, c’est bien plus qu’elle n’en a jamais laissé paraître.
 
 Des larmes amères, des larmes de peines, des larmes de regrets`,
       "c18_etreinte_2", []), hideChars: true, camera: "approche", voices: [["« Oui… j’aurais dû t’écouter. »", "Tia"]] },
-    c18_etreinte_2: { ...scene("J’aurais dû t’écouter", "c18_cg_amanea_14_le_silence", M_PLAINTE, 'Narrateur',
+    c18_etreinte_2: { ...scene("J’aurais dû t’écouter", "c18_cg_amanea_14_le_silence", M_PLAINTE_I, 'Narrateur',
       `Mais à présent, il est trop tard. La lueur d'Amanea s'est éteinte à jamais, et aucun mot, aucun geste, ne pourra jamais recoudre les liens brisés par l'éternité impitoyable de la mort.
 
 Tia relâche un soupir tremblant, serrant un peu plus sa sœur contre elle. Elle n’a plus d’armure, plus de masque. Elle n’a que ce chagrin qu’elle n’avait jamais laissé éclater.
@@ -751,14 +759,14 @@ Et pour la première fois, Iriana ne sait pas qui de sa tante ou d’elle-même 
 
 Elle ne peut qu’observer le point final d’une histoire autrefois tissée d’espoir et de promesses silencieuses, d’une fraternité brisée, un lien déchiré par des années de conflits, de malentendus et d’orgueil, et dont il ne reste plus aujourd’hui que le silence pesant de la mort pour conclusion…`,
       "c18_ip_portail", []), hideChars: true, camera: "recul" },
-    c18_alamma: { ...scene("Confrontation au Portail", "c18_cg_s07_01_sous_la_canopee", M_IRIANA, 'Narrateur',
+    c18_alamma: { ...scene("Confrontation au Portail", "c18_cg_s07_01_sous_la_canopee", M_HERITAGE, 'Narrateur',
       `La forêt est silencieuse, trop silencieuse. Iriana avance, seule, sous la canopée tordue où les ombres semblent s’animer sous la pulsation du portail démoniaque. L’air est saturé d’une énergie poisseuse, presque vivante, qui s’infiltre dans sa peau, cherchant à déformer sa chair, sa volonté, son âme.
 
 Le portail gronde.
 
 Sa lumière cramoisie et noire déchire la nuit, projetant des éclairs de magie corrompue qui s’échappent par à-coups, comme les battements d’un cœur monstrueux.`,
       "c18_alamma_2", []), hideChars: true, camera: "approche" },
-    c18_alamma_2: { ...scene("Confrontation au Portail", "c18_cg_s07_02_alamma_devant_la_porte", M_IRIANA, 'Narrateur',
+    c18_alamma_2: { ...scene("Confrontation au Portail", "c18_cg_s07_02_alamma_devant_la_porte", M_HERITAGE, 'Narrateur',
       `Et il est là.
 
 Alamma.
@@ -767,7 +775,7 @@ Debout devant la faille béante, il contemple l’abîme. Un monde où les morte
 
 Ses vêtements nobles d’antan sont à moitié rongés par la magie du Chaos, son manteau effiloché traînant dans la boue sombre. Il ne vacille pas. Il se tient droit, tel un souverain devant son trône d’ombres.`,
       "c18_alamma_3", []), hideChars: true, camera: "recul" },
-    c18_alamma_3: { ...scene("Confrontation au Portail", BG_PORTE, M_IRIANA, 'Narrateur',
+    c18_alamma_3: { ...scene("Confrontation au Portail", BG_PORTE, M_HERITAGE, 'Narrateur',
       `À ses pieds, les démons s’inclinent. Ils ne le menacent pas. Ils le reconnaissent. Ils le servent.
 
 Iriana serre les poings.
@@ -782,10 +790,10 @@ Puis, d’une voix étrangement calme, il parle :
 
 « Non, ma fille. Ce monde est déjà condamné. Je ne fais qu’accepter l’inévitable. »`,
       "c18_tu_es_trop_jeune", [irianaStern]), voices: [["« Tu es devenu l’un des leurs. »", "Iriana"], ["« Non, ma fille. Ce monde est déjà conda", "Alamma"]] },
-    c18_tu_es_trop_jeune: scene("Un gouffre", BG_PORTE, M_IRIANA, 'Narrateur',
+    c18_tu_es_trop_jeune: scene("Un gouffre", BG_PORTE, M_HERITAGE, 'Narrateur',
       `Iriana sent un frisson glacial lui courir le long de l’échine.`,
       "c18_tu_es_trop_jeune_2", [irianaStern]),
-    c18_tu_es_trop_jeune_2: { ...scene("Un gouffre", "c18_cg_s07_03_le_pere_se_retourne", M_IRIANA, 'Narrateur',
+    c18_tu_es_trop_jeune_2: { ...scene("Un gouffre", "c18_cg_s07_03_le_pere_se_retourne", M_HERITAGE, 'Narrateur',
       `Puis, enfin, son père se retourne vers elle.
 
 Son regard n’a pas changé.
@@ -794,7 +802,7 @@ Toujours aussi perçant, toujours aussi froid. Pourtant, dans la lumière trembl
 
 Un gouffre.`,
       "c18_tu_es_trop_jeune_3", []), hideChars: true, camera: "approche" },
-    c18_tu_es_trop_jeune_3: { ...scene("Un gouffre", BG_PORTE, M_IRIANA, 'Narrateur',
+    c18_tu_es_trop_jeune_3: { ...scene("Un gouffre", BG_PORTE, M_HERITAGE, 'Narrateur',
       `Une profondeur infinie.
 
 « Tu m’as condamnée et as trahi ton propre peuple ! crache-t-elle. Tu es allé trop loin… Est-ce par couardise, ou juste par ignorance ? »
@@ -809,7 +817,7 @@ Sa voix est douce, moralisatrice mais aussi presque… compatissante.
 
 « Tu es trop jeune pour comprendre. Quel dommage. »`,
       "c18_tu_es_trop_jeune_4", [irianaStern]), voices: [["« Tu m’as condamnée et as trahi ton prop", "Iriana"], ["« Non, Iriana. »", "Alamma"], ["« Tu es trop jeune pour comprendre. Quel", "Alamma"]] },
-    c18_tu_es_trop_jeune_4: { ...scene("Un gouffre", "c18_cg_s07_04_la_main_d_alamma", M_IRIANA, 'Narrateur',
+    c18_tu_es_trop_jeune_4: { ...scene("Un gouffre", "c18_cg_s07_04_la_main_d_alamma", M_HERITAGE, 'Narrateur',
       `Il tend lentement la main.`,
       "c18_ip_maitrise", []), hideChars: true, camera: "approche" },
     c18_pacte_valurn: scene("Le pacte", BG_CHAMP, M_VALURN, 'Narrateur',
@@ -858,7 +866,7 @@ De cette manière… il l’aide, sans éveiller les soupçons…
 
 Son énergie part, doucement, vers elle.`,
       "c18_a_genoux", []), hideChars: true, camera: "approche" },
-    c18_a_genoux: { ...scene("Une dernière opportunité", "c18_cg_s07_08_iriana_a_genoux", M_IRIANA, 'Narrateur',
+    c18_a_genoux: { ...scene("Une dernière opportunité", "c18_cg_s07_08_iriana_a_genoux", M_HERITAGE, 'Narrateur',
       `Iriana tombe à genoux.
 
 L’air se fissure autour d’elle, l’étrange étreinte d’Alamma étouffe sa magie, sa force, sa volonté. Son père la domine désormais, et dans ses yeux, il n’y a aucune haine.
@@ -867,7 +875,7 @@ Juste une pitié glaciale.
 
 « Tout ceci est inévitable, Iriana. Je t’offre une dernière opportunité. »`,
       "c18_a_genoux_2", []), hideChars: true, camera: "approche", voices: [["« Tout ceci est inévitable, Iriana. Je t", "Alamma"]] },
-    c18_a_genoux_2: scene("Une dernière opportunité", BG_PORTE, M_IRIANA, 'Narrateur',
+    c18_a_genoux_2: scene("Une dernière opportunité", BG_PORTE, M_HERITAGE, 'Narrateur',
       `Il tend la main vers elle, prêt à lui offrir un choix empoisonné.
 
 Iriana est toujours au sol, ses mains serrant la terre flétrie. Son souffle est saccadé, brûlant sa gorge à chaque inspiration douloureuse. Elle sent encore l’emprise invisible d’Alamma sur elle, cette étreinte intangible qui broyait sa volonté, qui la clouait au sol, qui l’empêchait de lutter. Il l’a dominée, il l’a écrasée, comme il l’a toujours fait, avec ce détachement froid, cette patience implacable, comme si sa victoire n’était qu’une évidence, un fil du destin déjà tissé depuis longtemps.
@@ -878,17 +886,17 @@ Un frisson parcourt sa peau, un frisson brûlant, une chaleur insidieuse qui s�
 
 Valurn.`,
       "c18_a_genoux_3", [irianaTroubled]),
-    c18_a_genoux_3: { ...scene("Une dernière opportunité", "c18_cg_s07_09_un_fragment_dans_la_terre", M_IRIANA, 'Narrateur',
+    c18_a_genoux_3: { ...scene("Une dernière opportunité", "c18_cg_s07_09_un_fragment_dans_la_terre", M_HERITAGE, 'Narrateur',
       `L’énergie qu’il a prise à Amanea, cette puissance arrachée aux ténèbres elles-mêmes, coule en elle, pas en totalité, pas assez pour la consumer, juste un fragment, un éclat ardent qui pulse dans son corps comme un second souffle. Ses doigts se crispent contre la terre froide, ses muscles retrouvent leur tension, son dos se redresse lentement. L’air autour d’elle crépite, un halo sombre l’enveloppe brièvement avant de s’adoucir, de se modeler à son essence propre, de se fondre en elle comme si elle lui avait toujours appartenu.`,
       "c18_ip_flux", []), hideChars: true, camera: "approche" },
-    c18_peu_importe: { ...scene("Peu importe", BG_PORTE, M_IRIANA, 'Narrateur',
+    c18_peu_importe: { ...scene("Peu importe", BG_PORTE, M_HERITAGE, 'Narrateur',
       `Alamma, jusque-là impassible, fronce légèrement les sourcils. Il a perçu ce changement, il l’a senti dans l’air, ce frémissement d’énergie qui n’était pas là l’instant d’avant. Il l’observe, mesurant, analysant, cherchant à comprendre ce qui vient de se produire.
 
 « Comment est-ce que tu… Peu importe. »
 
 Sa voix est calme, détachée, mais il y a une nuance dans son ton, une infime vibration qui trahit un soupçon d’incertitude.`,
       "c18_peu_importe_2", [irianaStern]), voices: [["« Comment est-ce que tu… Peu importe. »", "Alamma"]] },
-    c18_peu_importe_2: { ...scene("Peu importe", "c18_cg_s07_10_iriana_se_redresse", M_IRIANA, 'Narrateur',
+    c18_peu_importe_2: { ...scene("Peu importe", "c18_cg_s07_10_iriana_se_redresse", M_HERITAGE, 'Narrateur',
       `Iriana lève lentement la tête.
 
 Ses yeux brillent d’un éclat nouveau, un mélange de sa propre essence et de celle insufflée par Valurn. Elle ressent encore la douleur, le poids du combat, mais elle n’est plus écrasée.
@@ -897,32 +905,32 @@ Elle se redresse complètement, ses jambes tremblent encore, mais elle tient deb
 
 Elle le regarde droit dans les yeux. C’est elle qui écrase.`,
       "c18_peu_importe_3", []), hideChars: true, camera: "approche" },
-    c18_peu_importe_3: { ...scene("Peu importe", BG_PORTE, M_IRIANA, 'Narrateur',
+    c18_peu_importe_3: { ...scene("Peu importe", BG_PORTE, M_HERITAGE, 'Narrateur',
       `« Oui. Peu importe. »`,
       "c18_attaque", [irianaStern]), voices: [["« Oui. Peu importe. »", "Iriana"]] },
-    c18_attaque: scene("Elle attaque", BG_PORTE, M_IRIANA, 'Narrateur',
+    c18_attaque: scene("Elle attaque", BG_PORTE, M_HERITAGE, 'Narrateur',
       `Elle attaque.
 
 Son corps est une ombre mouvante, fendant l’air avec une vitesse nouvelle, renforcée par la magie volée. Elle ne lui laisse pas le temps de réagir.`,
       "c18_attaque_2", [irianaStern]),
-    c18_attaque_2: { ...scene("Elle attaque", "c18_cg_s07_11_le_premier_recul", M_IRIANA, 'Narrateur',
+    c18_attaque_2: { ...scene("Elle attaque", "c18_cg_s07_11_le_premier_recul", M_HERITAGE, 'Narrateur',
       `Sa main s’élève, un éclat d’énergie surgit de ses paumes, un arc de force sombre qui fend l’espace entre eux et s’écrase contre Alamma.
 
 Il recule d’un pas, surpris. Il bloque l’impact d’un mouvement fluide, mais il a reculé. Un sourire se dessine sur les lèvres d’Iriana.`,
       "c18_attaque_3", []), hideChars: true, camera: "impact" },
-    c18_attaque_3: { ...scene("Elle attaque", "c18_cg_s07_12_la_barriere_noire", M_IRIANA, 'Narrateur',
+    c18_attaque_3: { ...scene("Elle attaque", "c18_cg_s07_12_la_barriere_noire", M_HERITAGE, 'Narrateur',
       `Elle frappe à nouveau, une volée d’éclairs violacés fendant l’air, des lames de magie lacérant le sol, traçant un chemin de destruction vers lui. Alamma lève la main, une barrière noire se dresse, déviant une partie de l’assaut, mais l’énergie explose tout autour de lui, soulevant un mur de poussière et de cendres.
 
 L’onde de choc fait trembler l’air.
 
 Iriana n’attend pas. Elle fonce dans la fumée, ses yeux perçant les ténèbres, anticipant sa riposte, la sentant venir avant même qu’elle n’émerge.`,
       "c18_attaque_4", []), hideChars: true, camera: "impact" },
-    c18_attaque_4: { ...scene("Elle attaque", "c18_cg_s07_13_le_faisceau_noir", M_IRIANA, 'Narrateur',
+    c18_attaque_4: { ...scene("Elle attaque", "c18_cg_s07_13_le_faisceau_noir", M_HERITAGE, 'Narrateur',
       `Et elle a raison. Un faisceau d’énergie noire jaillit du brouillard, visant sa poitrine.
 
 Elle tourne sur elle-même, esquivant de justesse, le projectile frôle son épaule, brûle le tissu de sa tenue, laissant une marque fumante sur sa peau.`,
       "c18_attaque_5", []), hideChars: true, camera: "approche" },
-    c18_attaque_5: { ...scene("Elle attaque", "c18_cg_s07_14_a_bout_portant", M_IRIANA, 'Narrateur',
+    c18_attaque_5: { ...scene("Elle attaque", "c18_cg_s07_14_a_bout_portant", M_HERITAGE, 'Narrateur',
       `Mais elle ne s’arrête pas. Elle continue d’avancer, atteignant Alamma. Leur regard se croise à bout portant… puis elle frappe. Un coup chargé de magie, une onde brute qui s’écrase contre son torse, le propulsant en arrière. Alamma trébuche. Il se rétablit en un instant, son expression toujours neutre, mais ses yeux… Ses yeux sont différents.
 
 Il la jauge un instant, puis parle, doucement.
@@ -931,10 +939,10 @@ Il la jauge un instant, puis parle, doucement.
 
 Iriana resserre sa prise, sent la magie bouillonner en elle, mais elle sait qu’elle ne doit pas se laisser emporter.`,
       "c18_attaque_6", []), hideChars: true, camera: "impact", voices: [["« Tu as progressé. Je ne pensais pas que", "Alamma"]] },
-    c18_attaque_6: { ...scene("Elle attaque", BG_PORTE, M_IRIANA, 'Narrateur',
+    c18_attaque_6: { ...scene("Elle attaque", BG_PORTE, M_HERITAGE, 'Narrateur',
       `« Et toi, tu es moins invincible que je ne le pensais. »`,
       "c18_trois_forces", [irianaStern]), voices: [["« Et toi, tu es moins invincible que je ", "Iriana"]] },
-    c18_trois_forces: scene("Ombre, Chaos, Mort", BG_PORTE, M_IRIANA, 'Narrateur',
+    c18_trois_forces: scene("Ombre, Chaos, Mort", BG_PORTE, M_HERITAGE, 'Narrateur',
       `Alamma penche légèrement la tête. Il l’observe.
 
 Iriana sent la magie vibrer en elle, trop brutale, trop crue, trop instable. Ce n’est pas l’Arcane pure qu’elle connaît, ce n’est pas cette énergie structurée et ordonnée qu’elle a appris à maîtriser depuis l’enfance. Non, c’est autre chose. Quelque chose de plus profond, plus viscéral, une force qui ronge autant qu’elle exalte, qui brûle et glace en même temps, un amalgame chaotique qui semble chercher à s’imposer en elle autant qu’à la renforcer.
@@ -945,7 +953,7 @@ Chaos.
 
 Mort.`,
       "c18_trois_forces_2", [irianaStern]),
-    c18_trois_forces_2: { ...scene("Ombre, Chaos, Mort", "c18_cg_s07_15_ombre_chaos_mort", M_IRIANA, 'Narrateur',
+    c18_trois_forces_2: { ...scene("Ombre, Chaos, Mort", "c18_cg_s07_15_ombre_chaos_mort", M_HERITAGE, 'Narrateur',
       `Trois énergies incompatibles, fusionnées en une tempête incontrôlable, un ouragan noir rugissant sous sa peau. Chaque coup qu’elle porte, chaque onde qu’elle projette résonne avec ces trois forces conjuguées, un enchevêtrement d’éléments qui s’entrechoquent, s’entrelacent, se nourrissent les uns des autres. Elle ne sait pas comment elle fait pour les canaliser sans être déchirée, elle ne sait même pas si elle les canalise réellement.
 
 Mais elle a l’avantage.
@@ -954,7 +962,7 @@ Alamma, pour la première fois, est acculé.
 
 Elle voit son expression se figer, son calme naturel craqueler légèrement sous la pression de ses assauts. Son père n’est pas dépassé, pas encore, mais il n’a plus le contrôle. Elle le force à se replier.`,
       "c18_trois_forces_3", []), hideChars: true, camera: "approche" },
-    c18_trois_forces_3: { ...scene("Ombre, Chaos, Mort", "c18_cg_s07_16_les_vrilles", M_IRIANA, 'Narrateur',
+    c18_trois_forces_3: { ...scene("Ombre, Chaos, Mort", "c18_cg_s07_16_les_vrilles", M_HERITAGE, 'Narrateur',
       `Et ça, elle le sent. Alors elle pousse encore. Un geste sec de la main, une explosion d’ombres jaillit du sol, des vrilles noires s’élancent vers Alamma, cherchant à l’enserrer, à l’immobiliser, à le ramener à elle.
 
 Mais il évite.
@@ -963,17 +971,17 @@ Son corps se dérobe avec une aisance maîtrisée, un déplacement fluide, un pa
 
 Elle attaque à nouveau, un trait fulgurant de magie mortifère, une énergie glaciale qui fend l’air comme une dague, se dirigeant droit vers lui.`,
       "c18_trois_forces_4", []), hideChars: true, camera: "impact" },
-    c18_trois_forces_4: { ...scene("Ombre, Chaos, Mort", "c18_cg_s07_17_le_mur_d_energie", M_IRIANA, 'Narrateur',
+    c18_trois_forces_4: { ...scene("Ombre, Chaos, Mort", "c18_cg_s07_17_le_mur_d_energie", M_HERITAGE, 'Narrateur',
       `Il lève un mur d’énergie, le projectile explose contre, dégageant une onde de choc qui fait trembler le sol.
 
 Il recule encore. Et elle comprend.`,
       "c18_ip_renversement", []), hideChars: true, camera: "impact" },
-    c18_chute_alamma: scene("NON !", BG_PORTE, M_IRIANA, 'Narrateur',
+    c18_chute_alamma: scene("NON !", BG_PORTE, M_HERITAGE, 'Narrateur',
       `Il perd du terrain.
 
 Il ne voulait pas que ça se passe ainsi. Il s’attendait à l’écraser, à lui imposer sa vérité comme il l’a toujours fait. Mais cette fois, c’est elle qui le force à plier. Cette fois, c’est lui qui est sur la défensive.`,
       "c18_chute_alamma_2", [irianaStern]),
-    c18_chute_alamma_2: { ...scene("NON !", "c18_cg_s07_18_l_euphorie", M_IRIANA, 'Narrateur',
+    c18_chute_alamma_2: { ...scene("NON !", "c18_cg_s07_18_l_euphorie", M_HERITAGE, 'Narrateur',
       `Elle voit la tension dans ses épaules, la crispation légère de sa mâchoire. Elle sent qu’elle est en train de le repousser là où il ne veut pas être. Elle gagne. Un frisson la traverse, non pas de peur, mais d’euphorie.
 
 Et à cet instant… elle comprend pourquoi ces forces sont si dangereuses. Elle veut plus. Elle veut lui arracher ce qu’il sait, elle veut comprendre pourquoi il a fait ça, elle veut le faire payer. Elle veut le voir souffrir, elle veut le détruire.
@@ -982,10 +990,10 @@ Elle exulte dans cette domination, dans cette revanche, et ça… c’est le Cha
 
 Elle ne peut pas le laisser fuir. Pas maintenant.`,
       "c18_chute_alamma_3", []), hideChars: true, camera: "approche" },
-    c18_chute_alamma_3: scene("NON !", BG_PORTE, M_IRIANA, 'Narrateur',
+    c18_chute_alamma_3: scene("NON !", BG_PORTE, M_HERITAGE, 'Narrateur',
       `Alors elle frappe à nouveau… Mais Alamma a déjà fait son choix.`,
       "c18_chute_alamma_4", [irianaStern]),
-    c18_chute_alamma_4: { ...scene("NON !", "c18_cg_s07_19_la_chute_en_arriere", M_IRIANA, 'Narrateur',
+    c18_chute_alamma_4: { ...scene("NON !", "c18_cg_s07_19_la_chute_en_arriere", M_HERITAGE, 'Narrateur',
       `Son regard croise le sien une dernière fois, et ce qu’elle y lit lui arrache un grondement. Il a décidé. Son expression redevient lisse, paisible, presque détachée. Il accepte la situation. Et sans un mot, il tombe en arrière…
 
 Son corps se fond dans le vortex démoniaque, une ombre avalée par la faille béante, une silhouette s’effaçant dans un monde qui n’est pas le leur.
@@ -994,7 +1002,7 @@ Iriana sent son souffle exploser.
 
 « NON ! »`,
       "c18_chute_alamma_5", []), hideChars: true, camera: "approche", voices: [["« NON ! »", "Iriana"]] },
-    c18_chute_alamma_5: { ...scene("NON !", "c18_cg_s07_20_le_cri_d_iriana", M_IRIANA, 'Narrateur',
+    c18_chute_alamma_5: { ...scene("NON !", "c18_cg_s07_20_le_cri_d_iriana", M_HERITAGE, 'Narrateur',
       `Sa voix se brise, un cri féroce, un hurlement chargé de rage et de frustration, une clameur qui résonne même après sa disparition.
 
 Elle se précipite en avant, mais trop tard.
@@ -1003,28 +1011,28 @@ Il lui échappe… encore… il s’était prévu une porte de sortie, ou peut-�
 
 Elle reste là, figée, le souffle erratique, les poings tremblants, la magie vibrant encore dans son corps sans trouver de cible.`,
       "c18_chute_alamma_6", []), hideChars: true, camera: "impact" },
-    c18_chute_alamma_6: scene("NON !", BG_PORTE, M_IRIANA, 'Narrateur',
+    c18_chute_alamma_6: scene("NON !", BG_PORTE, M_HERITAGE, 'Narrateur',
       `Elle ne sait même pas quoi faire de cette victoire. Parce qu’elle n’en est pas une.
 
 Parce que le combat est fini, mais elle ne se sent pas triomphante.`,
       "c18_chute_alamma_7", [irianaStern]),
-    c18_chute_alamma_7: { ...scene("NON !", "c18_cg_s07_21_victoire_pyrrhique", M_IRIANA, 'Narrateur',
+    c18_chute_alamma_7: { ...scene("NON !", "c18_cg_s07_21_victoire_pyrrhique", M_HERITAGE, 'Narrateur',
       `… une victoire pyrrhique.`,
       "c18_avant_le_saut", []), hideChars: true, camera: "approche" },
-    c18_avant_le_saut: scene("Elle doit choisir", BG_PORTE, M_IRIANA, 'Narrateur',
+    c18_avant_le_saut: scene("Elle doit choisir", BG_PORTE, M_HERITAGE, 'Narrateur',
       `Le silence s’étire, pesant, oppressant, un gouffre insondable où seule la vibration du portail continue de pulser dans l’air comme un cœur arraché à son corps. Iriana ne bouge pas, figée dans cette seconde qui semble s’étirer à l’infini, incapable de détourner son regard de l’endroit où Alamma a disparu. Tout est allé trop vite, trop brutalement, trop irrévocablement. Il lui a échappé, une fois de plus, avec cette même aisance calculée, cette même froideur qui le rend insaisissable, ce détachement absolu qui la hante depuis toujours. Il s’est retiré au moment où il a compris que la situation ne lui convenait plus, où la maîtrise des événements lui échappait, mais il n’a pas perdu. Il ne perd jamais vraiment, il recule, il s’efface, il observe, il attend. Et cette fois encore, il l’a laissée en arrière, seule avec ses doutes, seule avec ce poids qui l’écrase, cette sensation abominable que, malgré sa puissance, elle n’a rien accompli.`,
       "c18_avant_le_saut_2", [irianaTroubled]),
-    c18_avant_le_saut_2: scene("Elle doit choisir", BG_PORTE, M_IRIANA, 'Narrateur',
+    c18_avant_le_saut_2: scene("Elle doit choisir", BG_PORTE, M_HERITAGE, 'Narrateur',
       `Elle voudrait s’accrocher à l’idée que c’est une victoire, qu’elle l’a forcé à fuir, qu’elle a imposé sa force face à la sienne, qu’elle l’a surpassé là où il ne l’attendait pas, mais c’est un mensonge, un simulacre fragile qui ne résiste pas à l’évidence qui pulse en elle avec une clarté insoutenable. Il est parti, et avec lui, il a emporté la seule réponse qui compte vraiment. Il est la clé, la seule monnaie d’échange pour briser ce maudit pacte, le seul à avoir les réponses dont elle a besoin pour ne pas sombrer dans le destin qu’il lui a imposé sans qu’elle ait eu le moindre choix. Tant qu’il est là, quelque part, tant qu’il existe encore dans ce monde ou un autre, son destin n’est pas scellé. Mais si elle le laisse partir maintenant, s’il disparaît de sa portée, alors tout sera terminé. Elle n’aura plus aucune chance de se sauver.
 
 Un frisson lui parcourt l’échine, un mélange de terreur et de certitude, une prise de conscience brutale qui lui tord les entrailles. Son temps est compté. Chaque seconde qu’elle passe ici est une seconde perdue, une seconde qui la rapproche du moment où le pacte prendra effet, où l’engagement fait en son nom se refermera sur elle comme un piège implacable. Il n’y aura pas d’échappatoire, pas de miracle, pas de solution tardive. C’est maintenant ou jamais. Elle doit choisir.`,
       "c18_avant_le_saut_3", [irianaTroubled]),
-    c18_avant_le_saut_3: scene("Elle doit choisir", BG_PORTE, M_IRIANA, 'Narrateur',
+    c18_avant_le_saut_3: scene("Elle doit choisir", BG_PORTE, M_HERITAGE, 'Narrateur',
       `Ses mains tremblent alors qu’elle les serre si fort qu’elle sent ses ongles s’enfoncer dans sa paume. Elle respire trop vite, trop fort, l’air lui brûle la gorge, son corps entier refuse d’obéir, tiraillé entre la peur et l’urgence, entre le besoin de reculer et celui de sauter, d’agir avant qu’il ne soit trop tard. Ses pensées sont un chaos indistinct, un tourbillon de doutes et d’instincts contraires, une bataille silencieuse qui hurle en elle, qui la cloue sur place, lui laissant cette fraction de seconde où tout peut encore basculer.
 
 Elle sait ce qu’elle doit faire.`,
       "c18_avant_le_saut_4", [irianaTroubled]),
-    c18_avant_le_saut_4: { ...scene("Elle doit choisir", "c18_cg_s07_22_l_hesitation", M_IRIANA, 'Narrateur',
+    c18_avant_le_saut_4: { ...scene("Elle doit choisir", "c18_cg_s07_22_l_hesitation", M_HERITAGE, 'Narrateur',
       `Mais elle hésite.
 
 Une seule impulsion la sépare de l’irréversible. Un seul pas, et elle sera hors de tout contrôle, hors de tout retour, hors de toute certitude. Si elle saute, elle ignore où elle atterrira, si elle survivra, si elle pourra un jour revenir. Ce portail ne mène pas simplement ailleurs, il mène dans une dimension qui n’a rien d’humain, un royaume de ténèbres où le temps et l’espace ne sont plus des concepts fixes, où l’existence elle-même est une anomalie. Elle n’a aucune idée de ce qu’elle trouvera de l’autre côté. Peut-être Alamma, peut-être rien, peut-être une damnation pire encore que celle qui l’attend déjà.
@@ -1033,14 +1041,14 @@ Mais elle n’a pas le luxe de la prudence.
 
 Si elle attend plus longtemps, il sera trop tard.`,
       "c18_avant_le_saut_5", []), hideChars: true, camera: "lateral" },
-    c18_avant_le_saut_5: scene("Elle doit choisir", BG_PORTE, M_IRIANA, 'Narrateur',
+    c18_avant_le_saut_5: scene("Elle doit choisir", BG_PORTE, M_HERITAGE, 'Narrateur',
       `Son regard se lève vers la faille démoniaque, ses contours distordus par l’énergie brutale qui pulse encore, une invitation morbide, un gouffre prêt à l’engloutir. Son cœur bat à s’en rompre, une rage sourde lui monte à la gorge, un mélange de frustration et d’urgence, une fureur pure contre elle-même, contre son hésitation, contre cette malédiction qui l’enchaîne.
 
 Il ne l’emportera pas encore une fois.
 
 Il ne décidera plus à sa place.`,
       "c18_saut", [irianaTroubled]),
-    c18_saut: { ...scene("Elle plonge", "c18_cg_s07_23_le_saut", M_IRIANA, 'Narrateur',
+    c18_saut: { ...scene("Elle plonge", "c18_cg_s07_23_le_saut", M_HERITAGE, 'Narrateur',
       `Sans plus réfléchir, sans laisser la peur gagner, sans attendre une seconde de plus, elle court, elle bondit, elle plonge.
 
 L’espace se tord autour d’elle, l’air devient liquide, le temps éclate.
@@ -1049,7 +1057,7 @@ Une déchirure.
 
 Un cri muet.`,
       "c18_saut_2", []), hideChars: true, camera: "recul" },
-    c18_saut_2: { ...scene("Elle plonge", "c18_cg_s07_24_la_foret_sans_iriana", M_IRIANA, 'Narrateur',
+    c18_saut_2: { ...scene("Elle plonge", "c18_cg_s07_24_la_foret_sans_iriana", M_HERITAGE, 'Narrateur',
       `Puis Iriana disparaît… tout ce qu’elle est, en ce lieu, sur ces terres, pour ce royaume, pour son peuple, pour Sylvinia… tout s’efface. Il ne reste plus qu’un écho… qui ne tarde pas à s’évaporer dans la brume de la forêt.`,
       "c18_s07_fin", []), hideChars: true, camera: "recul" },
     c18_ouverture: scene("Le portail s’ouvre", BG_PORTE, M_HORREUR, 'Narrateur',
@@ -1584,7 +1592,7 @@ Il est interrompu, disparaissant dans le portail, qui réagit au retour du démo
 
 L’onde de choc de sa chute secoue l’air, le portail tressaille, vacille, affaibli mais toujours debout.`,
       "c18_bh_fin", [hylee, valurnAnnoyed]), voices: [["« Ce n’est que le début… »", "Bhaal"]] },
-    c18_remerii_tombe: { ...scene("Un silence brisé", BG_GIVRE, M_PLAINTE_I, 'Narrateur',
+    c18_remerii_tombe: { ...scene("Un silence brisé", BG_GIVRE, M_DRAVEN, 'Narrateur',
       `La tempête retombe. Le silence s’abat sur la clairière.
 
 Mais ce n’est pas un silence de victoire. C’est un silence brisé.
@@ -1599,7 +1607,7 @@ La neige se teinte d’ombres sous son poids.
 
 « Remerii ! »`,
       "c18_remerii_tombe_2", [hyleeF('pleurs', 'center')]), voices: [["« Remerii ! »", "Hylee"]] },
-    c18_remerii_tombe_2: { ...scene("Un silence brisé", "c18_cg_s08_26_hylee_rattrape_remerii", M_PLAINTE_I, 'Narrateur',
+    c18_remerii_tombe_2: { ...scene("Un silence brisé", "c18_cg_s08_26_hylee_rattrape_remerii", M_DRAVEN, 'Narrateur',
       `Hylee la rattrape de justesse, ses bras tremblent, mais elle ne la lâche pas.
 
 Elle la serre contre elle, sa peau blanche contrastant avec la pâleur livide de l’archimage. Remerii ouvre la bouche, mais aucun son n’en sort. Hylee cherche un signe de vie.
@@ -1608,7 +1616,7 @@ Rien.
 
 Un vide effrayant.`,
       "c18_remerii_tombe_3", []), hideChars: true, camera: "approche" },
-    c18_remerii_tombe_3: { ...scene("Un silence brisé", BG_GIVRE, M_PLAINTE_I, 'Narrateur',
+    c18_remerii_tombe_3: { ...scene("Un silence brisé", BG_GIVRE, M_DRAVEN, 'Narrateur',
       `« Non… Non, non, non… »
 
 Elle pose une main sur sa poitrine, espérant sentir un battement de cœur.
@@ -1623,7 +1631,7 @@ Sa voix tremble.
 
 Mais elles sont seules. Les autres sont partis. Le blizzard les a isolées du monde extérieur, ne remarquant pas qu’elles ont fini seules, pas seulement ce combat, mais aussi cette guerre.`,
       "c18_seules", [hyleeF('pleurs', 'center')]), voices: [["« Non… Non, non, non… »", "Hylee"], ["« Tiens bon… ! »", "Hylee"], ["« Je vais te sortir de là. »", "Hylee"]] },
-    c18_seules: scene("Seules", BG_GIVRE, M_PLAINTE_I, 'Narrateur',
+    c18_seules: scene("Seules", BG_GIVRE, M_DRAVEN, 'Narrateur',
       `Tia, les Sylviniens, les soldats… Ils ont fui.
 
 Ils n’ont pas pu attendre Hylee et Remerii.
@@ -1642,13 +1650,13 @@ Le vent s’est calmé, mais le froid est toujours là, un froid qui s’insinue
 
 Autour d’elle, la bataille est finie, le silence règne. Un silence pesant, lugubre, comme si le monde retenait son souffle après l’affrontement titanesque qui vient d’avoir lieu. Le portail n’est pas complètement refermé, il est là, vacillant, déchirant encore la réalité de son aura sombre, vomissant des relents d’énergie démoniaque et, au loin, elle entend encore le murmure de créatures rôdant à la lisière, attendant, observant, prêtes à fondre sur elle au moindre signe de faiblesse.`,
       "c18_seules_2", [hyleeF('triste', 'center')]),
-    c18_seules_2: { ...scene("Seules", "c18_cg_s08_27_un_battement_presque_absent", M_PLAINTE_I, 'Narrateur',
+    c18_seules_2: { ...scene("Seules", "c18_cg_s08_27_un_battement_presque_absent", M_DRAVEN, 'Narrateur',
       `Mais Hylee ne pense pas à ça. Son regard est fixé sur Remerii, sur son visage livide, sur cette respiration qu’elle cherche désespérément à percevoir, sur ce corps qui semble s’alourdir entre ses bras, comme si la vie l’abandonnait peu à peu. Elle secoue doucement la femme qu’elle tient, ses doigts crispés sur sa tunique gelée, sa voix brisée par l’angoisse alors qu’elle murmure son nom, encore et encore, un appel étouffé, une prière à peine soufflée dans l’air glacé. Elle voudrait croire que Remerii dort simplement, qu’elle s’est juste évanouie sous l’effort, mais au fond d’elle, une peur insidieuse lui murmure autre chose, une vérité qu’elle refuse d’entendre. Son cœur bat trop fort, résonne dans sa tête comme un tambour funèbre, chaque seconde qui passe sans réponse est une aiguille qui s’enfonce un peu plus profondément dans sa poitrine. Elle presse son oreille contre le torse de Remerii, cherchant ce battement de cœur, ce rythme qui lui prouverait qu’elle est encore là, mais c’est si faible, si ténu, qu’elle doute de l’avoir réellement perçu. Ses yeux brûlent, sa gorge se serre, elle voudrait hurler, elle voudrait la secouer, elle voudrait la ramener, la forcer à ouvrir les yeux, à lui parler, à lui dire quelque chose, n’importe quoi, mais elle n’ose pas, de peur que tout cela ne soit qu’une illusion, de peur que si elle la lâche ne serait-ce qu’un instant, Remerii disparaisse pour de bon.`,
       "c18_seules_3", []), hideChars: true, camera: "approche" },
-    c18_seules_3: { ...scene("Seules", "c18_cg_s08_27_un_battement_presque_absent", M_PLAINTE_I, 'Narrateur',
+    c18_seules_3: { ...scene("Seules", "c18_cg_s08_27_un_battement_presque_absent", M_DRAVEN, 'Narrateur',
       `Autour d’elles, le monde a changé. La tempête est retombée, la neige qui recouvre le sol est marquée par les cicatrices du combat, des cratères où le feu et la glace se sont affrontés, des ombres de silhouettes figées dans la glace, des éclats de magie encore flottants dans l’air, vestiges d’un affrontement que personne ne pourra jamais vraiment comprendre. Mais tout cela n’a plus d’importance. Il n’y a plus que Remerii et elle. Plus que ce corps contre le sien, cette chaleur qui s’amenuise, cette présence qui semble s’effilocher à chaque seconde. Hylee tremble, pas de froid, pas de peur pour elle-même, mais de cette terreur intime, viscérale, qui lui souffle que Remerii est en train de la quitter, qu’elle s’accroche à un fantôme, qu’elle est d’ores et déjà trop loin pour être sauvée.`,
       "c18_refus", []), hideChars: true },
-    c18_refus: scene("Elle refuse", BG_GIVRE, M_PLAINTE_I, 'Narrateur',
+    c18_refus: scene("Elle refuse", BG_GIVRE, M_DRAVEN, 'Narrateur',
       `Non.
 
 Elle refuse.
@@ -1661,12 +1669,12 @@ Mais elle est seule.
 
 Seule, avec cette femme dans ses bras, seule, face à un portail toujours ouvert, seule, avec la peur de voir son monde s’effondrer définitivement. Et pourtant, elle ne la lâche pas. Elle ne la lâchera jamais.`,
       "c18_refus_2", [hyleeF('serieuse', 'center')]),
-    c18_refus_2: scene("Elle refuse", BG_GIVRE, M_PLAINTE_I, 'Narrateur',
+    c18_refus_2: scene("Elle refuse", BG_GIVRE, M_DRAVEN, 'Narrateur',
       `Le silence s’étire, pesant, étouffant, brisé seulement par le souffle court et irrégulier d’Hylee. Ses bras engourdis continuent de serrer Remerii, mais elle sent son corps devenir de plus en plus froid, comme si la chaleur même de son être était aspirée ailleurs. La neige crisse sous ses genoux, le portail derrière elle pulse faiblement, envoyant encore des vagues d’ombres et d’énergie malfaisante, et les silhouettes démoniaques rôdent toujours, immobiles, tapies dans l’ombre comme des charognards attendant la fin d’une bête blessée.
 
 Hylee n’a plus de force. Elle sent la magie en elle, trop présente, trop brutale, brûlante et froide à la fois, une puissance qui ne lui appartient pas totalement et qui gronde dans son sang comme une tempête prête à l’engloutir. Mais qu’importe. Elle ne bougera pas. Elle ne laissera pas Remerii là. Elle préférerait mourir avec elle que l’abandonner dans cette plaine enneigée, seule, face aux ténèbres.`,
       "c18_faille", [hyleeF('serieuse', 'center')]),
-    c18_faille: scene("La faille de Medig", BG_GIVRE, M_PLAINTE_I, 'Narrateur',
+    c18_faille: scene("La faille de Medig", BG_GIVRE, M_DRAVEN, 'Narrateur',
       `Puis, un mouvement dans le ciel.
 
 Un battement d’ailes.
@@ -1677,7 +1685,7 @@ La chouette blanche tournoie au-dessus d’elles, planant sans bruit dans l’ai
 
 Medig…`,
       "c18_faille_2", [hyleeF('calme', 'center')]),
-    c18_faille_2: { ...scene("La faille de Medig", "c18_cg_s08_28_medig_plonge", M_PLAINTE_I, 'Narrateur',
+    c18_faille_2: { ...scene("La faille de Medig", "c18_cg_s08_28_medig_plonge", M_DRAVEN, 'Narrateur',
       `Puis, sans prévenir, elle plonge.
 
 Hylee sursaute, son cœur manque un battement. Medig fond droit sur elles, une comète de plumes blanches, un éclat d’astre dans la nuit déchirée. Mais elle ne s’arrête pas.
@@ -1686,12 +1694,12 @@ Juste avant d’atteindre le sol, son corps frôle l’air comme une lame d’ar
 
 Un craquement sec retentit, comme du verre fissuré sous une pression trop forte.`,
       "c18_faille_3", []), hideChars: true, camera: "recul" },
-    c18_faille_3: scene("La faille de Medig", BG_GIVRE, M_PLAINTE_I, 'Narrateur',
+    c18_faille_3: scene("La faille de Medig", BG_GIVRE, M_DRAVEN, 'Narrateur',
       `Devant Hylee, une déchirure s’ouvre, un trou béant dans la réalité, une brèche entre ici et ailleurs. Medig disparaît à l’intérieur sans un bruit.
 
 Hylee sent son souffle se bloquer, ses yeux s’écarquillent, un espoir fou s’empare d’elle.`,
       "c18_faille_4", [hyleeF('calme', 'center')]),
-    c18_faille_4: { ...scene("La faille de Medig", "c18_cg_s08_29_une_issue_vers_algratal", M_PLAINTE_I, 'Narrateur',
+    c18_faille_4: { ...scene("La faille de Medig", "c18_cg_s08_29_une_issue_vers_algratal", M_DRAVEN, 'Narrateur',
       `De l’autre côté de la faille…
 
 Al’Gratal.
@@ -1700,7 +1708,7 @@ La cité impériale se dresse au loin, ses murailles d’un blanc nacré, ses to
 
 C’est un miracle.`,
       "c18_faille_5", []), hideChars: true, camera: "recul" },
-    c18_faille_5: scene("La faille de Medig", BG_GIVRE, M_PLAINTE_I, 'Narrateur',
+    c18_faille_5: scene("La faille de Medig", BG_GIVRE, M_DRAVEN, 'Narrateur',
       `Hylee sent une vague d’émotion l’envahir, un mélange de soulagement, d’incrédulité et d’urgence brûlante. Ses yeux s’emplissent d’eau, mais elle ne cède pas. Elle serre Remerii contre elle, ancrant son regard dans celui de son amour inconsciente.
 
 Elle n’a pas perdu.
@@ -1711,37 +1719,37 @@ Un dernier regard vers les ténèbres qui s’amassent derrière elle, les murmu
 
 Elle se redresse, vacillante mais résolue, puis, avec ce qui lui reste de force, elle franchit la faille.`,
       "c18_algratal", [hyleeF('calme', 'center')]),
-    c18_algratal: { ...scene("Al’Gratal", "c18_cg_s08_30_le_retour_a_algratal", M_ALGRATAL, 'Narrateur',
+    c18_algratal: { ...scene("Al’Gratal", "c18_cg_s08_30_le_retour_a_algratal", M_DRAVEN, 'Narrateur',
       `À l’arrivée… le blizzard l’a suivie. Le sol est glacé sous ses genoux, mais Hylee ne le sent pas, son corps tout entier est engourdi, vidé, tremblant sous l’effort et la peur, une peur qui ne la quitte plus depuis qu’elle a franchi cette faille, depuis qu’elle a posé le pied sur la terre d’Al’Gratal, depuis qu’elle a compris qu’elle était enfin hors de danger et pourtant si loin de l’être. Elle tient toujours Remerii contre elle, ses bras crispés autour de son corps inerte, sa poitrine se soulève par saccades sous une respiration hachurée, trop rapide, trop paniquée, incapable de reprendre un rythme normal alors qu’elle attend un signe, un souffle, un frisson, n’importe quoi pour lui prouver que tout cela n’a pas été vain, que tout ce qu’elle a traversé, tout ce qu’elle a donné, tout ce qu’elle a perdu, n’a pas servi à rien. Mais il n’y a rien. Pas un battement, pas un murmure, pas une pression de doigts sur sa peau. Il y a juste ce corps contre le sien, encore chaud, mais déjà trop froid, encore là, mais déjà absent, un poids qui lui semble insupportable et en même temps qu’elle ne veut pas lâcher, qu’elle ne lâchera pas, jamais, peu importe ce que les autres diront, peu importe ce que la raison lui hurle.`,
       "c18_algratal_2", []), hideChars: true, camera: "recul" },
-    c18_algratal_2: { ...scene("Al’Gratal", "c18_cg_s08_30_le_retour_a_algratal", M_ALGRATAL, 'Narrateur',
+    c18_algratal_2: { ...scene("Al’Gratal", "c18_cg_s08_30_le_retour_a_algratal", M_DRAVEN, 'Narrateur',
       `Autour d’elle, il y a des voix, des mouvements précipités, l’écho des Sylviniens qui s’affairent, qui réalisent qu’elle est revenue, mais elle n’entend rien d’autre que le martèlement de son propre cœur, le bourdonnement sourd de la magie qui circule encore en elle, ce vestige de l’Arcane qui n’a pas disparu, qui la ronge lentement, l’épuise, la change, la prive du moindre répit. Elle est là, à genoux dans la neige souillée, immobile, le souffle court, incapable de penser, incapable de parler, incapable même de pleurer tant la peur lui noue la gorge, et pourtant, elle sent les larmes brûler sous ses paupières, prêtes à déborder à tout moment, prêtes à tout consumer dans leur chute.`,
       "c18_algratal_3", []), hideChars: true },
-    c18_algratal_3: { ...scene("Al’Gratal", "c18_cg_s08_30_le_retour_a_algratal", M_ALGRATAL, 'Narrateur',
+    c18_algratal_3: { ...scene("Al’Gratal", "c18_cg_s08_30_le_retour_a_algratal", M_DRAVEN, 'Narrateur',
       `Des bruits de pas résonnent tout près, des bruits rapides, nerveux, des coups secs contre le sol de pierre, un rythme saccadé, impatient, agacé, et elle tourne enfin la tête, presque mécaniquement, ses yeux encore flous par l’épuisement trouvant la silhouette familière de Tia Farae. L’Impératrice est là, le dos droit, le visage fermé, son pied frappant le sol dans une cadence nerveuse, non pas d’impatience, mais d’inquiétude, non pas pour elle, Hylee en est certaine, mais pour une autre, une autre qui aurait dû être là, une autre qui n’est pas revenue, une absence qui pèse bien plus lourd que toutes les blessures, que toutes les pertes. Son regard se tourne vers Saidin, l’homme n’a pas besoin de parler, il se contente d’un léger mouvement de tête, d’un simple geste, infime, mais qui résonne comme une sentence.`,
       "c18_algratal_4", []), hideChars: true },
-    c18_algratal_4: { ...scene("Al’Gratal", "c18_cg_s08_31_aucune_trace_d_iriana", M_ALGRATAL, 'Narrateur',
+    c18_algratal_4: { ...scene("Al’Gratal", "c18_cg_s08_31_aucune_trace_d_iriana", M_DRAVEN, 'Narrateur',
       `« Il ne restait qu’elles… Aucune trace d’Iriana. »
 
 La phrase tombe, brutale, irrévocable, comme une lame sur une corde trop tendue, et Hylee voit le visage de Tia se figer, non pas sous le choc, mais sous le poids d’une certitude qu’elle refusait sans doute d’admettre jusque-là. L’air autour d’elles semble se figer un instant, un silence plus lourd que tout s’installe, un silence où chaque respiration devient un fardeau, où chaque battement de cœur est une douleur. Mais l’Impératrice ne cède pas, elle ne flanche pas, elle reste droite, impassible, mais Hylee sait, elle sait ce que signifie ce silence, elle sait ce que signifie cette immobilité parfaite, elle sait que, sous la surface, tout vacille, tout s’effondre, tout hurle en elle.
 
 Saidin ne dit rien de plus, il attend, il la laisse réagir, il respecte cette seconde de silence, ce moment où l’on comprend que l’on a perdu quelque chose d’irremplaçable, et puis il détourne enfin le regard, quittant l’Impératrice pour reporter son attention sur Hylee. C’est là qu’il la voit, vraiment, qu’il la scrute, qu’il analyse ce qu’elle est devenue, et Hylee sait qu’elle a changé, elle n’a pas besoin de miroir, elle n’a pas besoin qu’on le lui dise. Son corps tremble encore sous les résidus de l’Arcane, mais ce n’est plus la même chose, ce n’est plus une surcharge temporaire, ce n’est plus un pouvoir qu’elle peut simplement rejeter, c’est en elle, c’est gravé dans sa chair, dans son sang, dans son être.`,
       "c18_reflet", []), hideChars: true, camera: "approche", voices: [["« Il ne restait qu’elles… Aucune trace d", "Saidin"]] },
-    c18_reflet: { ...scene("Deux saphirs", "c18_cg_s08_32_le_blanc_spectral", M_ALGRATAL, 'Narrateur',
+    c18_reflet: { ...scene("Deux saphirs", "c18_cg_s08_32_le_blanc_spectral", M_DRAVEN, 'Narrateur',
       `Elle baisse lentement les yeux sur ses mains, et ce qu’elle voit la pétrifie.
 
 Sa peau n’est plus la même. Les marques du vitiligo qui parcouraient autrefois son corps, qui faisaient partie d’elle, qui la définissaient, ont disparu. Il n’y a plus de contraste, plus de tâches, plus d’ombres, il n’y a que cette teinte uniforme, un blanc spectral, une pâleur irréelle qui s’étend de ses doigts à ses bras, qui recouvre son cou, son visage, une couleur trop pure, trop éclatante, comme si elle avait été vidée de toute pigmentation, comme si elle n’appartenait plus à ce monde. Elle sent son souffle se couper, un vertige la prend, elle effleure sa peau comme pour s’assurer qu’elle est bien réelle, mais elle ne reconnaît plus son propre corps.
 
 Ses cheveux aussi ont changé. Ils n’ont plus rien de leur flamboyance passée, plus rien de cet orange vibrant qui les rendait si reconnaissables, plus rien de ces mèches blanches éparses qui formaient une partie de son identité. Ils sont d’un blanc absolu, lumineux sous la lumière tamisée, flottant autour de son visage comme une cascade de neige pure. Et ses yeux…`,
       "c18_reflet_2", []), hideChars: true, camera: "approche" },
-    c18_reflet_2: { ...scene("Deux saphirs", "c18_cg_s08_33_le_reflet_d_hylee", M_ALGRATAL, 'Narrateur',
+    c18_reflet_2: { ...scene("Deux saphirs", "c18_cg_s08_33_le_reflet_d_hylee", M_DRAVEN, 'Narrateur',
       `Elle les sent brûler, non pas de douleur, mais d’une lumière étrange, d’un éclat qu’elle ne comprend pas encore. Elle lève la tête, croise son reflet dans une plaque de glace non loin, et ce qu’elle voit lui arrache un frisson.
 
 Deux saphirs luisants, deux abysses d’énergie pure, un regard qui n’est plus tout à fait le sien.
 
 Elle ne sait plus qui elle est.`,
       "c18_ne_me_laisse_pas", []), hideChars: true, camera: "approche" },
-    c18_ne_me_laisse_pas: { ...scene("Ne me laisse pas", BG_ALGRATAL, M_ALGRATAL, 'Narrateur',
+    c18_ne_me_laisse_pas: { ...scene("Ne me laisse pas", BG_ALGRATAL, M_DRAVEN, 'Narrateur',
       `Elle voudrait hurler, pleurer, nier cette réalité, mais elle ne peut pas, pas maintenant, pas alors que Remerii est là, dans ses bras, inconsciente, peut-être déjà morte, peut-être déjà trop loin pour être sauvée. Ses mains tremblantes se referment sur le tissu glacé de sa tunique, elle la serre contre elle, enfouissant son visage contre son épaule, retenant un sanglot qui menace d’éclater à tout moment.
 
 « S’il te plaît… »
@@ -1756,7 +1764,7 @@ Puis une voix, grave, assurée, celle de Saidin.
 
 Un ordre.`,
       "c18_ne_me_laisse_pas_2", [hyleeF('pleurs'), ['saidin', 'saidin_mysterious', 'right']]), voices: [["« S’il te plaît… »", "Hylee"], ["« Ne me laisse pas… »", "Hylee"]] },
-    c18_ne_me_laisse_pas_2: { ...scene("Ne me laisse pas", "c18_cg_s08_34_saidin_appelle_a_l_aide", M_ALGRATAL, 'Narrateur',
+    c18_ne_me_laisse_pas_2: { ...scene("Ne me laisse pas", "c18_cg_s08_34_saidin_appelle_a_l_aide", M_DRAVEN, 'Narrateur',
       `« De l’aide ! »
 
 Il n’a pas réagi à sa transformation, il ne semble pas surpris, comme s’il s’attendait à ce que cela arrive, comme s’il avait toujours su que toucher à l’Arcane la changerait à jamais. Mais il ne s’attarde pas sur elle, il ne pose pas de questions, son regard est tourné vers Remerii, vers cette femme qui peut, peut-être, être sauvée… ou peut-être pas.`,
@@ -1837,9 +1845,9 @@ Il n’a pas réagi à sa transformation, il ne semble pas surpris, comme s’il
     ["c18_cg_s08_08_le_sceau", "assets/images/keyscenes/chapter18-s08/s08_08_le_sceau.webp", "Le sceau", "Resserrement sur le visage et la main de Remerii quand le sceau se réveille."],
     ["c18_cg_s08_09_medig_survole_bhaal", "assets/images/keyscenes/chapter18-s08/s08_09_medig_survole_bhaal.webp", "Medig survole Bhaal", "Une coupe vers le ciel fait passer Medig au-dessus de Bhaal."],
     ["c18_cg_s08_10_hylee_derriere_remerii", "assets/images/keyscenes/chapter18-s08/s08_10_hylee_derriere_remerii.webp", "Hylee derrière Remerii", "Contrechamp depuis Remerii. Hylee arrive par l’arrière, encore apprentie."],
-    ["c18_cg_s08_11_le_souvenir_de_la_source", "assets/images/keyscenes/chapter18-s08/s08_11_le_souvenir_de_la_source.webp", "Le souvenir de la source", "Fondu vers la nuit près de la source. La leçon peut se poser."],
-    ["c18_cg_s08_12_la_nebuleuse", "assets/images/keyscenes/chapter18-s08/s08_12_la_nebuleuse.webp", "La nébuleuse", "Le filament étoilé s’élève de l’eau entre les deux femmes."],
-    ["c18_cg_s08_13_la_paume_d_hylee", "assets/images/keyscenes/chapter18-s08/s08_13_la_paume_d_hylee.webp", "La paume d’Hylee", "Raccord sur la paume ouverte d’Hylee. L’Arcane s’y pose."],
+    ["c18_cg_s08_11_le_souvenir_de_la_source", "assets/images/keyscenes/chapter18-s08/s08_11_le_souvenir_de_la_source.png", "Le souvenir de la source", "Fondu vers la nuit près de la source. La leçon peut se poser."],
+    ["c18_cg_s08_12_la_nebuleuse", "assets/images/keyscenes/chapter18-s08/s08_12_la_nebuleuse.png", "La nébuleuse", "Le filament étoilé s’élève de l’eau entre les deux femmes."],
+    ["c18_cg_s08_13_la_paume_d_hylee", "assets/images/keyscenes/chapter18-s08/s08_13_la_paume_d_hylee.png", "La paume d’Hylee", "Raccord sur la paume ouverte d’Hylee. L’Arcane s’y pose."],
     ["c18_cg_s08_14_entre_les_flocons", "assets/images/keyscenes/chapter18-s08/s08_14_entre_les_flocons.webp", "Entre les flocons", "Le même geste, dans la neige. Hylee reconnaît le courant."],
     ["c18_cg_s08_15_hylee_devient_un_conduit", "assets/images/keyscenes/chapter18-s08/s08_15_hylee_devient_un_conduit.webp", "Hylee devient un conduit", "Hylee conduit l’énergie vers Remerii. Le mouvement se lit de l’une vers l’autre."],
     ["c18_cg_s08_16_remerii_relache_tout", "assets/images/keyscenes/chapter18-s08/s08_16_remerii_relache_tout.webp", "Remerii relâche tout", "Remerii relâche l’Arcane. La neige masque encore la forme qui vient."],

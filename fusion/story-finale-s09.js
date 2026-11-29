@@ -18,7 +18,9 @@
   const BG_CHAMP = 'finale_bg_champ_bataille';
   const M_CONSEIL = 'music_c14_council_v0340';
   const M_CHAMBRE = 'music_c13g_une_nuit_soft';
-  const M_REINE = 'music_c13i_amanea_reine_noire';
+  // « Chute d’une Farae » (fichier de l’auteur, copié à l’identique) : le seul point de vue d’Allenna
+  // (c19_allenna → c19_serment_6). Fichier et codex : fusion/story-finale-media.js.
+  const M_CHUTE = 'music_finale_chute_farae';
   const M_END = 'music_end';
 
   const saidinDown = ['saidin', 'saidin_downcast', 'right'];
@@ -256,7 +258,7 @@ Et sans un mot de plus, il s’éloigne, laissant derrière lui un silence charg
 
 Elle attend.`,
       "c19_allenna", []), hideChars: true, camera: "approche" },
-    c19_allenna: { ...scene("Allenna · Sur les traces d’un régicide", "c19_cg_s09_15_la_foret_morte", M_REINE, 'Narrateur',
+    c19_allenna: { ...scene("Allenna · Sur les traces d’un régicide", "c19_cg_s09_15_la_foret_morte", M_CHUTE, 'Narrateur',
       `La Forêt Interdite n’est plus qu’un fantôme, un murmure éteint dans le vent glacé qui s’effiloche entre les ruines. Ses arbres, jadis immenses, se dressent comme des ossements décharnés, leur écorce noircie par le feu, leur sève coagulée en veinules de cendres. Plus rien ne vit ici, sinon l’écho du passé, figé dans le silence d’un territoire sans âmes.
 
 Allenna marche à pas lents, le cœur lourd d’une attente qu’elle redoute. Chaque pas est une prière inachevée, une supplique muette au destin pour qu’il la trompe encore un peu, pour qu’il repousse l’inévitable, qu’il laisse subsister un dernier mensonge auquel elle pourrait s’accrocher. Mais la terre la trahit, trop marquée par le carnage, trop souillée par l’empreinte de ceux qui sont tombés ici. L’air lui-même refuse l’illusion. Il est trop lourd, trop figé, comme si ce lieu ne respirait plus.
@@ -265,13 +267,13 @@ Alors elle comprend.
 
 Elle est arrivée trop tard.`,
       "c19_allenna_2", []), hideChars: true, camera: "recul" },
-    c19_allenna_2: scene("Allenna · Sur les traces d’un régicide", BG_CHAMP, M_REINE, 'Narrateur',
+    c19_allenna_2: scene("Allenna · Sur les traces d’un régicide", BG_CHAMP, M_CHUTE, 'Narrateur',
       `Le monde s’effondre en silence, se brise en mille éclats que rien ne viendra recoller.`,
       "c19_allenna_3", [allenna('troubled')]),
-    c19_allenna_3: { ...scene("Allenna · Sur les traces d’un régicide", "c19_cg_s09_16_la_porte_pulse_encore", M_REINE, 'Narrateur',
+    c19_allenna_3: { ...scene("Allenna · Sur les traces d’un régicide", "c19_cg_s09_16_la_porte_pulse_encore", M_CHUTE, 'Narrateur',
       `Son regard s’attarde sur l’onde spectrale du portail qui pulse encore en fond, un cœur impur battant au rythme du néant. Il n’a pas disparu, il ronronne, insatiable, comme si le monde lui appartenait déjà. Comme si la victoire lui avait toujours été acquise.`,
       "c19_allenna_4", []), hideChars: true, camera: "approche" },
-    c19_allenna_4: { ...scene("Allenna · Sur les traces d’un régicide", "c19_cg_s09_17_elle_la_voit", M_REINE, 'Narrateur',
+    c19_allenna_4: { ...scene("Allenna · Sur les traces d’un régicide", "c19_cg_s09_17_elle_la_voit", M_CHUTE, 'Narrateur',
       `Puis, elle la voit.
 
 Et tout le reste cesse d’exister.
@@ -280,7 +282,7 @@ Amanea.
 
 Son corps gît parmi les vestiges du dernier combat, figé dans une posture trop calme pour être naturelle. Un linceul de poussière s’est posé sur elle, comme une caresse d’adieu déposée par le vent. Elle semble avoir été abandonnée ici, livrée aux cendres et aux ombres, comme un secret oublié.`,
       "c19_allenna_5", []), hideChars: true, camera: "approche" },
-    c19_allenna_5: scene("Allenna · Sur les traces d’un régicide", BG_CHAMP, M_REINE, 'Narrateur',
+    c19_allenna_5: scene("Allenna · Sur les traces d’un régicide", BG_CHAMP, M_CHUTE, 'Narrateur',
       `Allenna s’arrête net.
 
 Un instant, elle ne bouge plus, retenue par une force invisible, l’angoisse figée au creux de sa poitrine.
@@ -293,10 +295,10 @@ Comme si, en avançant, elle allait réveiller la douleur qu’elle tente encore
 
 Elle aurait voulu crier, déchirer l’air de sa colère, pleurer le nom d’Amanea comme une plainte funèbre. Mais le son reste bloqué, écrasé sous le poids du vide, noyé dans cette absence qui lui coupe le souffle.`,
       "c19_allenna_6", [allenna('troubled')]),
-    c19_allenna_6: { ...scene("Allenna · Sur les traces d’un régicide", "c19_cg_s09_18_allenna_tombe_a_genoux", M_REINE, 'Narrateur',
+    c19_allenna_6: { ...scene("Allenna · Sur les traces d’un régicide", "c19_cg_s09_18_allenna_tombe_a_genoux", M_CHUTE, 'Narrateur',
       `Alors, elle tombe à genoux.`,
       "c19_allenna_7", []), hideChars: true, camera: "approche" },
-    c19_allenna_7: { ...scene("Allenna · Sur les traces d’un régicide", "c19_cg_s09_19_les_craquelures_noires", M_REINE, 'Narrateur',
+    c19_allenna_7: { ...scene("Allenna · Sur les traces d’un régicide", "c19_cg_s09_19_les_craquelures_noires", M_CHUTE, 'Narrateur',
       `Ses doigts tremblants effleurent la peau d’Amanea, parcourent les craquelures noires qui zèbrent encore son corps, ces marques autrefois pleines de force, désormais réduites à de simples cicatrices fossilisées. La magie qui coulait en elle, qui lui donnait cette aura indomptable, a disparu.
 
 On l’a vidée.
@@ -305,7 +307,7 @@ Chaque goutte de puissance a été arrachée, siphonnée, consumée.
 
 Il ne reste rien.`,
       "c19_allenna_8", []), hideChars: true, camera: "approche" },
-    c19_allenna_8: scene("Allenna · Sur les traces d’un régicide", BG_CHAMP, M_REINE, 'Narrateur',
+    c19_allenna_8: scene("Allenna · Sur les traces d’un régicide", BG_CHAMP, M_CHUTE, 'Narrateur',
       `Mais son calvaire ne s’est pas limité à cela. Son bras gauche a été tranché net, la coupure parfaitement droite, sans doute l’œuvre d’une lame sylvinienne portée par un coup fatal et implacable. L’amputation n’a rien de naturel. Ce n’est pas une blessure de guerre laissée au hasard d’un champ de bataille. C’est un châtiment. Une exécution.
 
 Et pire encore…
@@ -314,7 +316,7 @@ Son abdomen est ouvert, déchiré par un coup porté avec une précision effraya
 
 Elle a été transpercée jusqu’au cœur.`,
       "c19_serment", [allenna('troubled')]),
-    c19_serment: { ...scene("Mère… nous rentrons", BG_CHAMP, M_REINE, 'Narrateur',
+    c19_serment: { ...scene("Mère… nous rentrons", BG_CHAMP, M_CHUTE, 'Narrateur',
       `Une mort brutale….
 
 Une mort faite pour être irréversible.
@@ -353,7 +355,7 @@ Le sentiment d’impuissance est insupportable.
 
 Pire encore… un désir de justice jaillit du plus profond d’elle.`,
       "c19_serment_2", [allenna('sad')]), voices: [["« Je… je… »", "Allenna"]] },
-    c19_serment_2: { ...scene("Mère… nous rentrons", "c19_cg_s09_20_son_regard_change", M_REINE, 'Narrateur',
+    c19_serment_2: { ...scene("Mère… nous rentrons", "c19_cg_s09_20_son_regard_change", M_CHUTE, 'Narrateur',
       `Son regard change.
 
 Son souffle se stabilise.
@@ -362,12 +364,12 @@ L’Empire a tout pris.
 
 Ils ont gagné une bataille qu’ils ne méritaient pas. Ils s’en sont pris à un être qui ne souhaitait que vivre, et protéger des personnes qui ne le méritaient pas…`,
       "c19_serment_3", []), hideChars: true, camera: "approche" },
-    c19_serment_3: scene("Mère… nous rentrons", BG_CHAMP, M_REINE, 'Narrateur',
+    c19_serment_3: scene("Mère… nous rentrons", BG_CHAMP, M_CHUTE, 'Narrateur',
       `Mais ils paieront.
 
 Oui… ils paieront.`,
       "c19_serment_4", [allenna('sad')]),
-    c19_serment_4: { ...scene("Mère… nous rentrons", "c19_cg_s09_21_le_dernier_hommage", M_REINE, 'Narrateur',
+    c19_serment_4: { ...scene("Mère… nous rentrons", "c19_cg_s09_21_le_dernier_hommage", M_CHUTE, 'Narrateur',
       `Ses bras glissent sous le corps sans vie d’Amanea, et avec une lenteur infinie, elle la soulève. Pas comme un fardeau. Pas comme un cadavre.
 
 Mais comme un dernier hommage.
@@ -376,7 +378,7 @@ Un dernier serment fait à celle qui a tant donné. Elle la serre contre elle, a
 
 Un cimetière.`,
       "c19_serment_5", []), hideChars: true, camera: "approche" },
-    c19_serment_5: scene("Mère… nous rentrons", BG_CHAMP, M_REINE, 'Narrateur',
+    c19_serment_5: scene("Mère… nous rentrons", BG_CHAMP, M_CHUTE, 'Narrateur',
       `Un massacre.
 
 Un crime qui ne restera pas impuni.
@@ -389,7 +391,7 @@ Alors, elle murmure.
 
 Sa voix est posée, douce, presque tendre, dénuée de rage mais imprégnée d’une rancune que rien ne pourra dissiper.`,
       "c19_serment_6", [allenna('sad')]),
-    c19_serment_6: { ...scene("Mère… nous rentrons", "c19_cg_s09_22_mere_nous_rentrons", M_REINE, 'Narrateur',
+    c19_serment_6: { ...scene("Mère… nous rentrons", "c19_cg_s09_22_mere_nous_rentrons", M_CHUTE, 'Narrateur',
       `« Mère… nous rentrons. »`,
       "c19_bilan", []), hideChars: true, camera: "recul", voices: [["« Mère… nous rentrons. »", "Allenna"]] },
 
@@ -537,5 +539,5 @@ L’histoire continue dans le Tome II.`;
     String(id).startsWith('c19_') ? 'Chapitre XIX · ' + chapter : previousLabel(id);  // « XIX » sert seulement au rangement de l’interface (carte ch19).
 
   const update = document.querySelector('.menuUpdateBubble');
-  if (update) update.textContent = 'Mise à jour · v0.437 · Générique : incrustations stables et fluides';
+  if (update) update.textContent = 'Mise à jour · v0.438 · Refonte musicale du final et souvenir de la Source';
 })();

@@ -9,7 +9,7 @@
   const C = window.SylviniaChronique;
   if (!D || !C) return;
 
-  const GAME_VERSION = 'v0.437';
+  const GAME_VERSION = 'v0.438';
   const STATE_KEY = 'tome1Chronicle';                     // capture versionnée, rangée à côté des flags (jamais dedans)
   const MIRROR_KEY = 'sylvinia_vn_chronique_tome1_v1';     // copie de la dernière chronique terminée (relectures de chapitre, Ma Chronique)
   const ROOT_ID = 'sylviniaGenerique';
@@ -1419,7 +1419,7 @@
   }
 
   const update = document.querySelector('.menuUpdateBubble');
-  if (update) update.textContent = 'Mise à jour · ' + GAME_VERSION + ' · Générique : incrustations stables et fluides';
+  if (update) update.textContent = 'Mise à jour · ' + GAME_VERSION + ' · Refonte musicale du final et souvenir de la Source';
 
   window.SylviniaGenerique = {
     version: GAME_VERSION,
