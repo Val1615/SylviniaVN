@@ -4,11 +4,18 @@
   'use strict';
 
   // Musiques dédiées.
+  // v0.438 : trois morceaux de l’auteur ajoutés (Thème Sylvinia, trailer edit ; L’Héritage empoisonné ; Chute d’une Farae).
   const MUSIC = [
+    ['music_finale_sylvinia_trailer', 'assets/audio/finale/theme_sylvinia_trailer_edit.mp3', 'Thème Sylvinia, trailer edit',
+      'La bataille de la Porte Noire, des deux marées jusqu’au regard entre Tia et Amanea.', 'Chapitre XVII'],
     ['music_finale_amanea', 'assets/audio/finale/amanea_final_destination.mp3', 'Amanea, Final destination',
-      'La bascule du duel contre Valurn, puis la tragédie de la Porte Noire.', 'Chapitre XVII'],
+      'Dès la moisson des âmes : la métamorphose d’Amanea, la lutte contre le portail, le duel contre Valurn, puis la tragédie de la Porte Noire.', 'Chapitre XVII'],
+    ['music_finale_heritage_empoisonne', 'assets/audio/finale/heritage_empoisonne.mp3', 'L’Héritage empoisonné',
+      'Le nouveau thème d’Alamma : Iriana face à son père devant la faille, jusqu’à sa disparition.', 'Chapitre XVIII'],
     ['music_finale_ensemble', 'assets/audio/finale/ensemble.mp3', 'Ensemble',
       'Remerii et Hylee face à Bhaal, du blizzard au dragon de glace.', 'Chapitre XVIII'],
+    ['music_finale_chute_farae', 'assets/audio/finale/chute_d_une_farae.mp3', 'Chute d’une Farae',
+      'Allenna sur les traces de sa mère, le deuil et le serment.', 'Épilogue'],
   ];
   for (const [key, src, title, body, label] of MUSIC) {
     A[key] = src;

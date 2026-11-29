@@ -1,5 +1,20 @@
 # Journal · Final du Tome I
 
+## v0.438 (branche `feat/refonte-musicale-final`)
+
+Refonte musicale du final du Tome I (consigne de l’auteur) et nouvelles images du souvenir de la Source. Texte, choix, flags, duels, QTE, cinématiques, sauvegardes `sylvinia_vn_v82` et générique inchangés. Chapitre XVI, anciens chapitres, CA et Studio non touchés.
+
+- Chapitre XVII. Prélude `c17_rassemblement` → `c17_feu_5` (choix de regard compris) : `music_c10_horreur` seul (arbitrage proposé, à valider). Bataille `c17_assaut` → `c17_regard_tia_3` (adieux compris) : « Thème Sylvinia, trailer edit » (`music_finale_sylvinia_trailer`, nouveau). `music_finale_amanea` dès `c17_moisson`, maintenu jusqu’à `c17_lutte_4`, puis en continuité pendant le duel S04 jusqu’à `c17_fin` (constante `M_DUEL_S04`, aucune relance à `c17_revelation`). Game Over : `music_c10_amanea` inchangé.
+- Chapitre XVIII, S06. Storm de `c18_dp_intro` à `c18_effondrement_4`, Lineva comprise ; Bond de `c18_remerii_draven` à `c18_dp_adieu`, et sur `c18_s06_fin` (raccord proposé : paramètre `music` de `branchEnd`, Tension par défaut pour les autres usages).
+- S07. Complainte instrumentale de `c18_ip_intro` à `c18_etreinte_2` (plus de version chantée, plus de `music_iriana`). « L’Héritage empoisonné » (`music_finale_heritage_empoisonne`, nouveau) de `c18_ip_portail` à `c18_saut_2` et sur `c18_s07_fin` (raccord proposé), sauf l’interlude du pacte (`c18_pacte_valurn` → `_6`, `music_c8_valurn_pacte`).
+- S08. Ensemble toujours à `c18_bhaal`, Nuit étoilée de `c18_source` à `c18_nebuleuse_3`, reprise d’Ensemble à `c18_choix_arcane` (inchangés). Storm de `c18_remerii_tombe` jusqu’au carton `c18_fin`, sans relance à Al’Gratal (`music_algratal` reste en place ailleurs).
+- Épilogue. « Chute d’une Farae » (`music_finale_chute_farae`, nouveau) de `c19_allenna` à `c19_serment_6`. Reste de l’épilogue et générique inchangés.
+- Souvenir de la Source : `s08_11`, `s08_12`, `s08_13` remplacées par les PNG de l’auteur (1672×941, byte-identiques, renommées seulement). Clés graphiques, Codex et galerie conservés ; chemins passés de `.webp` à `.png` (`shots.py`, scripts générés, manifeste).
+- Codex musical : trois entrées ajoutées au groupe « Final du Tome I », descriptif d’Amanea, Final destination mis à jour.
+- Game Over S06 à S08 : toujours sur la complainte instrumentale, en attente d’arbitrage de l’auteur.
+- Sources génératrices (`beats.py`, `extra_c17.js`, `extra_c18.js`, `extra_c19.js`, `shots.py`) synchronisées ; `gen.py` reproduit à l’identique les scripts déployés.
+- Bulle de mise à jour : « v0.438 · Refonte musicale du final et souvenir de la Source ».
+
 ## v0.437 (branche `feat/generique-v0437`)
 
 Retour de l’auteur sur la v0.436 (Fold, Chrome Android) : « ça rame et saccadé ».

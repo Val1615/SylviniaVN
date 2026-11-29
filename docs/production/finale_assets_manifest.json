@@ -1038,7 +1038,7 @@
    "sha256": "c2a16877861c07643132c5a20c8e448fd6c027cf119b365abc24afea5ac551a3",
    "titre": "Amanea, Final destination",
    "cle_A": "music_finale_amanea",
-   "scenes": "c17_revelation (bascule en phase B du duel) → c17_cede, c17_m4 → c17_brise, c17_duel_bilan, S05 (c17_trois → c17_brasier), c17_fin. Les Game Over gardent music_c10_amanea."
+   "scenes": "c17_moisson → c17_lutte_4 (moisson, métamorphose, lutte contre le portail), puis le duel S04 en continuité (c17_valurn_surgit → c17_m3, c17_revelation sans relance → c17_brise), c17_duel_bilan, S05 (c17_trois → c17_brasier), c17_fin. Les Game Over gardent music_c10_amanea. (v0.438)"
   },
   {
    "fichier": "assets/audio/finale/ensemble.mp3",
@@ -1046,6 +1046,30 @@
    "titre": "Ensemble",
    "cle_A": "music_finale_ensemble",
    "scenes": "Combat contre Bhaal : c18_bhaal → c18_iriana_part, c18_gardien → c18_dragon, duel c18_bh_* et c18_valurn_renvoi. Le souvenir de la leçon d’Arcane (c18_source, c18_nebuleuse) garde music_c6_nuit_etoiles."
+  },
+  {
+   "fichier": "assets/audio/finale/theme_sylvinia_trailer_edit.mp3",
+   "sha256": "a9c49008a679547b1658893709231df07c86757c76dbb4c5ce36345e409f7291",
+   "titre": "Thème Sylvinia, trailer edit",
+   "cle_A": "music_finale_sylvinia_trailer",
+   "source": "Fichier de l’auteur (envoi du 29/11/2026), copié à l’identique.",
+   "scenes": "c17_assaut → c17_regard_tia_3, adieux (c17_choix_adieu, ses issues, retour à c17_bouclier) compris. (v0.438)"
+  },
+  {
+   "fichier": "assets/audio/finale/heritage_empoisonne.mp3",
+   "sha256": "30a1a0000529dc15b4c7b57de317dd8974db326c8386fc1e2b37a2f667ed93ad",
+   "titre": "L’Héritage empoisonné",
+   "cle_A": "music_finale_heritage_empoisonne",
+   "source": "Fichier de l’auteur (envoi du 29/11/2026, titre interne du MP3 : « Alamma contre Iriana », confirmé par l’auteur comme L’Héritage empoisonné), copié à l’identique.",
+   "scenes": "c18_ip_portail → c18_saut_2 et c18_s07_fin, sauf l’interlude c18_pacte_valurn → c18_pacte_valurn_6 (music_c8_valurn_pacte). (v0.438)"
+  },
+  {
+   "fichier": "assets/audio/finale/chute_d_une_farae.mp3",
+   "sha256": "84d3b93c5a1e03dba2f17ae90fcff5b531e2320722d00b4908b37a982ae0900b",
+   "titre": "Chute d’une Farae",
+   "cle_A": "music_finale_chute_farae",
+   "source": "Fichier de l’auteur (envoi du 29/11/2026), copié à l’identique.",
+   "scenes": "c19_allenna → c19_serment_6 (point de vue d’Allenna). (v0.438)"
   }
  ],
  "images_cles_lot2": {
@@ -1858,34 +1882,37 @@
     "duels": []
    },
    {
-    "fichier": "assets/images/keyscenes/chapter18-s08/s08_11_le_souvenir_de_la_source.webp",
-    "sha256": "3f7b29c9ab3ee7c97c52a668e4ac439e32c4e6c837a40d004454cd719eab863a",
-    "dimensions": "1600x900 WebP",
+    "fichier": "assets/images/keyscenes/chapter18-s08/s08_11_le_souvenir_de_la_source.png",
+    "sha256": "c6c5d235406ee62813cb63e765d8b2aee770f6e31008c1d873a78751ba8ebca7",
+    "dimensions": "1672x941 PNG",
     "cle_A": "c18_cg_s08_11_le_souvenir_de_la_source",
     "paragraphe": 11504,
     "camera": "recul",
     "titre_codex": "Le souvenir de la source",
-    "duels": []
+    "duels": [],
+    "note": "v0.438 : remplacée par la nouvelle référence de l’auteur, copiée à l’identique (PNG, sans conversion)."
    },
    {
-    "fichier": "assets/images/keyscenes/chapter18-s08/s08_12_la_nebuleuse.webp",
-    "sha256": "248ab47de7c5048bb5475dcae0e7886cea0904632e892a55e54ae4a843a61893",
-    "dimensions": "1600x900 WebP",
+    "fichier": "assets/images/keyscenes/chapter18-s08/s08_12_la_nebuleuse.png",
+    "sha256": "ef54d802f99014192d43e479d42c10ed605ea27339cb832ce8489e751d88845c",
+    "dimensions": "1672x941 PNG",
     "cle_A": "c18_cg_s08_12_la_nebuleuse",
     "paragraphe": 11522,
     "camera": "approche",
     "titre_codex": "La nébuleuse",
-    "duels": []
+    "duels": [],
+    "note": "v0.438 : remplacée par la nouvelle référence de l’auteur, copiée à l’identique (PNG, sans conversion)."
    },
    {
-    "fichier": "assets/images/keyscenes/chapter18-s08/s08_13_la_paume_d_hylee.webp",
-    "sha256": "35509c65c4c1a1323cba73341f2b7da8fc8a7da94fc096b9f0b3410e654d3dd7",
-    "dimensions": "1600x900 WebP",
+    "fichier": "assets/images/keyscenes/chapter18-s08/s08_13_la_paume_d_hylee.png",
+    "sha256": "2c37df0d42a85a0cc2e489734a648e139f2518501c54263581570e679a667d62",
+    "dimensions": "1672x941 PNG",
     "cle_A": "c18_cg_s08_13_la_paume_d_hylee",
     "paragraphe": 11553,
     "camera": "approche",
     "titre_codex": "La paume d’Hylee",
-    "duels": []
+    "duels": [],
+    "note": "v0.438 : remplacée par la nouvelle référence de l’auteur, copiée à l’identique (PNG, sans conversion)."
    },
    {
     "fichier": "assets/images/keyscenes/chapter18-s08/s08_14_entre_les_flocons.webp",

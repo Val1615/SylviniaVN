@@ -264,7 +264,7 @@
   }
 
   const update = document.querySelector('.menuUpdateBubble');
-  if (update) update.textContent = 'Mise à jour · v0.437 · Générique : incrustations stables et fluides';
+  if (update) update.textContent = 'Mise à jour · v0.438 · Refonte musicale du final et souvenir de la Source';
 
   window.SylviniaFinaleCinema = {
     src: SRC,
