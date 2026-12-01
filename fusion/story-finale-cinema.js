@@ -264,7 +264,7 @@
   }
 
   const update = document.querySelector('.menuUpdateBubble');
-  if (update) update.textContent = 'Mise à jour · v0.438 · Refonte musicale du final et souvenir de la Source';
+  if (update) update.textContent = 'Mise à jour · v0.439 · Générique : deux OST, chronique étoffée, clins d’œil';
 
   window.SylviniaFinaleCinema = {
     src: SRC,

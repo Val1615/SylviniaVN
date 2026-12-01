@@ -539,5 +539,5 @@ L’histoire continue dans le Tome II.`;
     String(id).startsWith('c19_') ? 'Chapitre XIX · ' + chapter : previousLabel(id);  // « XIX » sert seulement au rangement de l’interface (carte ch19).
 
   const update = document.querySelector('.menuUpdateBubble');
-  if (update) update.textContent = 'Mise à jour · v0.438 · Refonte musicale du final et souvenir de la Source';
+  if (update) update.textContent = 'Mise à jour · v0.439 · Générique : deux OST, chronique étoffée, clins d’œil';
 })();
