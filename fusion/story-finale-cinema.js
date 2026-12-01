@@ -264,7 +264,7 @@
   }
 
   const update = document.querySelector('.menuUpdateBubble');
-  if (update) update.textContent = 'Mise à jour · v0.442 · Le Souffle de la Bataille';
+  if (update) update.textContent = 'Mise à jour · v0.443 · Duels et équilibrage';
 
   window.SylviniaFinaleCinema = {
     src: SRC,

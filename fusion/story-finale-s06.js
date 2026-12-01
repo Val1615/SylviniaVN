@@ -93,9 +93,9 @@
   // Duels S06, S07, S08 : jauges et QTE gérés par fusion/story-finale-duels.js.
   const calc = (id, step) => window.SylviniaFinaleDuels ? window.SylviniaFinaleDuels.calc(id, step) : {};
   const RESET = {
-    s06: { s06Posture: null, s06LinevaWords: null, s06Plan: null, s06Voute: null },
-    s07: { s07Maitrise: null, s07Garde: null, s07Flux: null, s07Renversement: null },
-    s08: { s08Gardien: null, s08Reponse: null, s08Brulure: null, s08Arcane: null, s08Sync: null, s08Dragon: null },
+    s06: { s06Posture: null, s06LinevaWords: null, s06Plan: null, s06Voute: null, s06Q1: null, s06Q2: null, s06Q3: null, s06Q4: null, s06Q5: null },
+    s07: { s07Maitrise: null, s07Garde: null, s07Flux: null, s07Renversement: null, s07Q1: null, s07Q2: null, s07Q3: null, s07Q4: null, s07Q5: null, s07Q6: null, s07Q7: null },
+    s08: { s08Gardien: null, s08Reponse: null, s08Brulure: null, s08Arcane: null, s08Sync: null, s08Dragon: null, s08Q1: null, s08Q2: null, s08Q3: null, s08Q4: null, s08Q5: null, s08Q6: null, s08Q7: null, s08Q8: null },
   };
   const START = { s06: 'c18_dp_crevasse', s07: 'c18_ip_maitrise', s08: 'c18_bh_blizzard' };
   const POV = { s06: 'draven', s07: 'iriana', s08: 'remerii' };
