@@ -15,7 +15,7 @@
     zoom: "boolean", hideChars: "boolean", clearChars: "boolean", bgCycleMs: "number",
     chars: "chars", choices: "choices",
     /* Champs propres au Studio, lus par studio/runtime/runtime.js */
-    sfx: "string", studioIf: "condition", studioRemoved: "boolean", studioNew: "boolean", studioNote: "string"
+    sfx: "string", ftrans: "string", fatmos: "string", ftransLabel: "string", studioIf: "condition", studioRemoved: "boolean", studioNew: "boolean", studioNote: "string"
   };
   var CHOICE_FIELDS = {
     label: "string", next: "string", note: "string", effects: "numbers", requires: "numbers",

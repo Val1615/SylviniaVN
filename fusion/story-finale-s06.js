@@ -9,11 +9,13 @@
   // Décors fournis par l’auteur pour le final (copiés à l’identique, voir docs/production/finale_assets_manifest.json).
   Object.assign(A, {
     finale_bg_porte_noire_plaine: 'assets/images/backgrounds/finale/bg_porte_noire_plaine.png',
+    finale_bg_porte_noire_fermee: 'assets/images/backgrounds/finale/bg_porte_noire_fermee.png',
     finale_bg_porte_noire_blizzard: 'assets/images/backgrounds/finale/bg_porte_noire_blizzard.png',
     finale_bg_champ_bataille: 'assets/images/backgrounds/finale/bg_champ_bataille.png',
     finale_bg_akuhn_nabad_ravin: 'assets/images/backgrounds/finale/bg_akuhn_nabad_ravin.png',
   });
   const BG_PORTE = 'finale_bg_porte_noire_plaine';
+  const BG_PORTE_FERMEE = 'finale_bg_porte_noire_fermee';
   const BG_CHAMP = 'finale_bg_champ_bataille';
   const BG_CREVASSE = 'finale_bg_akuhn_nabad_ravin';
   const BG_GIVRE = 'finale_bg_porte_noire_blizzard';
@@ -33,8 +35,8 @@
   // La version chantée (music_c11_complainte) et le thème de rencontre d’Iriana (music_iriana) ne sont plus utilisés ici.
   // Les Game Over S06 à S08 gardent cette piste en attendant l’arbitrage de l’auteur.
   const M_PLAINTE_I = 'music_c11_complainte_instru';
-  // « L’Héritage empoisonné » (fichier de l’auteur, copié à l’identique) : nouveau thème d’Alamma, de c18_ip_portail
-  // à c18_s07_fin, sauf l’interlude du pacte (c18_pacte_valurn → c18_pacte_valurn_6, M_VALURN).
+  // « L’Héritage empoisonné » : confrontation et combat d’Iriana (c18_ip_portail → chute d’Alamma),
+  // sauf l’interlude du pacte (c18_pacte_valurn → c18_pacte_valurn_6, M_VALURN). Sortie à la résolution, sans prolonger sur le saut.
   const M_HERITAGE = 'music_finale_heritage_empoisonne';
   // « Ensemble » (OST fournie par l’auteur) : tout le combat contre Bhaal, de son apparition au dragon de glace.
   // Le souvenir de la leçon d’Arcane garde sa musique (M_SOURCE).
@@ -42,6 +44,8 @@
   const M_VALURN = 'music_c8_valurn_pacte';
   const M_BLIZZARD = M_BHAAL;
   const M_SOURCE = 'music_c6_nuit_etoiles';
+  // Après la résolution d’un duel (chute d’Alamma, S05) : pas de piste de substitution non validée.
+  const M_SILENCE = 'music_silence';
 
   // Hylee garde ses sprites habituels jusqu’à la canalisation ; ensuite, aucune silhouette tant que la forme finale n’a pas de sprite.
   const hylee = ['hylee', 'hylee2_determined', 'left'];
@@ -115,9 +119,9 @@
 
   // Fin d’une perspective facultative : carton temporel, retour automatique vers S08.
   // music : la piste de la branche se prolonge sur ce dernier écran (par défaut, Tension).
-  const branchEnd = (sub, text, chars = [], bg = BG_PORTE, music = M_TENSION) => {
+  const branchEnd = (sub, text, chars = [], bg = BG_PORTE_FERMEE, music = M_TENSION) => {
     const o = scene(sub, bg, music, 'Narrateur', text, null, chars);
-    if (bg !== BG_PORTE) o.hideChars = true;
+    if (bg !== BG_PORTE && bg !== BG_PORTE_FERMEE) o.hideChars = true;
     Object.defineProperty(o, 'choices', {
       enumerable: true, configurable: true,
       get: () => flags().finaleReplay
@@ -144,7 +148,7 @@ La Reine Noire est tombée. Le portail brûle encore. Sur le champ de bataille, 
       ...scene('Carrefour', BG_CHAMP, M_TENSION, 'Narrateur', `Quel regard porter sur cette nuit ?`, null, CARREFOUR_CHARS),
       choices: carrefourChoices(),
     },
-    c18_s08_intro: scene('Au même moment', BG_PORTE, M_TENSION, 'Narrateur',
+    c18_s08_intro: scene('Au même moment', BG_PORTE_FERMEE, M_TENSION, 'Narrateur',
       `Au même moment, face au portail…
 
 La Reine Noire gît sur la terre brûlée. Autour du portail, ceux qui restent reprennent leur souffle sans savoir que la nuit n’a pas fini de réclamer son dû.`,
@@ -242,10 +246,10 @@ La horde passe, et la grotte reste debout.`),
       'c18_s06_fin', [dravenSoot]),
     c18_s06_fin: branchEnd('Pendant ce temps', `Pendant ce temps, face au portail…
 
-Remerii laisse Draven à son dernier silence et rejoint les siens. Là-bas, la nuit bascule.`, [remeriiSad], BG_PORTE, M_BOND),
+Remerii laisse Draven à son dernier silence et rejoint les siens. Là-bas, la nuit bascule.`, [remeriiSad], BG_PORTE_FERMEE, M_BOND),
 
     // ───── S07 · Iriana (facultatif) ─────
-    c18_ip_intro: scene('Pendant ce temps', BG_PORTE, M_PLAINTE_I, 'Narrateur',
+    c18_ip_intro: scene('Pendant ce temps', BG_PORTE_FERMEE, M_PLAINTE_I, 'Narrateur',
       `Pendant ce temps, près du corps d’Amanea…
 
 Iriana et Tia ont couru jusqu’au bout de la nuit. Cette nuit, c’est à travers les yeux d’Iriana qu’elle se vit, et ce sont ses gestes qui la décident.`,
@@ -332,7 +336,7 @@ Quand le fragment de Valurn arrive enfin, il ne trouve plus personne pour l’ac
 Alamma la regarde tomber sans un mot. Puis il se retourne vers le portail.`),
     c18_s07_fin: branchEnd('Pendant ce temps', `Pendant ce temps, face au portail…
 
-Ce qu’Iriana laisse derrière elle continue sans elle. Là-bas, la nuit bascule, et le récit rejoint ceux qui s’y tiennent encore.`, [], 'c18_cg_s07_24_la_foret_sans_iriana', M_HERITAGE),
+Ce qu’Iriana laisse derrière elle continue sans elle. Là-bas, la nuit bascule, et le récit rejoint ceux qui s’y tiennent encore.`, [], 'c18_cg_s07_24_la_foret_sans_iriana', M_HORREUR),
 
     // ───── S08 · Remerii, Hylee, Bhaal (obligatoire) ─────
     c18_bh_blizzard: {
@@ -679,7 +683,7 @@ Elle inspire profondément, sa poitrine se soulevant dans un effort visible.
 
 « Et par ma faute… elle ne connaîtra jamais le repos qu’elle devrait avoir… »`,
       "c18_regret", []), hideChars: true, camera: "approche", voices: [["« Elle est ma sœur. »", "Tia"], ["« Et par ma faute… elle ne connaîtra jam", "Tia"]] },
-    c18_regret: scene("Du regret", BG_PORTE, M_PLAINTE_I, 'Narrateur',
+    c18_regret: scene("Du regret", BG_PORTE_FERMEE, M_PLAINTE_I, 'Narrateur',
       `Iriana sent son cœur se serrer.
 
 Elle comprend.
@@ -703,7 +707,7 @@ Du regret.
 
 Le silence pèse, lourd comme une chape de plomb. Tout autour d’elles semble s’éloigner, comme si le monde entier s’était replié sur cet instant figé dans le temps. Le portail gronde derrière elles, affamé, insatiable, mais ni Iriana ni Tia n’y prêtent attention. Elles ne voient que le corps inerte d’Amanea, étendu devant elles, une ombre déchue aux ailes brisées, une reine tombée dont le destin tragique semble enfin scellé. Tia ne dit rien. Elle reste figée, droite, imposante, mais ce n’est qu’une façade. L’impératrice n’est plus une impératrice en cet instant. Elle est simplement une sœur, une jumelle privée de son autre moitié, une guerrière qui a remporté une bataille qu’elle n’a jamais voulu vraiment gagner. Elle se sent vide. Elle a perdu une, si ce n’est son objectif… sa raison de vivre.`,
       "c18_souvenirs", []), hideChars: true, camera: "approche" },
-    c18_souvenirs: scene("Les jardins d’Al’Gratal", BG_PORTE, M_PLAINTE_I, 'Narrateur',
+    c18_souvenirs: scene("Les jardins d’Al’Gratal", BG_PORTE_FERMEE, M_PLAINTE_I, 'Narrateur',
       `Ses doigts effleurent une fois de plus la peau d’Amanea, froide, dure comme la pierre, marquée par les ravages de la corruption. Autrefois, cette chair avait été la même que la sienne. Autrefois, ces traits avaient été identiques aux siens. Amanea et elle étaient nées ensemble, avaient grandi ensemble, avaient marché dans les mêmes couloirs, appris sous le même toit. Elles avaient partagé leurs premiers rires, leurs premiers chagrins, leurs premiers espoirs… et leurs premières rancœurs.
 
 Tia ferme les yeux. Elle se souvient.`,
@@ -714,7 +718,7 @@ Tia ferme les yeux. Elle se souvient.`,
     c18_souvenirs_3: { ...scene("Les jardins d’Al’Gratal", "c18_cg_amanea_11b_sous_les_constellations", M_PLAINTE_I, 'Narrateur',
       `Elle se souvient des nuits passées sous les constellations, allongées sur l’herbe humide, se racontant des histoires inventées, rêvant du monde qu’elles bâtiraient ensemble. Elles s’étaient jurées de ne jamais se séparer. Elle se souvient du regard enflammé de sa sœur lorsqu’elle lui parlait de ses idéaux, de son ambition, de cette passion dévorante qui la consumait. Elle se rappelle comment sa jumelle aspirait à la surpasser, non par rivalité, mais par le simple désir de lire la fierté dans son regard. Elle se souvient du moment où leurs chemins avaient commencé à diverger, où les premiers désaccords avaient laissé place aux premiers affrontements. Elle se souvient des disputes, des cris, des accusations. De ce jour fatidique où elles n’avaient plus été des sœurs, mais des ennemies.`,
       "c18_souvenirs_fin", []), hideChars: true, camera: "recul" },
-    c18_souvenirs_fin: scene("Les jardins d’Al’Gratal", BG_PORTE, M_PLAINTE_I, 'Narrateur',
+    c18_souvenirs_fin: scene("Les jardins d’Al’Gratal", BG_PORTE_FERMEE, M_PLAINTE_I, 'Narrateur',
       `Elle rouvre les yeux. Amanea n’est plus.
 
 Le conflit s’est terminé d’une seule lame, une lame qui n’a pas seulement transpercé le cœur d’une sœur… mais des deux jumelles. Iriana observe Tia, incapable de détourner le regard. Elle n’a jamais vu son impassible tante ainsi. Si immobile, si fragile. Tia respire lentement, son visage de marbre figé dans un calme trompeur, mais tout son être semble secoué d’une tempête intérieure. Alors, elle bouge enfin.`,
@@ -822,7 +826,7 @@ Sa voix est douce, moralisatrice mais aussi presque… compatissante.
       "c18_ip_maitrise", []), hideChars: true, camera: "approche" },
     c18_pacte_valurn: scene("Le pacte", BG_CHAMP, M_VALURN, 'Narrateur',
       `Pendant ce temps, à plusieurs lieues de là.`,
-      "c18_pacte_valurn_2", [irianaStern, valurnAway]),
+      "c18_pacte_valurn_2", [valurnAway]),
     c18_pacte_valurn_2: { ...scene("Le pacte", "c18_cg_s07_05_l_appel_du_pacte", M_VALURN, 'Narrateur',
       `Valurn s’arrête net.
 
@@ -838,7 +842,7 @@ Le pacte. Iriana est en danger.`,
 Mais il n’y arrive pas.
 
 Il ferme les yeux. Il voit Amanea. Son dernier regard, son pouvoir arraché, sa magie pure déchirée sous ses doigts.`,
-      "c18_pacte_valurn_4", [irianaStern, valurnAway]),
+      "c18_pacte_valurn_4", [valurnAway]),
     c18_pacte_valurn_4: { ...scene("Le pacte", "c18_cg_s07_06_les_mains_noircies", M_VALURN, 'Narrateur',
       `Il regarde ses propres mains, encore noircies par l’énergie qu’il a volée.
 
@@ -856,7 +860,7 @@ Juste assez pour qu’Iriana puisse survivre.
 Un sourire amer étire ses lèvres.
 
 « Ça, tu ne l’avais pas vu venir, père. »`,
-      "c18_pacte_valurn_6", [irianaStern, valurnAway]), voices: [["« Ça, tu ne l’avais pas vu venir, père. ", "Iriana"]] },
+      "c18_pacte_valurn_6", [valurnAway]), voices: [["« Ça, tu ne l’avais pas vu venir, père. ", "Valurn"]] },
     c18_pacte_valurn_6: { ...scene("Le pacte", "c18_cg_s07_07_une_breche_minuscule", M_VALURN, 'Narrateur',
       `Il tend la main, une petite brèche démoniaque se formant vers le néant. De cette manière, il laisse une fraction du pouvoir couler à travers l’espace.
 
@@ -1019,20 +1023,20 @@ Parce que le combat est fini, mais elle ne se sent pas triomphante.`,
     c18_chute_alamma_7: { ...scene("NON !", "c18_cg_s07_21_victoire_pyrrhique", M_HERITAGE, 'Narrateur',
       `… une victoire pyrrhique.`,
       "c18_avant_le_saut", []), hideChars: true, camera: "approche" },
-    c18_avant_le_saut: scene("Elle doit choisir", BG_PORTE, M_HERITAGE, 'Narrateur',
+    c18_avant_le_saut: scene("Elle doit choisir", BG_PORTE, M_SILENCE, 'Narrateur',
       `Le silence s’étire, pesant, oppressant, un gouffre insondable où seule la vibration du portail continue de pulser dans l’air comme un cœur arraché à son corps. Iriana ne bouge pas, figée dans cette seconde qui semble s’étirer à l’infini, incapable de détourner son regard de l’endroit où Alamma a disparu. Tout est allé trop vite, trop brutalement, trop irrévocablement. Il lui a échappé, une fois de plus, avec cette même aisance calculée, cette même froideur qui le rend insaisissable, ce détachement absolu qui la hante depuis toujours. Il s’est retiré au moment où il a compris que la situation ne lui convenait plus, où la maîtrise des événements lui échappait, mais il n’a pas perdu. Il ne perd jamais vraiment, il recule, il s’efface, il observe, il attend. Et cette fois encore, il l’a laissée en arrière, seule avec ses doutes, seule avec ce poids qui l’écrase, cette sensation abominable que, malgré sa puissance, elle n’a rien accompli.`,
       "c18_avant_le_saut_2", [irianaTroubled]),
-    c18_avant_le_saut_2: scene("Elle doit choisir", BG_PORTE, M_HERITAGE, 'Narrateur',
+    c18_avant_le_saut_2: scene("Elle doit choisir", BG_PORTE, M_SILENCE, 'Narrateur',
       `Elle voudrait s’accrocher à l’idée que c’est une victoire, qu’elle l’a forcé à fuir, qu’elle a imposé sa force face à la sienne, qu’elle l’a surpassé là où il ne l’attendait pas, mais c’est un mensonge, un simulacre fragile qui ne résiste pas à l’évidence qui pulse en elle avec une clarté insoutenable. Il est parti, et avec lui, il a emporté la seule réponse qui compte vraiment. Il est la clé, la seule monnaie d’échange pour briser ce maudit pacte, le seul à avoir les réponses dont elle a besoin pour ne pas sombrer dans le destin qu’il lui a imposé sans qu’elle ait eu le moindre choix. Tant qu’il est là, quelque part, tant qu’il existe encore dans ce monde ou un autre, son destin n’est pas scellé. Mais si elle le laisse partir maintenant, s’il disparaît de sa portée, alors tout sera terminé. Elle n’aura plus aucune chance de se sauver.
 
 Un frisson lui parcourt l’échine, un mélange de terreur et de certitude, une prise de conscience brutale qui lui tord les entrailles. Son temps est compté. Chaque seconde qu’elle passe ici est une seconde perdue, une seconde qui la rapproche du moment où le pacte prendra effet, où l’engagement fait en son nom se refermera sur elle comme un piège implacable. Il n’y aura pas d’échappatoire, pas de miracle, pas de solution tardive. C’est maintenant ou jamais. Elle doit choisir.`,
       "c18_avant_le_saut_3", [irianaTroubled]),
-    c18_avant_le_saut_3: scene("Elle doit choisir", BG_PORTE, M_HERITAGE, 'Narrateur',
+    c18_avant_le_saut_3: scene("Elle doit choisir", BG_PORTE, M_SILENCE, 'Narrateur',
       `Ses mains tremblent alors qu’elle les serre si fort qu’elle sent ses ongles s’enfoncer dans sa paume. Elle respire trop vite, trop fort, l’air lui brûle la gorge, son corps entier refuse d’obéir, tiraillé entre la peur et l’urgence, entre le besoin de reculer et celui de sauter, d’agir avant qu’il ne soit trop tard. Ses pensées sont un chaos indistinct, un tourbillon de doutes et d’instincts contraires, une bataille silencieuse qui hurle en elle, qui la cloue sur place, lui laissant cette fraction de seconde où tout peut encore basculer.
 
 Elle sait ce qu’elle doit faire.`,
       "c18_avant_le_saut_4", [irianaTroubled]),
-    c18_avant_le_saut_4: { ...scene("Elle doit choisir", "c18_cg_s07_22_l_hesitation", M_HERITAGE, 'Narrateur',
+    c18_avant_le_saut_4: { ...scene("Elle doit choisir", "c18_cg_s07_22_l_hesitation", M_SILENCE, 'Narrateur',
       `Mais elle hésite.
 
 Une seule impulsion la sépare de l’irréversible. Un seul pas, et elle sera hors de tout contrôle, hors de tout retour, hors de toute certitude. Si elle saute, elle ignore où elle atterrira, si elle survivra, si elle pourra un jour revenir. Ce portail ne mène pas simplement ailleurs, il mène dans une dimension qui n’a rien d’humain, un royaume de ténèbres où le temps et l’espace ne sont plus des concepts fixes, où l’existence elle-même est une anomalie. Elle n’a aucune idée de ce qu’elle trouvera de l’autre côté. Peut-être Alamma, peut-être rien, peut-être une damnation pire encore que celle qui l’attend déjà.
@@ -1041,14 +1045,14 @@ Mais elle n’a pas le luxe de la prudence.
 
 Si elle attend plus longtemps, il sera trop tard.`,
       "c18_avant_le_saut_5", []), hideChars: true, camera: "lateral" },
-    c18_avant_le_saut_5: scene("Elle doit choisir", BG_PORTE, M_HERITAGE, 'Narrateur',
+    c18_avant_le_saut_5: scene("Elle doit choisir", BG_PORTE, M_SILENCE, 'Narrateur',
       `Son regard se lève vers la faille démoniaque, ses contours distordus par l’énergie brutale qui pulse encore, une invitation morbide, un gouffre prêt à l’engloutir. Son cœur bat à s’en rompre, une rage sourde lui monte à la gorge, un mélange de frustration et d’urgence, une fureur pure contre elle-même, contre son hésitation, contre cette malédiction qui l’enchaîne.
 
 Il ne l’emportera pas encore une fois.
 
 Il ne décidera plus à sa place.`,
       "c18_saut", [irianaTroubled]),
-    c18_saut: { ...scene("Elle plonge", "c18_cg_s07_23_le_saut", M_HERITAGE, 'Narrateur',
+    c18_saut: { ...scene("Elle plonge", "c18_cg_s07_23_le_saut", M_SILENCE, 'Narrateur',
       `Sans plus réfléchir, sans laisser la peur gagner, sans attendre une seconde de plus, elle court, elle bondit, elle plonge.
 
 L’espace se tord autour d’elle, l’air devient liquide, le temps éclate.
@@ -1057,17 +1061,18 @@ Une déchirure.
 
 Un cri muet.`,
       "c18_saut_2", []), hideChars: true, camera: "recul" },
-    c18_saut_2: { ...scene("Elle plonge", "c18_cg_s07_24_la_foret_sans_iriana", M_HERITAGE, 'Narrateur',
+    c18_saut_2: { ...scene("Elle plonge", "c18_cg_s07_24_la_foret_sans_iriana", M_SILENCE, 'Narrateur',
       `Puis Iriana disparaît… tout ce qu’elle est, en ce lieu, sur ces terres, pour ce royaume, pour son peuple, pour Sylvinia… tout s’efface. Il ne reste plus qu’un écho… qui ne tarde pas à s’évaporer dans la brume de la forêt.`,
       "c18_s07_fin", []), hideChars: true, camera: "recul" },
-    c18_ouverture: scene("Le portail s’ouvre", BG_PORTE, M_HORREUR, 'Narrateur',
+    c18_ouverture: scene("Le portail s’ouvre", BG_PORTE_FERMEE, M_HORREUR, 'Narrateur',
       `La nuit s’accroche aux cimes des arbres tordus, étouffant la lumière des étoiles sous un voile d’encre. Le vent, chargé d’une moiteur funèbre, chuchote entre les feuillages morts, faisant frémir les branches squelettiques. L’air est épais, imprégné d’une odeur de terre humide et de cendres refroidies, une odeur de fin de monde mêlée à celle de la guerre.
 
 Mais soudainement, le silence est brisé.
 
-Un frisson parcourt le sol, une onde invisible qui fait trembler les racines et fait tressaillir les feuilles desséchées. L’instant suivant, un bruit sec, comme un verre qui éclate, résonne au cœur de la clairière.
-
-Le portail s’ouvre.
+Un frisson parcourt le sol, une onde invisible qui fait trembler les racines et fait tressaillir les feuilles desséchées. L’instant suivant, un bruit sec, comme un verre qui éclate, résonne au cœur de la clairière.`,
+      "c18_ouverture_faille", [irianaStern, tia('stern')]),
+    c18_ouverture_faille: scene("Le portail s’ouvre", BG_PORTE, M_HORREUR, 'Narrateur',
+      `Le portail s’ouvre.
 
 Une faille béante se déchire dans l’espace, s’embrasant dans sa structure de pierre noire. L’ouverture pulse d’une lumière cramoisie, projetant d’étranges ombres mouvantes sur les troncs noueux. La réalité elle-même semble se tordre autour de la faille, comme incapable de supporter la souillure qui s’en échappe.
 

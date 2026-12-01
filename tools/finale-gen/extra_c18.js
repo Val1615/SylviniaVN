@@ -9,11 +9,13 @@
   // Décors fournis par l’auteur pour le final (copiés à l’identique, voir docs/production/finale_assets_manifest.json).
   Object.assign(A, {
     finale_bg_porte_noire_plaine: 'assets/images/backgrounds/finale/bg_porte_noire_plaine.png',
+    finale_bg_porte_noire_fermee: 'assets/images/backgrounds/finale/bg_porte_noire_fermee.png',
     finale_bg_porte_noire_blizzard: 'assets/images/backgrounds/finale/bg_porte_noire_blizzard.png',
     finale_bg_champ_bataille: 'assets/images/backgrounds/finale/bg_champ_bataille.png',
     finale_bg_akuhn_nabad_ravin: 'assets/images/backgrounds/finale/bg_akuhn_nabad_ravin.png',
   });
   const BG_PORTE = 'finale_bg_porte_noire_plaine';
+  const BG_PORTE_FERMEE = 'finale_bg_porte_noire_fermee';
   const BG_CHAMP = 'finale_bg_champ_bataille';
   const BG_CREVASSE = 'finale_bg_akuhn_nabad_ravin';
   const BG_GIVRE = 'finale_bg_porte_noire_blizzard';
@@ -33,8 +35,8 @@
   // La version chantée (music_c11_complainte) et le thème de rencontre d’Iriana (music_iriana) ne sont plus utilisés ici.
   // Les Game Over S06 à S08 gardent cette piste en attendant l’arbitrage de l’auteur.
   const M_PLAINTE_I = 'music_c11_complainte_instru';
-  // « L’Héritage empoisonné » (fichier de l’auteur, copié à l’identique) : nouveau thème d’Alamma, de c18_ip_portail
-  // à c18_s07_fin, sauf l’interlude du pacte (c18_pacte_valurn → c18_pacte_valurn_6, M_VALURN).
+  // « L’Héritage empoisonné » : confrontation et combat d’Iriana (c18_ip_portail → chute d’Alamma),
+  // sauf l’interlude du pacte (c18_pacte_valurn → c18_pacte_valurn_6, M_VALURN). Sortie à la résolution, sans prolonger sur le saut.
   const M_HERITAGE = 'music_finale_heritage_empoisonne';
   // « Ensemble » (OST fournie par l’auteur) : tout le combat contre Bhaal, de son apparition au dragon de glace.
   // Le souvenir de la leçon d’Arcane garde sa musique (M_SOURCE).
@@ -42,6 +44,8 @@
   const M_VALURN = 'music_c8_valurn_pacte';
   const M_BLIZZARD = M_BHAAL;
   const M_SOURCE = 'music_c6_nuit_etoiles';
+  // Après la résolution d’un duel (chute d’Alamma, S05) : pas de piste de substitution non validée.
+  const M_SILENCE = 'music_silence';
 
   // Hylee garde ses sprites habituels jusqu’à la canalisation ; ensuite, aucune silhouette tant que la forme finale n’a pas de sprite.
   const hylee = ['hylee', 'hylee2_determined', 'left'];
@@ -115,9 +119,9 @@
 
   // Fin d’une perspective facultative : carton temporel, retour automatique vers S08.
   // music : la piste de la branche se prolonge sur ce dernier écran (par défaut, Tension).
-  const branchEnd = (sub, text, chars = [], bg = BG_PORTE, music = M_TENSION) => {
+  const branchEnd = (sub, text, chars = [], bg = BG_PORTE_FERMEE, music = M_TENSION) => {
     const o = scene(sub, bg, music, 'Narrateur', text, null, chars);
-    if (bg !== BG_PORTE) o.hideChars = true;
+    if (bg !== BG_PORTE && bg !== BG_PORTE_FERMEE) o.hideChars = true;
     Object.defineProperty(o, 'choices', {
       enumerable: true, configurable: true,
       get: () => flags().finaleReplay
@@ -144,7 +148,7 @@ La Reine Noire est tombée. Le portail brûle encore. Sur le champ de bataille, 
       ...scene('Carrefour', BG_CHAMP, M_TENSION, 'Narrateur', `Quel regard porter sur cette nuit ?`, null, CARREFOUR_CHARS),
       choices: carrefourChoices(),
     },
-    c18_s08_intro: scene('Au même moment', BG_PORTE, M_TENSION, 'Narrateur',
+    c18_s08_intro: scene('Au même moment', BG_PORTE_FERMEE, M_TENSION, 'Narrateur',
       `Au même moment, face au portail…
 
 La Reine Noire gît sur la terre brûlée. Autour du portail, ceux qui restent reprennent leur souffle sans savoir que la nuit n’a pas fini de réclamer son dû.`,
@@ -242,10 +246,10 @@ La horde passe, et la grotte reste debout.`),
       'c18_s06_fin', [dravenSoot]),
     c18_s06_fin: branchEnd('Pendant ce temps', `Pendant ce temps, face au portail…
 
-Remerii laisse Draven à son dernier silence et rejoint les siens. Là-bas, la nuit bascule.`, [remeriiSad], BG_PORTE, M_BOND),
+Remerii laisse Draven à son dernier silence et rejoint les siens. Là-bas, la nuit bascule.`, [remeriiSad], BG_PORTE_FERMEE, M_BOND),
 
     // ───── S07 · Iriana (facultatif) ─────
-    c18_ip_intro: scene('Pendant ce temps', BG_PORTE, M_PLAINTE_I, 'Narrateur',
+    c18_ip_intro: scene('Pendant ce temps', BG_PORTE_FERMEE, M_PLAINTE_I, 'Narrateur',
       `Pendant ce temps, près du corps d’Amanea…
 
 Iriana et Tia ont couru jusqu’au bout de la nuit. Cette nuit, c’est à travers les yeux d’Iriana qu’elle se vit, et ce sont ses gestes qui la décident.`,
@@ -332,7 +336,7 @@ Quand le fragment de Valurn arrive enfin, il ne trouve plus personne pour l’ac
 Alamma la regarde tomber sans un mot. Puis il se retourne vers le portail.`),
     c18_s07_fin: branchEnd('Pendant ce temps', `Pendant ce temps, face au portail…
 
-Ce qu’Iriana laisse derrière elle continue sans elle. Là-bas, la nuit bascule, et le récit rejoint ceux qui s’y tiennent encore.`, [], 'c18_cg_s07_24_la_foret_sans_iriana', M_HERITAGE),
+Ce qu’Iriana laisse derrière elle continue sans elle. Là-bas, la nuit bascule, et le récit rejoint ceux qui s’y tiennent encore.`, [], 'c18_cg_s07_24_la_foret_sans_iriana', M_HORREUR),
 
     // ───── S08 · Remerii, Hylee, Bhaal (obligatoire) ─────
     c18_bh_blizzard: {

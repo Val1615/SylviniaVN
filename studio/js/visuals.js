@@ -170,6 +170,19 @@ function ambianceSection(id, n) {
       flag("hideChars", "Masquer les personnages", "Plan sur le décor seul"),
       flag("clearChars", "Vider la scène avant", "Retire les personnages précédents")),
     typeof n.bgCycleMs === "number" ? h("label", { class: "field" }, h("span", null, "Décors en cycle : durée par image (ms)"), h("input", { type: "number", value: n.bgCycleMs, min: 500, step: 100, onchange: (e) => set(id, "bgCycleMs", Math.max(500, Number(e.target.value) || 0), "Durée du cycle") })) : null,
+    h("div", { class: "grid2" },
+      h("label", { class: "field" }, h("span", null, "Transition du final (Histoire)"), (function(){
+        const keys=["","portalCrossing","locationShift","povShift","transformation","battleEnter","battleExit","phaseShift","emotionalShock","deathFade"];
+        const sel=h("select", { "aria-label": "Transition" }, keys.map((k)=>h("option",{value:k,selected:k===(n.ftrans||"")}, k||"(aucune)")));
+        sel.addEventListener("change", ()=>set(id,"ftrans", sel.value||undefined, "Transition du final"));
+        return sel;
+      })()),
+      h("label", { class: "field" }, h("span", null, "Ambiance persistante (Histoire)"), (function(){
+        const keys=["","memory","vision","blizzard","battlefield","arcaneSurge","source"];
+        const sel=h("select", { "aria-label": "Ambiance" }, keys.map((k)=>h("option",{value:k,selected:k===(n.fatmos||"")}, k||"(automatique)")));
+        sel.addEventListener("change", ()=>set(id,"fatmos", sel.value||undefined, "Ambiance du final"));
+        return sel;
+      })())),
     h("div", { class: "muted small" }, "Les éclairages et fondus propres à certains chapitres sont gérés par le moteur : ils restent actifs et visibles dans l'aperçu."));
   return sec;
 }

@@ -199,13 +199,15 @@
   const calc = (id, step) => {
     const d = DUELS[id]; const f = flags(); const v = { ...(d.extra || {}) };
     d.gauges.forEach((g) => { v[g.k] = g.start; });
-    d.events.slice(0, step).forEach((ev) => {
+    const applyEv = (ev) => {
       let fx = null;
       if (ev.auto) fx = ev.auto;
       else if (ev.any) fx = f[ev.key] != null ? ev.any : null;
       else fx = f[ev.key] != null ? ev.map[f[ev.key]] : null;
       if (fx) Object.entries(fx).forEach(([k, n]) => { v[k] = (v[k] || 0) + n; });
-    });
+    };
+    d.events.slice(0, step).forEach(applyEv);
+    (d.qteExtra || []).forEach(applyEv);
     d.gauges.forEach((g) => { v[g.k] = clamp(v[g.k]); });
     return v;
   };
@@ -479,20 +481,61 @@
     return true;
   };
   const durationOf = (sc) => { const q = sc.fqte; const ms = typeof q.ms === 'function' ? q.ms() : q.ms; return Math.max(2500, ms || 6000); };
+  const waitPhase = () => {
+    if (!qte || !qte.wait) return 'arm';
+    const elapsed = qte.total - qte.left;
+    if (elapsed < qte.arm) return 'arm';
+    if (elapsed < qte.arm + qte.window) return 'open';
+    return 'late';
+  };
+  const resolveWait = (how) => {
+    if (!qte || !qte.wait) return false;
+    const { id, sc } = qte; const phase = waitPhase(); stopQte();
+    if (state.scene !== id) return false;
+    if (how === 'click' && phase === 'open') {
+      if (sc.fqte.okFlags) state.flags = { ...(state.flags || {}), ...sc.fqte.okFlags };
+      sfx('ok'); go(sc.fqte.ok || (sc.choices && sc.choices[0] && sc.choices[0].next) || sc.next);
+      return true;
+    }
+    sfx('hit'); pulse('fd-shake');
+    const flagsMap = (how === 'click' && phase === 'arm') ? (sc.fqte.earlyFlags || sc.fqte.failFlags) : sc.fqte.failFlags;
+    if (flagsMap) state.flags = { ...(state.flags || {}), ...flagsMap };
+    const dest = (how === 'click' && phase === 'arm') ? (sc.fqte.early || sc.fqte.fail) : sc.fqte.fail;
+    go(dest);
+    return true;
+  };
   const startQte = (sc, id) => {
     if (qte && qte.id === id) return;
     stopQte();
-    const total = durationOf(sc);
-    qte = { id, sc, total, left: total, delay: 900, t: 0 };
+    const wait = sc.fqte && sc.fqte.mode === 'wait';
+    const arm = wait ? (typeof sc.fqte.arm === 'function' ? sc.fqte.arm() : (sc.fqte.arm || 2600)) : 0;
+    const windowMs = wait ? (typeof sc.fqte.window === 'function' ? sc.fqte.window() : (sc.fqte.window || 2200)) : 0;
+    const total = wait ? arm + windowMs + 400 : durationOf(sc);
+    qte = { id, sc, total, left: total, delay: wait ? 500 : 900, t: 0, wait, arm, window: windowMs };
     let lastTick = Date.now();
     const tick = () => {
       if (!qte || state.scene !== id) { stopQte(); return; }
       const now = Date.now(); const dt = now - lastTick; lastTick = now;
       if (paused()) return;
-      if (Date.now() < cutUntil) { qte.delay -= dt; return; } // le bandeau de bascule suspend le chrono (le délai d’armement court en même temps)
+      if (Date.now() < cutUntil) { qte.delay -= dt; return; }
       if (qte.delay > 0) { qte.delay -= dt; return; }
       const before = Math.ceil(qte.left / 1000);
       qte.left -= dt;
+      if (qte.wait) {
+        const ph = waitPhase();
+        if (ph === 'open' && !qte.opened) { qte.opened = true; sfx('glyphe'); }
+        if (ph === 'late') { expire(); return; }
+        const st = document.getElementById('stats');
+        const elapsed = qte.total - qte.left;
+        const inWin = ph === 'open';
+        const pct = inWin ? Math.max(0, 100 - ((elapsed - qte.arm) / qte.window) * 100) : Math.min(100, (elapsed / qte.arm) * 100);
+        const label = inWin ? (sc.fqte.openLabel || 'Maintenant · laisse-la venir') : (sc.fqte.label || 'Attends la fenêtre');
+        const { html } = hudHtml(sc, id, { static: true, qte: { label, pct, left: Math.max(0, (inWin ? (qte.arm + qte.window - elapsed) : (qte.arm - elapsed)) / 1000) } });
+        if (st) st.innerHTML = html;
+        const j = jeu(); if (j) j.classList.toggle('fd-qte', inWin);
+        j && j.classList.toggle('fd-qte-wait', !inWin);
+        return;
+      }
       if (qte.left <= 0) { expire(); return; }
       if (Math.ceil(qte.left / 1000) < before && qte.left < 3500) sfx('tick');
       const hh = fxHost(); if (hh && !hh.dataset.fdQte && fxState) { hh.dataset.fdQte = '1'; }
@@ -501,8 +544,16 @@
       if (st) st.innerHTML = html;
       const j = jeu(); if (j && !j.classList.contains('fd-qte')) j.classList.add('fd-qte');
     };
-    qte.t = setInterval(tick, 150);
+    qte.t = setInterval(tick, 80);
   };
+  document.addEventListener('click', (e) => {
+    if (!qte || !qte.wait) return;
+    const path = e.composedPath ? e.composedPath() : [e.target];
+    const ch = path.find((n) => n && n.classList && (n.classList.contains('ch') || n.closest && n.closest('.ch, .choix button, button.ch')));
+    if (!ch) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    resolveWait('click');
+  }, true);
 
   // ───── Voile d’entrée (native #combatTransition) ─────
   let lastScene = '';
@@ -1119,18 +1170,262 @@
   }, true);
   let reglesVues = '';
 
+
+  // ───── Session de combat persistante (v0.441 · Souffle de la Bataille) ─────
+  // Un duel n’est plus une suite d’écrans fduel entrecoupés de retours au VN.
+  // Entrée unique, état tenu, sorties explicites. Les parenthèses (souvenir, pacte)
+  // gèlent le chrono et peuvent retirer le HUD, sans détruire la session.
+  const SESSION = {
+    s04: { enter: 'c17_duel_intro', exit: ['c17_duel_bilan', 'c17_trois', 'c17_fin', 'c17_gameover_a', 'c17_gameover_b'],
+      paren: [], through: ['c17_duel_bilan'] },
+    s06: { enter: 'c18_dp_crevasse', exit: ['c18_remerii_draven', 'c18_dp_adieu', 'c18_s06_fin', 'c18_dp_gameover_horde', 'c18_dp_gameover_voute'],
+      paren: ['c18_pere', 'c18_pere_2', 'c18_pere_3', 'c18_dp_lineva', 'c18_je_rentre', 'c18_je_rentre_2', 'c18_dp_echo'] },
+    s07: { enter: 'c18_ip_maitrise', exit: ['c18_chute_alamma', 'c18_avant_le_saut', 'c18_saut', 'c18_s07_fin', 'c18_ip_gameover_brisee', 'c18_ip_gameover_chaos'],
+      paren: ['c18_pacte_valurn', 'c18_pacte_valurn_2', 'c18_pacte_valurn_3', 'c18_pacte_valurn_4', 'c18_pacte_valurn_5', 'c18_pacte_valurn_6'] },
+    s08: { enter: 'c18_bh_blizzard', exit: ['c18_remerii_tombe', 'c18_bh_gameover_blizzard', 'c18_bh_gameover_bhaal', 'c18_bh_gameover_sync'],
+      paren: ['c18_souvenir_lien', 'c18_source', 'c18_source_2', 'c18_source_3', 'c18_source_4', 'c18_nebuleuse', 'c18_nebuleuse_2', 'c18_nebuleuse_3'] },
+  };
+  const sessionOf = (id) => {
+    if (!id || typeof S === 'undefined' || !S[id]) return null;
+    const sc = S[id];
+    if (sc.fsession && SESSION[sc.fsession]) {
+      const spec = SESSION[sc.fsession];
+      const paren = !!(sc.fparen || (spec.paren && spec.paren.some((p) => id === p || id.startsWith(p + '_'))));
+      return { id: sc.fsession, paren, exit: !!(sc.fgameover || (spec.exit || []).includes(id)), sc };
+    }
+    return null;
+  };
+  const walkIds = (start, stop) => {
+    const out = []; const seen = new Set(); const q = [start];
+    const stops = new Set(stop || []);
+    while (q.length) {
+      const id = q.shift(); if (!id || seen.has(id) || !S[id]) continue; seen.add(id); out.push(id);
+      if (stops.has(id)) continue;
+      const sc = S[id];
+      const nx = [];
+      if (sc.next) nx.push(typeof sc.next === 'string' ? sc.next : null);
+      (sc.choices || []).forEach((c) => nx.push(c.next));
+      if (sc.fqte && sc.fqte.fail) nx.push(sc.fqte.fail);
+      nx.filter((x) => x && x !== 'menu' && !String(x).startsWith('__')).forEach((x) => q.push(x));
+    }
+    return out;
+  };
+  const injectQte = (fromId, qteId, okId, spec) => {
+    const src = S[fromId]; if (!src || S[qteId]) return;
+    const nexts = new Set();
+    if (src.choices) src.choices.forEach((c) => { if (c.next === okId || !spec.keepChoiceNext) { nexts.add(c.next); if (!spec.keepChoiceNext) c.next = qteId; } });
+    else if (src.next === okId || spec.force) { nexts.add(src.next); src.next = qteId; }
+    if (!nexts.size && spec.force) { src.next = qteId; nexts.add(okId); }
+    if (!src.choices && src.next !== qteId && !spec.force) return;
+    S[qteId] = {
+      ...src,
+      sub: spec.sub || src.sub,
+      text: spec.text || 'La fenêtre est courte. Agis maintenant.',
+      next: okId,
+      choices: [{ label: spec.label || '⚡ Exécuter', next: okId, flags: spec.okFlags || {}, best: true }],
+      fduel: spec.duel || src.fduel, fstep: src.fstep || spec.step || 0, fsession: spec.duel || src.fsession || src.fduel,
+      fqte: { label: spec.qteLabel || 'Réflexe', ms: spec.ms || 4200, fail: spec.fail || okId, failFlags: spec.failFlags || {}, okFlags: spec.okFlags || {} },
+      fintro: false, hideChars: !!src.hideChars, music: src.music, bg: src.bg, chars: src.chars || [],
+    };
+    if (spec.mode === 'wait') {
+      S[qteId].fqte = { mode: 'wait', label: spec.qteLabel || 'Attends la fenêtre', openLabel: spec.openLabel || 'Maintenant · laisse-la venir',
+        arm: spec.arm || 2600, window: spec.window || 2400, fail: spec.fail, early: spec.early || spec.fail,
+        failFlags: spec.failFlags || {}, earlyFlags: spec.earlyFlags || spec.failFlags || {}, okFlags: spec.okFlags || {}, ok: okId };
+    }
+  };
+  const enhanceSessions = () => {
+    if (typeof S === 'undefined' || enhanceSessions.done) return;
+    enhanceSessions.done = true;
+    Object.entries(SESSION).forEach(([duel, spec]) => {
+      const ids = walkIds(spec.enter, spec.exit);
+      ids.forEach((id) => {
+        const sc = S[id]; if (!sc) return;
+        if (!sc.fduel && !sc.chapterEnd && !(spec.exit || []).includes(id)) sc.fsession = duel;
+        else if (sc.fduel === duel) sc.fsession = duel;
+        if ((spec.paren || []).some((p) => id === p || id.startsWith(p + '_'))) sc.fparen = true;
+      });
+    });
+    // Respiration musicale (même clé, pas de relance).
+    const breath = (ids) => ids.forEach((id) => { if (S[id]) S[id].mfade = 'breath'; });
+    Object.keys(S).forEach((id) => {
+      if (/^c17_je_reviendrai|^c17_choix_adieu$|^c17_adieu_/.test(id)) S[id].mfade = 'breath';
+      if (/^c17_fermer|^c17_double_jeu|^c17_signal|^c17_loyalistes/.test(id)) S[id].mfade = 'breath';
+      if (S[id].music === 'music_silence') S[id].mfade = 'out';
+    });
+    // QTE d’exécution après chaque manche existante (un choix n’est pas une manche complète).
+    const softFail = (key, mid) => ({ [key]: 'fail' });
+    injectQte('c17_m1', 'c17_m1_qte', 'c17_m1_r', { duel: 's04', sub: 'Manche I · Exécution', qteLabel: 'Traverse le mur', label: '⚡ Passer le mur', failFlags: { s04Q1: 'fail' }, okFlags: { s04Q1: 'ok' }, ms: 4000 });
+    injectQte('c17_m2', 'c17_m2_qte', 'c17_m2_r', { duel: 's04', sub: 'Manche II · Exécution', qteLabel: 'Quitte le sol', label: '⚡ Bondir', failFlags: { s04Q2: 'fail' }, okFlags: { s04Q2: 'ok' }, ms: 3800 });
+    injectQte('c17_m3', 'c17_m3_qte', 'c17_m3_r', { duel: 's04', sub: 'Manche III · Exécution', qteLabel: 'Frappe la garde', label: '⚡ Frapper', failFlags: { s04Q3: 'fail' }, okFlags: { s04Q3: 'ok' }, ms: 3800 });
+    injectQte('c17_m4', 'c17_m4_qte', 'c17_m4_r', { duel: 's04', sub: 'Manche IV · Exécution', qteLabel: 'Cède sans tomber', label: '⚡ Reculer juste', failFlags: { s04Q4: 'fail' }, okFlags: { s04Q4: 'ok' }, ms: 3600 });
+    injectQte('c17_m5', 'c17_m5_qte', 'c17_m5_r', { duel: 's04', sub: 'Manche V · Exécution', qteLabel: 'Encore une fenêtre', label: '⚡ Tenir', failFlags: { s04Q5: 'fail' }, okFlags: { s04Q5: 'ok' }, ms: 3400 });
+    // Manches additionnelles autour du texte déjà présent (sans le tronquer).
+    if (S.c17_mur_de_feu_2) injectQte('c17_mur_de_feu_2', 'c17_m0_qte', S.c17_mur_de_feu_2.next, { duel: 's04', force: true, sub: 'Premier choc', qteLabel: 'Le mur arrive', label: '⚡ Encaisser le premier choc', failFlags: { s04Q0: 'fail' }, okFlags: { s04Q0: 'ok' }, ms: 4000, text: 'Le mur de feu est déjà là. Valurn n’a qu’un souffle pour poser sa garde.' });
+    else if (S.c17_mur_de_feu) injectQte('c17_mur_de_feu', 'c17_m0_qte', S.c17_mur_de_feu.next, { duel: 's04', force: true, sub: 'Premier choc', qteLabel: 'Le mur arrive', label: '⚡ Encaisser le premier choc', failFlags: { s04Q0: 'fail' }, okFlags: { s04Q0: 'ok' }, ms: 4000, text: 'Le mur de feu est déjà là. Valurn n’a qu’un souffle pour poser sa garde.' });
+    const lastTu = Object.keys(S).filter((k) => /^c17_tu_sais/.test(k)).sort().pop();
+    if (lastTu && S[lastTu]) injectQte(lastTu, 'c17_feinte_qte', S[lastTu].next, { duel: 's04', force: true, sub: 'Feinte', qteLabel: 'Lis la feinte', label: '⚡ Déjouer la feinte', failFlags: { s04QF: 'fail' }, okFlags: { s04QF: 'ok' }, ms: 3600, text: 'Elle change d’appui. La feinte est courte : il doit la lire maintenant.' });
+    const lastPq = Object.keys(S).filter((k) => /^c17_pourquoi/.test(k)).sort().pop();
+    if (lastPq && S[lastPq]) injectQte(lastPq, 'c17_garde_qte', S[lastPq].next, { duel: 's04', force: true, sub: 'La garde se ferme', qteLabel: 'Riposte', label: '⚡ Riposter', failFlags: { s04QG: 'fail' }, okFlags: { s04QG: 'ok' }, ms: 3500, text: 'La question n’arrête pas le fer. Il doit riposter avant que la garde se referme.' });
+    const lastCede = Object.keys(S).filter((k) => /^c17_cede/.test(k)).sort().pop();
+    if (lastCede && S[lastCede]) injectQte(lastCede, 'c17_survie_qte', S[lastCede].next, { duel: 's04', force: true, sub: 'Survie', qteLabel: 'Esquive', label: '⚡ Esquiver le choc', failFlags: { s04QS: 'fail' }, okFlags: { s04QS: 'ok' }, ms: 3200, text: 'La puissance révélée ne laisse plus de place à l’échange égal. Il esquive, ou il tombe.' });
+    const lastBrise = Object.keys(S).filter((k) => /^c17_brise(_\d+)?$/.test(k)).sort().pop();
+    if (lastBrise && S[lastBrise] && S[lastBrise].next === 'c17_duel_bilan') injectQte(lastBrise, 'c17_dernier_qte', 'c17_duel_bilan', { duel: 's04', force: true, sub: 'Dernier enchaînement', qteLabel: 'Le dernier souffle', label: '⚡ Lâcher le dernier coup', failFlags: { s04QL: 'fail' }, okFlags: { s04QL: 'ok' }, ms: 3000, text: 'Il n’a plus à gagner le combat. Seulement le temps qu’il reste.' });
+
+    // S06 : vagues d’endurance (résistance, dégagement, défense) autour des manches déjà écrites.
+    injectQte('c18_dp_crevasse', 'c18_dp_crevasse_qte', 'c18_dp_crevasse_r', { duel: 's06', sub: 'Tenir la crevasse', qteLabel: 'Résiste à la vague', label: '⚡ Tenir la ligne', failFlags: { s06Q1: 'fail' }, okFlags: { s06Q1: 'ok' }, ms: 4000, text: 'La première vague déferle. Draven doit tenir la crevasse, maintenant.' });
+    if (S.c18_dp_crevasse_r) injectQte('c18_dp_crevasse_r', 'c18_dp_repousser_qte', S.c18_dp_crevasse_r.next, { duel: 's06', force: true, sub: 'Repousser l’assaut', qteLabel: 'Dégage', label: '⚡ Dégager la horde', failFlags: { s06Q2: 'fail' }, okFlags: { s06Q2: 'ok' }, ms: 3800, text: 'Un espace se crée. Il a une seconde pour le frapper, avant que la pression ne le referme.' });
+    injectQte('c18_dp_grotte', 'c18_dp_grotte_qte', 'c18_dp_grotte_r', { duel: 's06', sub: 'Dans la grotte', qteLabel: 'Défends l’entrée', label: '⚡ Bloquer l’entrée', failFlags: { s06Q3: 'fail' }, okFlags: { s06Q3: 'ok' }, ms: 3800, text: 'La grotte n’est un abri que s’il en tient l’entrée.' });
+    const lastEff = Object.keys(S).filter((k) => /^c18_effondrement(_\d+)?$/.test(k) && !S[k].fqte).sort().pop();
+    // la voûte a déjà son QTE (c18_dp_voute)
+
+    // S07 : lecture, résistance, tressage — QTE d’exécution et de stabilisation.
+    injectQte('c18_ip_maitrise', 'c18_ip_maitrise_qte', 'c18_ip_maitrise_r', { duel: 's07', sub: 'Signature', qteLabel: 'Lis la signature', label: '⚡ Saisir la signature', failFlags: { s07Q1: 'fail' }, okFlags: { s07Q1: 'ok' }, ms: 4000, text: 'La signature d’Alamma s’écrit déjà dans son Arcane. Elle doit la lire avant qu’elle ne s’imprime.' });
+    injectQte('c18_ip_domination', 'c18_ip_domination_qte', 'c18_ip_domination_r', { duel: 's07', sub: 'Résistance', qteLabel: 'Résiste à l’emprise', label: '⚡ Tenir son esprit', failFlags: { s07Q2: 'fail' }, okFlags: { s07Q2: 'ok' }, ms: 3600, text: 'L’emprise serre. Un fil d’Arcane peut encore tenir, s’il est saisi à temps.' });
+    injectQte('c18_ip_flux', 'c18_ip_flux_qte', 'c18_ip_flux_r', { duel: 's07', sub: 'Stabilisation', qteLabel: 'Stabilise le flux', label: '⚡ Dose le flux', failFlags: { s07Q3: 'fail' }, okFlags: { s07Q3: 'ok' }, ms: 4000, text: 'Le fragment de Valurn arrive, trop vite, trop fort. Elle doit le doser, pas l’avaler.' });
+    injectQte('c18_ip_renversement', 'c18_ip_renversement_qte', 'c18_ip_renversement_r', { duel: 's07', sub: 'Tressage', qteLabel: 'Tresse les trois forces', label: '⚡ Tresser Ombre, Chaos et Mort', failFlags: { s07Q4: 'fail' }, okFlags: { s07Q4: 'ok' }, ms: 3800, text: 'Ombre, Chaos et Mort. Le tressage ne pardonne pas la précipitation, ni l’hésitation trop longue.' });
+    const lastAtt = Object.keys(S).filter((k) => /^c18_attaque(_\d+)?$/.test(k)).sort().pop();
+    if (lastAtt) injectQte(lastAtt, 'c18_attaque_qte', S[lastAtt].next, { duel: 's07', force: true, sub: 'Riposte', qteLabel: 'Frappe', label: '⚡ Lancer la riposte', failFlags: { s07Q5: 'fail' }, okFlags: { s07Q5: 'ok' }, ms: 3600, text: 'Elle attaque. Le geste doit partir avant que l’emprise ne lui referme les mains.' });
+    const lastTf = Object.keys(S).filter((k) => /^c18_trois_forces(_\d+)?$/.test(k)).sort().pop();
+    if (lastTf) injectQte(lastTf, 'c18_forces_qte', S[lastTf].next, { duel: 's07', force: true, sub: 'Maîtrise', qteLabel: 'Tient les trois fils', label: '⚡ Maintenir le tressage', failFlags: { s07Q6: 'fail' }, okFlags: { s07Q6: 'ok' }, ms: 3600, text: 'Les trois forces tirent chacune de leur côté. Elle doit les tenir ensemble un instant encore.' });
+
+    // S08 : plusieurs manches véritables avant la rupture, puis QTE d’attente d’Hylee.
+    injectQte('c18_bh_blizzard', 'c18_bh_blizzard_qte', 'c18_bh_blizzard_r', { duel: 's08', sub: 'Le Gardien', qteLabel: 'Dose le Blizzard', label: '⚡ Tenir le Gardien', failFlags: { s08Q1: 'fail' }, okFlags: { s08Q1: 'ok' }, ms: 4000, text: 'Le Gardien de Givre n’existe que tant qu’elle le dose. Trop peu, il cède. Trop, la cicatrice la brûle.' });
+    const lastSceau = Object.keys(S).filter((k) => /^c18_sceau(_\d+)?$/.test(k)).sort().pop();
+    if (lastSceau) injectQte(lastSceau, 'c18_sceau_qte', S[lastSceau].next, { duel: 's08', force: true, sub: 'Le sceau', qteLabel: 'Le sceau s’éveille', label: '⚡ Contenir le sceau', failFlags: { s08Q2: 'fail' }, okFlags: { s08Q2: 'ok' }, ms: 3800, text: 'Le sceau gravé en elle se réveille avec la tempête. Elle doit le contenir sans éteindre le Blizzard.' });
+    const lastMedig = Object.keys(S).filter((k) => /^c18_medig(_\d+)?$/.test(k)).sort().pop();
+    if (lastMedig) injectQte(lastMedig, 'c18_medig_qte', S[lastMedig].next, { duel: 's08', force: true, sub: 'Pression de Bhaal', qteLabel: 'La pression avance', label: '⚡ Reprendre la ligne', failFlags: { s08Q3: 'fail' }, okFlags: { s08Q3: 'ok' }, ms: 3600, text: 'Bhaal pèse déjà sur la ligne. Une faille, et le Blizzard s’ouvre comme une porte.' });
+    // « Laisse-la venir à toi » : QTE d’attente, pas de vitesse.
+    if (S.c18_choix_arcane) {
+      const ok = 'c18_bh_sync';
+      injectQte('c18_choix_arcane', 'c18_arcane_wait', 'c18_bh_sync', { duel: 's08', force: true, keepChoiceNext: true, mode: 'wait', sub: 'Laisse-la venir à toi',
+        qteLabel: 'Attends la fenêtre', openLabel: 'Maintenant · laisse-la venir', label: '⚡ Laisser l’Arcane venir',
+        arm: 2800, window: 2400, fail: 'c18_arcane_brule', early: 'c18_arcane_brule',
+        earlyFlags: { s08Brulure: true, s08ArcaneWait: 'early' }, failFlags: { s08Brulure: true, s08ArcaneWait: 'late' }, okFlags: { s08ArcaneWait: 'ok', s08Arcane: 'accueillie' },
+        text: 'Le souvenir de la Source n’est plus seulement un souvenir. L’Arcane vient, à sa guise. La précipitation la brûle.' });
+      // Le choix « La laisser venir » mène à la fenêtre d’attente ; l’autre garde le brûlis existant.
+      (S.c18_choix_arcane.choices || []).forEach((c) => {
+        if (/laisser|venir|accueillie/i.test(c.label) || c.flags && c.flags.s08Arcane === 'accueillie') c.next = 'c18_arcane_wait';
+      });
+    }
+    injectQte('c18_bh_dragon', 'c18_bh_dragon_qte', 'c18_bh_dragon_r', { duel: 's08', sub: 'Le dragon', qteLabel: 'Tient le dragon', label: '⚡ Maintenir le dragon de glace', failFlags: { s08Q4: 'fail' }, okFlags: { s08Q4: 'ok' }, ms: 3600, text: 'Le dragon de glace n’existe que tant qu’elles le tiennent ensemble.' });
+
+    // Coûts des QTE (sans décaler les manches déjà chiffrées).
+    if (DUELS.s04) DUELS.s04.qteExtra = [
+      { key: 's04Q0', map: { ok: { amanea: -1 }, fail: { valurn: -1 } } },
+      { key: 's04Q1', map: { ok: { amanea: -1 }, fail: { valurn: -2 } } },
+      { key: 's04Q2', map: { ok: { amanea: -1 }, fail: { valurn: -2 } } },
+      { key: 's04Q3', map: { ok: { amanea: -1 }, fail: { valurn: -2 } } },
+      { key: 's04Q4', map: { ok: { temps: 1 }, fail: { valurn: -2 } } },
+      { key: 's04Q5', map: { ok: { temps: 1 }, fail: { valurn: -2 } } },
+      { key: 's04QF', map: { ok: { amanea: -1 }, fail: { valurn: -1 } } },
+      { key: 's04QG', map: { ok: { amanea: -1 }, fail: { valurn: -1 } } },
+      { key: 's04QS', map: { ok: { temps: 1, valurn: -1 }, fail: { valurn: -3 } } },
+      { key: 's04QL', map: { ok: { temps: 1 }, fail: { valurn: -2 } } },
+    ];
+    if (DUELS.s06) DUELS.s06.qteExtra = [
+      { key: 's06Q1', map: { ok: {}, fail: {} } },
+      { key: 's06Q2', map: { ok: {}, fail: {} } },
+      { key: 's06Q3', map: { ok: {}, fail: {} } },
+    ];
+    // Pression / endurance : lire la structure s06 pour brancher des deltas sûrs plus bas si les clés existent.
+    const g6 = (DUELS.s06 && DUELS.s06.gauges) || [];
+    const names = g6.map((g) => g.k);
+    const bump = (id, ok, fail) => { const ev = (DUELS.s06.qteExtra || []).find((e) => e.key === id); if (ev) ev.map = { ok, fail }; };
+    if (names.includes('endurance') || names.includes('horde') || names.includes('pression')) {
+      const end = names.includes('endurance') ? 'endurance' : (names.includes('postaure') ? 'posture' : names[0]);
+      const pr = names.includes('horde') ? 'horde' : (names.includes('pression') ? 'pression' : names[Math.min(1, names.length-1)]);
+      bump('s06Q1', { [pr]: -1 }, { [end]: -2, [pr]: 1 });
+      bump('s06Q2', { [pr]: -1 }, { [end]: -2, [pr]: 1 });
+      bump('s06Q3', { [pr]: -1 }, { [end]: -2, [pr]: 1 });
+    }
+    if (DUELS.s07) DUELS.s07.qteExtra = [
+      { key: 's07Q1', map: { ok: {}, fail: {} } },
+      { key: 's07Q2', map: { ok: {}, fail: {} } },
+      { key: 's07Q3', map: { ok: {}, fail: {} } },
+      { key: 's07Q4', map: { ok: {}, fail: {} } },
+      { key: 's07Q5', map: { ok: {}, fail: {} } },
+      { key: 's07Q6', map: { ok: {}, fail: {} } },
+    ];
+    const g7 = (DUELS.s07 && DUELS.s07.gauges) || [];
+    const n7 = g7.map((g) => g.k);
+    const set7 = (id, ok, fail) => { const ev = (DUELS.s07.qteExtra || []).find((e) => e.key === id); if (ev) ev.map = { ok, fail }; };
+    if (n7.includes('arcane') || n7.includes('emprise')) {
+      const ar = n7.includes('arcane') ? 'arcane' : n7[0];
+      const em = n7.includes('emprise') ? 'emprise' : n7[Math.min(1, n7.length-1)];
+      set7('s07Q1', { [em]: -1 }, { [ar]: -2 });
+      set7('s07Q2', { [ar]: 1 }, { [ar]: -2, [em]: 1 });
+      set7('s07Q3', { [ar]: 1 }, { [ar]: -2 });
+      set7('s07Q4', { [em]: -2 }, { [ar]: -2, [em]: 1 });
+      set7('s07Q5', { [em]: -1 }, { [ar]: -1 });
+      set7('s07Q6', { [em]: -1 }, { [ar]: -2 });
+    }
+    if (DUELS.s08) DUELS.s08.qteExtra = [
+      { key: 's08Q1', map: { ok: {}, fail: {} } },
+      { key: 's08Q2', map: { ok: {}, fail: {} } },
+      { key: 's08Q3', map: { ok: {}, fail: {} } },
+      { key: 's08Q4', map: { ok: {}, fail: {} } },
+    ];
+    const g8 = (DUELS.s08 && DUELS.s08.gauges) || [];
+    const n8 = g8.map((g) => g.k);
+    const set8 = (id, ok, fail) => { const ev = (DUELS.s08.qteExtra || []).find((e) => e.key === id); if (ev) ev.map = { ok, fail }; };
+    if (n8.includes('blizzard') || n8.includes('pression') || n8.includes('flux')) {
+      const bl = n8.includes('blizzard') ? 'blizzard' : n8[0];
+      const pr = n8.includes('pression') ? 'pression' : (n8.includes('bhaal') ? 'bhaal' : n8[Math.min(1, n8.length-1)]);
+      set8('s08Q1', { [bl]: 1 }, { [bl]: -2 });
+      set8('s08Q2', { [bl]: -1 }, { [bl]: -3 });
+      set8('s08Q3', { [pr]: -1 }, { [pr]: 2, [bl]: -2 });
+      set8('s08Q4', { [bl]: 1 }, { [bl]: -2 });
+    }
+  };
+
+  const bhaalPhase = (id) => {
+    if (/^c18_bh_blizzard|^c18_sceau|^c18_gardien|^c18_medig|^c18_choix_hylee|^c18_reponse_hylee/.test(id)) return 1;
+    if (/^c18_bh_blizzard_qte|^c18_sceau_qte|^c18_medig_qte/.test(id)) return 1;
+    if (/^c18_souvenir_lien|^c18_bh_intrusion/.test(id)) return 2;
+    if (/^c18_choix_arcane|^c18_arcane_|^c18_bh_sync/.test(id)) return 4;
+    if (/^c18_conduit|^c18_dragon|^c18_bh_dragon|^c18_valurn_renvoi|^c18_bh_fin/.test(id)) return 5;
+    if (/^c18_bh_/.test(id) || /^c18_sceau|^c18_medig/.test(id)) return 3;
+    return 0;
+  };
+  const applyBhaal = (id, entering) => {
+    const stg = document.getElementById('stage'); if (!stg) return;
+    const ph = bhaalPhase(id);
+    stg.dataset.fdBhaal = ph ? String(ph) : '';
+    if (!ph) { stg.classList.remove('fdBhaal'); return; }
+    stg.classList.add('fdBhaal');
+    // Phase II : une attaque avant la fin du tour, fissure jusqu’aux jauges — une fois, pas à chaque manche.
+    if (entering && ph === 2 && window.SylviniaFinaleAtmos) try { SylviniaFinaleAtmos.setAmbiance('intrusion'); } catch (_e) {}
+    if (entering && ph === 3 && window.SylviniaFinaleAtmos) try { SylviniaFinaleAtmos.setAmbiance('intrusion'); } catch (_e) {}
+    if (entering && ph >= 4 && window.SylviniaFinaleAtmos) try { SylviniaFinaleAtmos.setAmbiance('arcaneSurge'); } catch (_e) {}
+  };
+
+  enhanceSessions();
+
   const apply = () => {
-    const id = state && state.scene; const sc = typeof S !== 'undefined' && S[id]; const stage = document.getElementById('stage');
+    const id = state && state.scene; let sc = typeof S !== 'undefined' && S[id]; const stage = document.getElementById('stage');
     if (!stage) return;
     if (!qte || qte.id !== id) stopQte();
     decorateAll();
-    if (!sc || !sc.fduel || !DUELS[sc.fduel]) {
-      stage.classList.remove('fdActive'); last = { key: '', vals: null }; leaveFx();
+    const sess = sessionOf(id);
+    if ((!sc || !sc.fduel || !DUELS[sc.fduel]) && !(sess && !sess.exit && !sess.paren)) {
+      // Sortie vraie, ou parenthèse : on ne détruit la session que hors parenthèse et hors duel.
+      if (sess && sess.paren && !sc.fgameover) {
+        stage.classList.add('combatMode'); stage.classList.add('fdInterlude'); stage.classList.remove('fdActive');
+        applyBhaal(id, lastScene !== id);
+        const st = document.getElementById('stats'); if (st) st.innerHTML = '';
+        lastScene = id; return;
+      }
+      stage.classList.remove('fdActive', 'fdBhaal'); stage.dataset.fdBhaal = '';
+      last = { key: '', vals: null }; leaveFx();
       const it = sc && interludeOf(id, lastScene);
       stage.classList.toggle('fdInterlude', !!it);
       if (it) { const st = document.getElementById('stats'); if (st) st.innerHTML = pauseHtml(it.d, it.step); }
       if (!it) fermerRegles();
       lastScene = id; return;
+    }
+    if (sess && !sc.fduel && sess.id && DUELS[sess.id]) {
+      // Récit interne au combat : le HUD et les FX restent, sans « Duel en suspens ».
+      sc = Object.assign({}, sc, { fduel: sess.id, fstep: sc.fstep || (S[lastScene] && S[lastScene].fstep) || 0 });
     }
     stage.classList.remove('fdInterlude');
     injectShadow();
@@ -1158,6 +1453,7 @@
     }
     last = { key: id, vals: v };
     setFx(sc, id, entering, v);
+    applyBhaal(id, entering);
     lastScene = id;
     if (sc.fqte) startQte(sc, id);
   };
@@ -1169,5 +1465,21 @@
     return r;
   };
 
-  window.SylviniaFinaleDuels = { DUELS, calc, expire, qteActive: () => (qte ? { id: qte.id, left: qte.left, total: qte.total } : null), hudHtml, durationOf, FX, moodOf, fx: () => (fxState ? { ...fxState, intensity: intensity(), cut: Date.now() < cutUntil } : null) };
+  const BHAAL_CSS = `#stage.fdBhaal[data-fd-bhaal="2"] .bg,#stage.fdBhaal[data-fd-bhaal="3"] .bg{animation:fdBhaalCrack .8s ease both}
+#stage.fdBhaal[data-fd-bhaal="2"]::after,#stage.fdBhaal[data-fd-bhaal="3"]::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:5;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 450' preserveAspectRatio='none'%3E%3Cpath d='M400 0 L370 90 L430 150 L340 260 L410 360 L300 450' fill='none' stroke='%23f0e6d0' stroke-width='1.6' stroke-opacity='.7'/%3E%3Cpath d='M370 90 L300 70 M430 150 L520 170 L590 140 M340 260 L260 300' fill='none' stroke='%23f0e6d0' stroke-width='1' stroke-opacity='.5'/%3E%3C/svg%3E") center/100% 100% no-repeat;opacity:.8}
+#stage.fdBhaal[data-fd-bhaal="3"] .fdHud .combatBox:nth-child(2){filter:blur(1.2px) saturate(.4);opacity:.7}
+#stage.fdBhaal[data-fd-bhaal="3"] .choix .ch:first-child{position:relative}
+#stage.fdBhaal[data-fd-bhaal="3"] .choix .ch:first-child::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(20,0,0,.55),transparent);pointer-events:none}
+#stage.fdBhaal[data-fd-bhaal="4"] .fdHud,#stage.fdBhaal[data-fd-bhaal="5"] .fdHud{border-color:rgba(160,220,255,.45);box-shadow:0 0 18px rgba(120,200,255,.18)}
+#stage.fdBhaal[data-fd-bhaal="4"] .fdHud .combatTrack,#stage.fdBhaal[data-fd-bhaal="5"] .fdHud .combatTrack{box-shadow:0 0 8px rgba(140,210,255,.35)}
+.jeu.fd-qte-wait .choix .ch{animation:none;box-shadow:none;opacity:.72}
+@keyframes fdBhaalCrack{0%{filter:none}30%{filter:contrast(1.15) brightness(1.05)}100%{filter:none}}
+@media (prefers-reduced-motion:reduce){#stage.fdBhaal .bg{animation:none!important}}`;
+  const injectBhaalCss = () => {
+    if (document.getElementById('fd-bhaal-css')) return;
+    const st = document.createElement('style'); st.id = 'fd-bhaal-css'; st.textContent = BHAAL_CSS; document.head.append(st);
+  };
+  injectBhaalCss();
+
+  window.SylviniaFinaleDuels = { DUELS, calc, expire, qteActive: () => (qte ? { id: qte.id, left: qte.left, total: qte.total, wait: !!(qte && qte.wait), phase: qte && qte.wait ? waitPhase() : null } : null), hudHtml, durationOf, FX, moodOf, fx: () => (fxState ? { ...fxState, intensity: intensity(), cut: Date.now() < cutUntil } : null), sessionOf, enhanceSessions };
 })();

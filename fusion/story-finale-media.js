@@ -17,6 +17,7 @@
     ['music_finale_chute_farae', 'assets/audio/finale/chute_d_une_farae.mp3', 'Chute d’une Farae',
       'Allenna sur les traces de sa mère, le deuil et le serment.', 'Épilogue'],
   ];
+  A.music_silence = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQAAAAA=';
   for (const [key, src, title, body, label] of MUSIC) {
     A[key] = src;
     if (typeof CODEX_MUSIC !== 'undefined') CODEX_MUSIC[key] = { title, body, src, label };

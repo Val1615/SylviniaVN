@@ -1,5 +1,18 @@
 # Journal · Final du Tome I
 
+## v0.441 (branche `feat/souffle-bataille`)
+
+Le Souffle de la Bataille : portail éteint, plages musicales revues, sessions de duel continues, identité des transitions, et exception Bhaal.
+
+- Portail : asset `bg_porte_noire_fermee.png` (1672×941, byte-identique). Clé `finale_bg_porte_noire_fermee`. Toutes les scènes avant l’ouverture réelle utilisent le fond éteint (chapitre XVII, deuil d’Iriana, carton de branche, préambule de S08). Bascule exacte à `c18_ouverture_faille`, qui commence au paragraphe « Le portail s’ouvre. », avec éclair rouge, onde et grondement. L’état du portail en S07 suit la chronologie d’Iriana, pas l’ordre de visite des branches.
+- Musique : le thème Sylvinia s’atténue pendant les adieux Hylee/Remerii (même clé, pas de relance). Amanea, Final destination reste sur la moisson et la métamorphose, respire pendant les échanges stratégiques, reprend à la lutte puis au duel S04, et sort après la défaite de Valurn. S05 (supplique et Naïah) reste en silence, sans piste de substitution non validée. L’Héritage empoisonné sort à la chute d’Alamma ; le saut n’en hérite plus. Storm, Bond, Ensemble, Nuit étoilée et Chute d’une Farae conservent leurs déclenchements validés. Horde de Draven : Storm conservé (aucune OST de combat existante n’a été substituée).
+- Duels : session persistante (entrée/sortie explicites). Les passages de récit internes gardent le HUD et les FX, sans « Duel en suspens ». Les vraies parenthèses (pacte de Valurn, souvenir de la Source, mots à Lineva) gèlent le chrono et retirent le HUD, sans détruire la session. QTE d’exécution ajoutés après les manches existantes, plus quelques fenêtres autour du texte déjà présent. Un QTE raté coûte une ressource ; les Game Over restent aux seuils critiques. « Laisse-la venir à toi » devient un QTE d’attente (clic trop tôt ou trop tard : brûlis déjà écrit).
+- Bhaal : phases de familiarité, d’intrusion (fissure jusqu’aux jauges), de domination (commande voilée, jauge moins lisible), d’Arcane reconstruit et de dragon. Pas de sprite inventé. Pause, réglages et sortie restent disponibles.
+- Transitions : moteur `fusion/story-finale-atmos.js` (souvenirs Tia/Amanea, Source, ouverture du portail, pacte, Naïah, faille de Medig, blizzard, champ de bataille, surcharge d’Arcane). Hylee : préparation pendant la canalisation, bascule unique des sprites à `c18_remerii_tombe`, prise de conscience à `c18_reflet` sans seconde métamorphose.
+- Voix : « Ça, tu ne l’avais pas vu venir, père. » est dite par Valurn (texte original). Les scènes du pacte ne montrent plus le sprite d’Iriana.
+- Studio Histoire : champs `ftrans` et `fatmos` éditables. CA et générique inchangés.
+- Bulle : « v0.441 · Le Souffle de la Bataille ».
+
 ## v0.440 (branche `feat/generique-v0440`)
 
 Correction de l’auteur sur la v0.439 : la séquence « Sans oublier / Le Chroniqueur Vagabond / le mec qui rajoute son nom partout. » appartient à la fin de la première partie (cartons), juste avant « Un jeu, comme toujours, du Chroniqueur Vagabond », et non avant « Fin du Tome I ».
