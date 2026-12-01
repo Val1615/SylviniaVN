@@ -9,7 +9,7 @@
   const C = window.SylviniaChronique;
   if (!D || !C) return;
 
-  const GAME_VERSION = 'v0.439';
+  const GAME_VERSION = 'v0.440';
   const STATE_KEY = 'tome1Chronicle';                     // capture versionnée, rangée à côté des flags (jamais dedans)
   const MIRROR_KEY = 'sylvinia_vn_chronique_tome1_v1';     // copie de la dernière chronique terminée (relectures de chapitre, Ma Chronique)
   const ROOT_ID = 'sylviniaGenerique';
@@ -349,6 +349,8 @@
 .gq-carton.centre.on{transform:translate(-50%,-50%)}
 .gq-carton .gq-c-role{display:block;font:600 clamp(12px,1.9vmin,17px)/1.3 "Cinzel",Georgia,serif;letter-spacing:.28em;text-transform:uppercase;color:rgba(233,201,133,.86)}
 .gq-carton .gq-c-adv{display:block;margin-top:.5em;font:italic 500 clamp(18px,3vmin,30px)/1.1 "Cormorant Garamond",Georgia,serif;color:rgba(246,224,164,.88);letter-spacing:.04em}
+.gq-carton[data-k="sans"] .gq-c-un{color:#f6e0a4;text-shadow:0 0 7px rgba(0,0,0,.9),0 1px 12px rgba(0,0,0,.75)}
+.gq-carton[data-k="sans"] .gq-c-name,.gq-carton[data-k="sans"] .gq-c-adv{text-shadow:0 0 9px rgba(0,0,0,.8),0 1px 14px rgba(0,0,0,.6)}
 .gq-carton .gq-c-un.long{letter-spacing:.26em;text-indent:.26em}
 .gq-carton .gq-c-name{display:block;margin-top:.35em;font:600 clamp(30px,6vmin,62px)/1.05 "Cormorant Garamond",Georgia,serif;color:#fff4d6;letter-spacing:.01em}
 .gq-carton .gq-c-titre{display:block;font:700 clamp(28px,5.6vmin,64px)/1.08 "Cinzel Decorative","Cinzel",Georgia,serif;color:#f3dca2}
@@ -598,7 +600,7 @@
 
   function cartonsHtml() {
     const c = D.cartons; const n = esc(c.name);
-    return `<div class="gq-cartons" aria-live="polite"><div class="gq-carton centre" data-k="titre"><span class="gq-c-titre">${esc(c.title)}</span>${ORN('gq-sep')}</div>${c.items.map((it, i) => `<div class="gq-carton ${it.side === 'droite' ? 'droite' : 'gauche'}" data-k="${i}"><span class="gq-c-role">${esc(it.role)}</span>${it.adv ? `<span class="gq-c-adv">${esc(it.adv)}</span>` : ''}<span class="gq-c-name">${n}</span></div>`).join('')}<div class="gq-carton centre" data-k="final"><span class="gq-c-un${c.final.lines[0].length > 14 ? ' long' : ''}">${esc(c.final.lines[0])}</span><span class="gq-c-big">${esc(c.final.lines[1])}</span></div></div>`;
+    return `<div class="gq-cartons" aria-live="polite"><div class="gq-carton centre" data-k="titre"><span class="gq-c-titre">${esc(c.title)}</span>${ORN('gq-sep')}</div>${c.items.map((it, i) => `<div class="gq-carton ${it.side === 'droite' ? 'droite' : 'gauche'}" data-k="${i}"><span class="gq-c-role">${esc(it.role)}</span>${it.adv ? `<span class="gq-c-adv">${esc(it.adv)}</span>` : ''}<span class="gq-c-name">${n}</span></div>`).join('')}${c.sans ? `<div class="gq-carton centre" data-k="sans"><span class="gq-c-un">${esc(c.sans.kicker)}</span><span class="gq-c-name">${esc(c.sans.name)}</span><span class="gq-c-adv">${esc(c.sans.line)}</span></div>` : ''}<div class="gq-carton centre" data-k="final"><span class="gq-c-un${c.final.lines[0].length > 14 ? ' long' : ''}">${esc(c.final.lines[0])}</span><span class="gq-c-big">${esc(c.final.lines[1])}</span></div></div>`;
   }
 
   function layout() {
@@ -997,6 +999,7 @@
     const add = (el, hold, item) => { sched.push({ el, start: at, out: at + t.fadeIn + hold, end: at + t.fadeIn + hold + t.fadeOut, item }); at += t.fadeIn + hold + t.fadeOut + t.gap; };
     add(els[0], t.titleHold, null);
     c.items.forEach((it, i) => add(els[i + 1], t.hold, it));
+    if (c.sans) add(els[els.length - 2], t.sansHold || t.hold, null);
     add(els[els.length - 1], t.finalHold, null);
     p.cartons = { sched, total: at + t.breath };
     p.root.classList.add('cartons-on');
@@ -1013,7 +1016,7 @@
           // sur la course, le carton reste seul face à Hylee ; sans vidéo, l’illustration du carton sert de fond
           if (p.course && p.course.on) showBg('', ''); else if (s.item.bg) showBg(s.item.bg.src, s.item.bg.focus);
         }
-        else if (s.el.dataset.k === 'final') showBg('', '');
+        else if (s.el.dataset.k === 'final' || s.el.dataset.k === 'sans') showBg('', '');
       } else if (!on && s.el.classList.contains('on')) s.el.classList.remove('on');
     }
     if (t >= p.cartons.total) startStrip();
@@ -1488,7 +1491,7 @@
   }
 
   const update = document.querySelector('.menuUpdateBubble');
-  if (update) update.textContent = 'Mise à jour · ' + GAME_VERSION + ' · Générique : deux OST, chronique étoffée, clins d’œil';
+  if (update) update.textContent = 'Mise à jour · ' + GAME_VERSION + ' · Générique : le clin d’œil du nom déplacé avant « Un jeu du… »';
 
   window.SylviniaGenerique = {
     version: GAME_VERSION,
