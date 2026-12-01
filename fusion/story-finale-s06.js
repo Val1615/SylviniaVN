@@ -1023,20 +1023,20 @@ Parce que le combat est fini, mais elle ne se sent pas triomphante.`,
     c18_chute_alamma_7: { ...scene("NON !", "c18_cg_s07_21_victoire_pyrrhique", M_HERITAGE, 'Narrateur',
       `… une victoire pyrrhique.`,
       "c18_avant_le_saut", []), hideChars: true, camera: "approche" },
-    c18_avant_le_saut: scene("Elle doit choisir", BG_PORTE, M_SILENCE, 'Narrateur',
+    c18_avant_le_saut: scene("Elle doit choisir", BG_PORTE, M_HORREUR, 'Narrateur',
       `Le silence s’étire, pesant, oppressant, un gouffre insondable où seule la vibration du portail continue de pulser dans l’air comme un cœur arraché à son corps. Iriana ne bouge pas, figée dans cette seconde qui semble s’étirer à l’infini, incapable de détourner son regard de l’endroit où Alamma a disparu. Tout est allé trop vite, trop brutalement, trop irrévocablement. Il lui a échappé, une fois de plus, avec cette même aisance calculée, cette même froideur qui le rend insaisissable, ce détachement absolu qui la hante depuis toujours. Il s’est retiré au moment où il a compris que la situation ne lui convenait plus, où la maîtrise des événements lui échappait, mais il n’a pas perdu. Il ne perd jamais vraiment, il recule, il s’efface, il observe, il attend. Et cette fois encore, il l’a laissée en arrière, seule avec ses doutes, seule avec ce poids qui l’écrase, cette sensation abominable que, malgré sa puissance, elle n’a rien accompli.`,
       "c18_avant_le_saut_2", [irianaTroubled]),
-    c18_avant_le_saut_2: scene("Elle doit choisir", BG_PORTE, M_SILENCE, 'Narrateur',
+    c18_avant_le_saut_2: scene("Elle doit choisir", BG_PORTE, M_HORREUR, 'Narrateur',
       `Elle voudrait s’accrocher à l’idée que c’est une victoire, qu’elle l’a forcé à fuir, qu’elle a imposé sa force face à la sienne, qu’elle l’a surpassé là où il ne l’attendait pas, mais c’est un mensonge, un simulacre fragile qui ne résiste pas à l’évidence qui pulse en elle avec une clarté insoutenable. Il est parti, et avec lui, il a emporté la seule réponse qui compte vraiment. Il est la clé, la seule monnaie d’échange pour briser ce maudit pacte, le seul à avoir les réponses dont elle a besoin pour ne pas sombrer dans le destin qu’il lui a imposé sans qu’elle ait eu le moindre choix. Tant qu’il est là, quelque part, tant qu’il existe encore dans ce monde ou un autre, son destin n’est pas scellé. Mais si elle le laisse partir maintenant, s’il disparaît de sa portée, alors tout sera terminé. Elle n’aura plus aucune chance de se sauver.
 
 Un frisson lui parcourt l’échine, un mélange de terreur et de certitude, une prise de conscience brutale qui lui tord les entrailles. Son temps est compté. Chaque seconde qu’elle passe ici est une seconde perdue, une seconde qui la rapproche du moment où le pacte prendra effet, où l’engagement fait en son nom se refermera sur elle comme un piège implacable. Il n’y aura pas d’échappatoire, pas de miracle, pas de solution tardive. C’est maintenant ou jamais. Elle doit choisir.`,
       "c18_avant_le_saut_3", [irianaTroubled]),
-    c18_avant_le_saut_3: scene("Elle doit choisir", BG_PORTE, M_SILENCE, 'Narrateur',
+    c18_avant_le_saut_3: scene("Elle doit choisir", BG_PORTE, M_HORREUR, 'Narrateur',
       `Ses mains tremblent alors qu’elle les serre si fort qu’elle sent ses ongles s’enfoncer dans sa paume. Elle respire trop vite, trop fort, l’air lui brûle la gorge, son corps entier refuse d’obéir, tiraillé entre la peur et l’urgence, entre le besoin de reculer et celui de sauter, d’agir avant qu’il ne soit trop tard. Ses pensées sont un chaos indistinct, un tourbillon de doutes et d’instincts contraires, une bataille silencieuse qui hurle en elle, qui la cloue sur place, lui laissant cette fraction de seconde où tout peut encore basculer.
 
 Elle sait ce qu’elle doit faire.`,
       "c18_avant_le_saut_4", [irianaTroubled]),
-    c18_avant_le_saut_4: { ...scene("Elle doit choisir", "c18_cg_s07_22_l_hesitation", M_SILENCE, 'Narrateur',
+    c18_avant_le_saut_4: { ...scene("Elle doit choisir", "c18_cg_s07_22_l_hesitation", M_HORREUR, 'Narrateur',
       `Mais elle hésite.
 
 Une seule impulsion la sépare de l’irréversible. Un seul pas, et elle sera hors de tout contrôle, hors de tout retour, hors de toute certitude. Si elle saute, elle ignore où elle atterrira, si elle survivra, si elle pourra un jour revenir. Ce portail ne mène pas simplement ailleurs, il mène dans une dimension qui n’a rien d’humain, un royaume de ténèbres où le temps et l’espace ne sont plus des concepts fixes, où l’existence elle-même est une anomalie. Elle n’a aucune idée de ce qu’elle trouvera de l’autre côté. Peut-être Alamma, peut-être rien, peut-être une damnation pire encore que celle qui l’attend déjà.
@@ -1045,14 +1045,14 @@ Mais elle n’a pas le luxe de la prudence.
 
 Si elle attend plus longtemps, il sera trop tard.`,
       "c18_avant_le_saut_5", []), hideChars: true, camera: "lateral" },
-    c18_avant_le_saut_5: scene("Elle doit choisir", BG_PORTE, M_SILENCE, 'Narrateur',
+    c18_avant_le_saut_5: scene("Elle doit choisir", BG_PORTE, M_HORREUR, 'Narrateur',
       `Son regard se lève vers la faille démoniaque, ses contours distordus par l’énergie brutale qui pulse encore, une invitation morbide, un gouffre prêt à l’engloutir. Son cœur bat à s’en rompre, une rage sourde lui monte à la gorge, un mélange de frustration et d’urgence, une fureur pure contre elle-même, contre son hésitation, contre cette malédiction qui l’enchaîne.
 
 Il ne l’emportera pas encore une fois.
 
 Il ne décidera plus à sa place.`,
       "c18_saut", [irianaTroubled]),
-    c18_saut: { ...scene("Elle plonge", "c18_cg_s07_23_le_saut", M_SILENCE, 'Narrateur',
+    c18_saut: { ...scene("Elle plonge", "c18_cg_s07_23_le_saut", M_HORREUR, 'Narrateur',
       `Sans plus réfléchir, sans laisser la peur gagner, sans attendre une seconde de plus, elle court, elle bondit, elle plonge.
 
 L’espace se tord autour d’elle, l’air devient liquide, le temps éclate.
@@ -1061,7 +1061,7 @@ Une déchirure.
 
 Un cri muet.`,
       "c18_saut_2", []), hideChars: true, camera: "recul" },
-    c18_saut_2: { ...scene("Elle plonge", "c18_cg_s07_24_la_foret_sans_iriana", M_SILENCE, 'Narrateur',
+    c18_saut_2: { ...scene("Elle plonge", "c18_cg_s07_24_la_foret_sans_iriana", M_HORREUR, 'Narrateur',
       `Puis Iriana disparaît… tout ce qu’elle est, en ce lieu, sur ces terres, pour ce royaume, pour son peuple, pour Sylvinia… tout s’efface. Il ne reste plus qu’un écho… qui ne tarde pas à s’évaporer dans la brume de la forêt.`,
       "c18_s07_fin", []), hideChars: true, camera: "recul" },
     c18_ouverture: scene("Le portail s’ouvre", BG_PORTE_FERMEE, M_HORREUR, 'Narrateur',

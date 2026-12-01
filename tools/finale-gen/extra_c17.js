@@ -33,6 +33,7 @@
   const M_FINAL_AMANEA = 'music_finale_amanea';
   // Après la défaite de Valurn (S05) : pas de prolongation de l’OST de duel. Silence tenu, sans piste de substitution non validée.
   const M_SILENCE = 'music_silence';
+  const M_COMPLAINTE = 'music_c11_complainte_instru';
   // Première phase du duel S04 (c17_valurn_surgit → c17_m3) : continuité recommandée avec Amanea, Final destination.
   // Si l’auteur préfère un thème distinct pour cette phase, il suffit de changer cette constante.
   const M_DUEL_S04 = M_FINAL_AMANEA;
@@ -285,7 +286,7 @@ ${line}`;
 
     c17_fin: {
       // Carton de fin : le dernier plan du chapitre reste à l’écran plutôt qu’un décor nu.
-      ...scene('Fin du Chapitre XVII', 'c17_cg_s05_22_les_silhouettes_s_eloignent', M_SILENCE, 'Narrateur',
+      ...scene('Fin du Chapitre XVII', 'c17_cg_s05_22_les_silhouettes_s_eloignent', M_COMPLAINTE, 'Narrateur',
         `Fin du Chapitre XVII · La Porte Noire.`),
       hideChars: true,
       chapterEnd: true,

@@ -458,7 +458,7 @@
 
   // ───── QTE ─────
   let qte = null;
-  const stopQte = () => { if (qte) { clearInterval(qte.t); qte = null; } const j = jeu(); if (j) j.classList.remove('fd-qte'); };
+  const stopQte = () => { if (qte) { clearInterval(qte.t); qte = null; } const j = jeu(); if (j) j.classList.remove('fd-qte', 'fd-qte-wait'); clearQteLayer(); };
   const paused = () => {
     if (document.hidden) return true;
     const g = document.getElementById('game'); if (g && g.classList.contains('hidden')) return true;
@@ -504,6 +504,102 @@
     go(dest);
     return true;
   };
+
+  const QTE_LAYER_ID = 'fdStageQteLayer';
+  const clearQteLayer = () => {
+    const el = document.getElementById(QTE_LAYER_ID);
+    if (el) el.remove();
+    const st = document.getElementById('stage'); if (st) st.classList.remove('fdQteOnStage');
+  };
+  const qtePos = (id) => {
+    let h = 0; for (let i = 0; i < String(id || '').length; i++) h = (h * 33 + id.charCodeAt(i)) >>> 0;
+    return { x: 44 + (h % 15), y: 32 + ((h >> 5) % 14) };
+  };
+  const onQtePress = () => {
+    if (!qte) return;
+    if (Date.now() < (qte.inputAt || 0)) return;
+    const { id, sc } = qte;
+    if (qte.wait) {
+      const ph = waitPhase();
+      if (ph !== 'open') {
+        const hint = document.getElementById('fdStageQteHint');
+        if (hint) { hint.classList.add('early'); hint.innerHTML = '<b>Pas encore.</b> Laisse-la venir à toi.'; }
+        sfx('tick');
+        return;
+      }
+      resolveWait('click');
+      return;
+    }
+    stopQte();
+    if (state.scene !== id) return;
+    if (sc.fqte && sc.fqte.okFlags) state.flags = { ...(state.flags || {}), ...sc.fqte.okFlags };
+    sfx('ok');
+    go((sc.fqte && sc.fqte.ok) || (sc.choices && sc.choices[0] && sc.choices[0].next) || sc.next);
+  };
+  const mountQteLayer = (sc, id) => {
+    const stage = document.getElementById('stage'); if (!stage) return;
+    let layer = document.getElementById(QTE_LAYER_ID);
+    if (!layer) {
+      layer = document.createElement('div');
+      layer.id = QTE_LAYER_ID;
+      layer.className = 'fdStageQteLayer';
+      stage.appendChild(layer);
+      stage.classList.add('fdQteOnStage');
+    }
+    const wait = !!(sc.fqte && sc.fqte.mode === 'wait');
+    const pos = qtePos(id);
+    const word = String((sc.fqte && (sc.fqte.btn || sc.fqte.label)) || 'Agir').replace(/^⚡\s*/, '');
+    layer.dataset.wait = wait ? '1' : '0';
+    layer.innerHTML = `<div class="fdStageQteHint" id="fdStageQteHint"></div>
+      <button type="button" class="fdStageQteBtn" id="fdStageQteBtn" style="left:${pos.x}%;top:${pos.y}%"></button>
+      <div class="fdStageQteBar"><i id="fdStageQteFill"></i><b id="fdStageQteTime"></b></div>`;
+    const btn = layer.querySelector('#fdStageQteBtn');
+    if (btn) btn.addEventListener('pointerup', (ev) => { ev.preventDefault(); ev.stopPropagation(); onQtePress(); });
+    updateQteLayer();
+  };
+  const updateQteLayer = () => {
+    if (!qte) return;
+    const hint = document.getElementById('fdStageQteHint');
+    const btn = document.getElementById('fdStageQteBtn');
+    const fill = document.getElementById('fdStageQteFill');
+    const time = document.getElementById('fdStageQteTime');
+    const layer = document.getElementById(QTE_LAYER_ID);
+    const sc = qte.sc;
+    if (qte.wait) {
+      const ph = waitPhase();
+      const elapsed = qte.total - qte.left;
+      const inWin = ph === 'open';
+      const left = inWin ? Math.max(0, (qte.arm + qte.window - elapsed) / 1000) : Math.max(0, (qte.arm - elapsed) / 1000);
+      const pct = inWin ? Math.max(0, 100 - ((elapsed - qte.arm) / qte.window) * 100) : Math.min(100, (elapsed / qte.arm) * 100);
+      if (hint) {
+        if (inWin) {
+          hint.classList.remove('early');
+          hint.innerHTML = '<b>Maintenant.</b> Appuie sur le sceau au centre de l’image.';
+        } else if (!hint.classList.contains('early')) {
+          hint.innerHTML = '<b>Attends la fenêtre.</b> Laisse l’Arcane venir à toi, puis appuie.';
+        }
+      }
+      if (btn) {
+        btn.textContent = inWin ? 'Laisse-la venir' : '…';
+        btn.classList.toggle('is-open', inWin);
+        btn.classList.toggle('is-wait', !inWin);
+        btn.disabled = !inWin;
+      }
+      if (layer) layer.classList.toggle('is-open', inWin);
+      if (fill) fill.style.width = pct + '%';
+      if (time) time.textContent = left.toFixed(1) + ' s';
+      return;
+    }
+    const left = Math.max(0, qte.left / 1000);
+    const pct = Math.max(0, qte.left / qte.total * 100);
+    const lab = String((sc.fqte && sc.fqte.label) || 'Agis').replace(/^⚡\s*/, '');
+    if (hint) hint.innerHTML = '<b>Appuie sur le sceau.</b> ' + lab + '.';
+    if (btn) { btn.textContent = lab; btn.classList.add('is-open'); btn.disabled = Date.now() < (qte.inputAt || 0); }
+    if (fill) fill.style.width = pct + '%';
+    if (time) time.textContent = left.toFixed(1) + ' s';
+    if (layer) layer.classList.toggle('is-late', left < 1.6);
+  };
+
   const startQte = (sc, id) => {
     if (qte && qte.id === id) return;
     stopQte();
@@ -511,7 +607,8 @@
     const arm = wait ? (typeof sc.fqte.arm === 'function' ? sc.fqte.arm() : (sc.fqte.arm || 2600)) : 0;
     const windowMs = wait ? (typeof sc.fqte.window === 'function' ? sc.fqte.window() : (sc.fqte.window || 2200)) : 0;
     const total = wait ? arm + windowMs + 400 : durationOf(sc);
-    qte = { id, sc, total, left: total, delay: wait ? 500 : 900, t: 0, wait, arm, window: windowMs };
+    qte = { id, sc, total, left: total, delay: wait ? 400 : 700, t: 0, wait, arm, window: windowMs, inputAt: Date.now() + (wait ? 450 : 700), opened: false };
+    mountQteLayer(sc, id);
     let lastTick = Date.now();
     const tick = () => {
       if (!qte || state.scene !== id) { stopQte(); return; }
@@ -534,6 +631,7 @@
         if (st) st.innerHTML = html;
         const j = jeu(); if (j) j.classList.toggle('fd-qte', inWin);
         j && j.classList.toggle('fd-qte-wait', !inWin);
+        updateQteLayer();
         return;
       }
       if (qte.left <= 0) { expire(); return; }
@@ -543,17 +641,25 @@
       const { html } = hudHtml(sc, id, { static: true, qte: { label: sc.fqte.label, pct: Math.max(0, qte.left / qte.total * 100), left: qte.left / 1000 } });
       if (st) st.innerHTML = html;
       const j = jeu(); if (j && !j.classList.contains('fd-qte')) j.classList.add('fd-qte');
+      updateQteLayer();
     };
     qte.t = setInterval(tick, 80);
   };
   document.addEventListener('click', (e) => {
-    if (!qte || !qte.wait) return;
+    if (!qte) return;
     const path = e.composedPath ? e.composedPath() : [e.target];
-    const ch = path.find((n) => n && n.classList && (n.classList.contains('ch') || n.closest && n.closest('.ch, .choix button, button.ch')));
-    if (!ch) return;
+    const btn = path.find((n) => n && n.id === 'fdStageQteBtn' || (n && n.classList && n.classList.contains('fdStageQteBtn')));
+    if (!btn) return;
     e.preventDefault(); e.stopImmediatePropagation();
-    resolveWait('click');
+    onQtePress();
   }, true);
+  document.addEventListener('keydown', (e) => {
+    if (!qte) return;
+    if (e.key !== ' ' && e.key !== 'Enter') return;
+    if (document.querySelector('.fdRgGo, [data-fdgo]')) return;
+    e.preventDefault();
+    onQtePress();
+  });
 
   // ───── Voile d’entrée (native #combatTransition) ─────
   let lastScene = '';
@@ -1249,6 +1355,8 @@
     const breath = (ids) => ids.forEach((id) => { if (S[id]) S[id].mfade = 'breath'; });
     Object.keys(S).forEach((id) => {
       if (/^c17_je_reviendrai|^c17_choix_adieu$|^c17_adieu_/.test(id)) S[id].mfade = 'breath';
+      if (id === 'c17_trois' || id === 'c18_avant_le_saut') { S[id].mfade = 'cut'; S[id].mcut = 2800; }
+
       if (/^c17_fermer|^c17_double_jeu|^c17_signal|^c17_loyalistes/.test(id)) S[id].mfade = 'breath';
       if (S[id].music === 'music_silence') S[id].mfade = 'out';
     });
@@ -1298,7 +1406,7 @@
     if (S.c18_choix_arcane) {
       const ok = 'c18_bh_sync';
       injectQte('c18_choix_arcane', 'c18_arcane_wait', 'c18_bh_sync', { duel: 's08', force: true, keepChoiceNext: true, mode: 'wait', sub: 'Laisse-la venir à toi',
-        qteLabel: 'Attends la fenêtre', openLabel: 'Maintenant · laisse-la venir', label: '⚡ Laisser l’Arcane venir',
+        qteLabel: 'Attends la fenêtre', openLabel: 'Maintenant · laisse-la venir', label: 'Laisse-la venir', btn: 'Laisse-la venir',
         arm: 2800, window: 2400, fail: 'c18_arcane_brule', early: 'c18_arcane_brule',
         earlyFlags: { s08Brulure: true, s08ArcaneWait: 'early' }, failFlags: { s08Brulure: true, s08ArcaneWait: 'late' }, okFlags: { s08ArcaneWait: 'ok', s08Arcane: 'accueillie' },
         text: 'Le souvenir de la Source n’est plus seulement un souvenir. L’Arcane vient, à sa guise. La précipitation la brûle.' });
@@ -1379,24 +1487,41 @@
   };
 
   const bhaalPhase = (id) => {
-    if (/^c18_bh_blizzard|^c18_sceau|^c18_gardien|^c18_medig|^c18_choix_hylee|^c18_reponse_hylee/.test(id)) return 1;
-    if (/^c18_bh_blizzard_qte|^c18_sceau_qte|^c18_medig_qte/.test(id)) return 1;
-    if (/^c18_souvenir_lien|^c18_bh_intrusion/.test(id)) return 2;
+    if (/^c18_souvenirs|^c18_source|^c18_nebuleuse/.test(id)) return 0;
     if (/^c18_choix_arcane|^c18_arcane_|^c18_bh_sync/.test(id)) return 4;
     if (/^c18_conduit|^c18_dragon|^c18_bh_dragon|^c18_valurn_renvoi|^c18_bh_fin/.test(id)) return 5;
-    if (/^c18_bh_/.test(id) || /^c18_sceau|^c18_medig/.test(id)) return 3;
+    if (/^c18_bh_blizzard$|^c18_bh_blizzard_qte$|^c18_gardien/.test(id)) return 1;
+    if (/^c18_bh_blizzard_r|^c18_sceau|^c18_medig/.test(id)) return 2;
+    if (/^c18_choix_hylee|^c18_reponse_hylee|^c18_souvenir_lien|^c18_bh_/.test(id)) return 3;
     return 0;
   };
   const applyBhaal = (id, entering) => {
     const stg = document.getElementById('stage'); if (!stg) return;
     const ph = bhaalPhase(id);
     stg.dataset.fdBhaal = ph ? String(ph) : '';
-    if (!ph) { stg.classList.remove('fdBhaal'); return; }
+    if (!ph) { stg.classList.remove('fdBhaal'); const ln = document.getElementById('fdBhaalLine'); if (ln) ln.remove(); return; }
     stg.classList.add('fdBhaal');
-    // Phase II : une attaque avant la fin du tour, fissure jusqu’aux jauges — une fois, pas à chaque manche.
     if (entering && ph === 2 && window.SylviniaFinaleAtmos) try { SylviniaFinaleAtmos.setAmbiance('intrusion'); } catch (_e) {}
-    if (entering && ph === 3 && window.SylviniaFinaleAtmos) try { SylviniaFinaleAtmos.setAmbiance('intrusion'); } catch (_e) {}
-    if (entering && ph >= 4 && window.SylviniaFinaleAtmos) try { SylviniaFinaleAtmos.setAmbiance('arcaneSurge'); } catch (_e) {}
+    if (entering && ph === 3 && window.SylviniaFinaleAtmos) try { SylviniaFinaleAtmos.setAmbiance('domination'); } catch (_e) {}
+    if (entering && ph >= 4 && window.SylviniaFinaleAtmos) try { SylviniaFinaleAtmos.setAmbiance('arcane'); } catch (_e) {}
+    // Phase III : une réplique déjà écrite de Bhaal peut s’afficher sur l’illustration, une fois.
+    if (entering && ph === 3) {
+      const sc = S[id] || {};
+      const voice = (sc.voices || []).find((v) => /bhaal/i.test(String(v && v[1] || '')));
+      if (voice && voice[0] && !document.getElementById('fdBhaalLine')) {
+        const line = document.createElement('div');
+        line.id = 'fdBhaalLine'; line.className = 'fdBhaalLine'; line.textContent = String(voice[0]).replace(/<[^>]+>/g, '');
+        stg.appendChild(line);
+        setTimeout(() => { if (line.parentNode) line.classList.add('on'); }, 200);
+        setTimeout(() => { if (line.parentNode) line.remove(); }, 4200);
+      }
+    }
+    // Phase II : un choix est voilé une seule fois, avec une réaction jouable (pas une punition cachée).
+    if (entering && ph === 2 && !state.flags.s08IntrusionSeen) {
+      state.flags = { ...(state.flags || {}), s08IntrusionSeen: true };
+      stg.classList.add('fdBhaalInterrupt');
+      setTimeout(() => stg.classList.remove('fdBhaalInterrupt'), 2400);
+    }
   };
 
   enhanceSessions();
@@ -1438,6 +1563,9 @@
     const st = document.getElementById('stats'); if (st) st.innerHTML = html;
     if (entering) {
       if (sc.fintro) transition({ title: d.title, mini: d.mini, sub: sc.sub });
+      if (/^c17_revelation/.test(id)) stage.classList.add('fdReveal');
+      else if (sc.fduel === 's04' && !/^c17_revelation/.test(id) && stage.classList.contains('fdReveal') && /c17_cede|c17_survie|c17_brise|c17_duel_bilan/.test(id)) { /* keep reveal look in phase 2 */ }
+      else if (sc.fduel !== 's04') stage.classList.remove('fdReveal');
       // Règles avant chaque duel (pas à la reprise après un Game Over : le bouton « ? Règles » reste là).
       const retry = S[lastScene] && S[lastScene].fgameover && S[lastScene].fduel === sc.fduel;
       if (id === FIRST[sc.fduel] && !retry && reglesVues !== id + '|' + lastScene) {
@@ -1472,6 +1600,28 @@
 #stage.fdBhaal[data-fd-bhaal="3"] .choix .ch:first-child::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(20,0,0,.55),transparent);pointer-events:none}
 #stage.fdBhaal[data-fd-bhaal="4"] .fdHud,#stage.fdBhaal[data-fd-bhaal="5"] .fdHud{border-color:rgba(160,220,255,.45);box-shadow:0 0 18px rgba(120,200,255,.18)}
 #stage.fdBhaal[data-fd-bhaal="4"] .fdHud .combatTrack,#stage.fdBhaal[data-fd-bhaal="5"] .fdHud .combatTrack{box-shadow:0 0 8px rgba(140,210,255,.35)}
+#stage.fdBhaal[data-fd-bhaal="4"] .fdHud::before,#stage.fdBhaal[data-fd-bhaal="5"] .fdHud::before{content:"";position:absolute;inset:-8px;pointer-events:none;background:radial-gradient(circle at 8% 50%,rgba(160,220,255,.35),transparent 40%),radial-gradient(circle at 92% 50%,rgba(160,220,255,.3),transparent 40%);opacity:.9}
+#stage.fdBhaal[data-fd-bhaal="4"] .fdHud{position:relative;background:linear-gradient(180deg,rgba(8,24,40,.55),rgba(6,16,28,.4))}
+.fdBhaalLine{position:absolute;left:50%;top:22%;transform:translate(-50%,-8px);opacity:0;z-index:14;pointer-events:none;max-width:70%;padding:10px 18px;border:1px solid rgba(232,220,200,.55);background:rgba(8,4,8,.62);color:#f3e6d0;font:italic 700 20px/1.3 "Cormorant Garamond",serif;letter-spacing:.04em;text-align:center;text-shadow:0 2px 12px #000}
+.fdBhaalLine.on{opacity:1;transform:translate(-50%,0);transition:opacity .35s ease,transform .35s ease}
+#stage.fdBhaalInterrupt .choix .ch:first-child{opacity:.35;pointer-events:none;filter:grayscale(.4)}
+#stage.fdBhaalInterrupt::after{content:"Il frappe avant la fin du tour.";position:absolute;left:50%;top:18%;transform:translateX(-50%);z-index:14;padding:8px 14px;border:1px solid rgba(240,220,180,.5);background:rgba(20,0,0,.55);color:#ffe7c0;font:700 13px/1.3 sans-serif;letter-spacing:.08em;text-transform:uppercase;pointer-events:none}
+.fdStageQteLayer{position:absolute;inset:0;z-index:30;pointer-events:none;overflow:hidden}
+.fdStageQteHint{position:absolute;left:50%;top:6%;transform:translateX(-50%);z-index:31;pointer-events:none;max-width:min(840px,92%);padding:10px 16px;border:1px solid rgba(255,226,156,.46);border-radius:18px;background:linear-gradient(180deg,rgba(22,8,3,.84),rgba(7,2,1,.58));color:#fff3ca;font-weight:800;letter-spacing:.04em;text-align:center;text-shadow:0 2px 10px #000;font-size:clamp(13px,1.6vw,20px)}
+.fdStageQteHint.early{border-color:rgba(255,180,120,.7);background:linear-gradient(180deg,rgba(50,16,4,.9),rgba(12,4,2,.6))}
+.fdStageQteHint b{color:#fff}
+.fdStageQteBtn{position:absolute;min-width:96px;min-height:96px;border-radius:999px;border:2px solid rgba(255,244,194,.92);background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.96),rgba(255,219,126,.88) 26%,rgba(190,86,36,.95) 64%,rgba(48,8,4,.98));color:#fff8d6;font-weight:950;letter-spacing:.08em;text-transform:uppercase;text-shadow:0 2px 8px rgba(0,0,0,.75);box-shadow:0 0 0 8px rgba(255,201,92,.14),0 0 46px rgba(255,196,79,.62),0 18px 35px rgba(0,0,0,.5);transform:translate(-50%,-50%) scale(.9);pointer-events:auto;cursor:pointer;z-index:32;padding:0 12px;font-size:clamp(11px,1.2vw,15px)}
+.fdStageQteBtn.is-open{animation:fdQtePulse .55s ease-in-out infinite;pointer-events:auto}
+.fdStageQteBtn.is-wait{opacity:.45;box-shadow:none;border-color:rgba(255,244,194,.35);transform:translate(-50%,-50%) scale(.78);cursor:default}
+.fdStageQteBtn:active{transform:translate(-50%,-50%) scale(.94)}
+.fdStageQteBar{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);z-index:31;width:min(420px,70%);height:8px;border-radius:99px;background:rgba(0,0,0,.55);border:1px solid rgba(255,226,156,.35);overflow:hidden;pointer-events:none}
+.fdStageQteBar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ffd27a,#ff3d00);transform-origin:left}
+.fdStageQteBar b{position:absolute;right:8px;top:-20px;color:#fff3ca;font:700 12px/1 sans-serif;text-shadow:0 1px 4px #000}
+.fdStageQteLayer.is-late .fdStageQteBar i{background:linear-gradient(90deg,#ff7a3d,#ff1a1a)}
+@keyframes fdQtePulse{0%,100%{transform:translate(-50%,-50%) scale(.92)}50%{transform:translate(-50%,-50%) scale(1.04)}}
+@media (max-width:900px) and (max-height:600px){.fdStageQteBtn{min-width:76px;min-height:76px;font-size:11px}.fdStageQteHint{font-size:13px;padding:8px 12px;top:4%}}
+@media (prefers-reduced-motion:reduce){.fdStageQteBtn.is-open{animation:none}}
+.jeu.fd-qte .choix,.jeu.fd-qte-wait .choix,#stage.fdQteOnStage ~ * .choix{/* les QTE ne sont plus des choix */}
 .jeu.fd-qte-wait .choix .ch{animation:none;box-shadow:none;opacity:.72}
 @keyframes fdBhaalCrack{0%{filter:none}30%{filter:contrast(1.15) brightness(1.05)}100%{filter:none}}
 @media (prefers-reduced-motion:reduce){#stage.fdBhaal .bg{animation:none!important}}`;

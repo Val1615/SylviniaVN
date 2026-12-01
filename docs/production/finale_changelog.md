@@ -1,5 +1,15 @@
 # Journal · Final du Tome I
 
+## v0.442 (branche `feat/debug-qte-v0442`)
+
+Correctif du Souffle de la Bataille : QTE en boutons sur l’image clé, souvenir visible dans la Bibliothèque, optimisation, coupures musicales brèves.
+
+- QTE : les nouveaux (et existants) QTE de S04, S06, S07 et S08 ne sont plus des choix de dialogue. Un sceau à appuyer est incrusté sur l’image clé, sur le modèle du souvenir Tia contre Amanea (couche `QteLayer`, passage `ba-passe`). « Laisse-la venir à toi » : consigne visible, bouton inactif pendant l’attente, puis « Maintenant. Appuie sur le sceau ». Un appui trop tôt affiche « Pas encore » sans quitter la scène ; un oubli de fenêtre mène au brûlis déjà écrit, puis au retry. Clavier (Espace / Entrée) accepté.
+- Souvenirs Tia/Amanea et Source : l’ambiance (désaturation 22 %, vignette, bords adoucis, grain statique) est montée sur `.jeu` de la Bibliothèque astrale, plus seulement sur le `#stage` masqué. Effet retiré à `c18_souvenirs_fin`.
+- Performance : particules capées (36 max), DPR ≤ 1,5, pas de filter ni backdrop-filter animé en plein écran, grain statique, rAF arrêté hors écran et hors ambiance, canvas redimensionné seulement au changement de taille. Nettoyage en sortie.
+- Musique : plus de long silence en S05 ni après le saut d’Iriana. Coupure brève (2,8 s) à `c17_trois` puis complainte instrumentale ; coupure brève à `c18_avant_le_saut` puis thème d’horreur jusqu’au saut.
+- Bhaal : phases rééquilibrées (familiarité, intrusion dès l’après-première manche, domination, Arcane, dragon). Une réplique déjà écrite peut s’afficher sur l’illustration en phase III. Interface d’Arcane un peu plus reconstruite (glyphes de bord). Une intrusion signale « Il frappe avant la fin du tour » une seule fois.
+
 ## v0.441 (branche `feat/souffle-bataille`)
 
 Le Souffle de la Bataille : portail éteint, plages musicales revues, sessions de duel continues, identité des transitions, et exception Bhaal.

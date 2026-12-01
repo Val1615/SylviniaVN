@@ -52,15 +52,15 @@ beat('c17_pourquoi', 'Alors pourquoi ?!', 'BG_PORTE_FERMEE', 'M_DUEL_S04', '[val
 beat('c17_cede', 'Il cède du terrain', 'BG_PORTE_FERMEE', 'M_FINAL_AMANEA', '[valurnAnnoyed]', 10567, 10570, 'c17_m4_lecture')
 beat('c17_brise', 'Elle le brise', 'BG_PORTE_FERMEE', 'M_FINAL_AMANEA', '[valurnAnnoyed]', 10571, 10599, 'c17_duel_bilan')
 # S05 · La figure de Tia, Amanea et Naïah
-beat('c17_trois', 'Trois silhouettes', 'BG_PORTE_FERMEE', 'M_SILENCE', "[tia('stern', 'left'), valurnAnnoyed]", 10601, 10626)
-beat('c17_supplique', 'Tia… écoute-moi…', 'BG_PORTE_FERMEE', 'M_SILENCE', "[tia('stern')]", 10628, 10673)
-beat('c17_lame', 'Une Farae ne pardonne jamais', 'BG_PORTE_FERMEE', 'M_SILENCE', "[tia('threatening')]", 10675, 10700)
-beat('c17_crissement', 'L’acier sur la pierre', 'BG_PORTE_FERMEE', 'M_SILENCE', "[tia('threatening')]", 10703, 10711)
-beat('c17_gorge', 'Pourquoi… ?', 'BG_PORTE_FERMEE', 'M_SILENCE', "[tia('neutral')]", 10713, 10745)
-beat('c17_dernier_souffle', 'Dernier souffle', 'BG_PORTE_FERMEE', 'M_SILENCE', 'HOLD', 10747, 10757)
-beat('c17_naiah_revelee', 'L’illusion se dissipe', 'BG_PORTE_FERMEE', 'M_SILENCE', '[naiahCold]', 10758, 10761)
-beat('c17_regard_satisfait', 'Un regard satisfait', 'BG_PORTE_FERMEE', 'M_SILENCE', '[naiahCold]', 10764, 10774)
-beat('c17_brasier', 'Sa place', 'BG_PORTE_FERMEE', 'M_SILENCE', 'HOLD', 10776, 10783, 'c17_fin')
+beat('c17_trois', 'Trois silhouettes', 'BG_PORTE_FERMEE', 'M_COMPLAINTE', "[tia('stern', 'left'), valurnAnnoyed]", 10601, 10626)
+beat('c17_supplique', 'Tia… écoute-moi…', 'BG_PORTE_FERMEE', 'M_COMPLAINTE', "[tia('stern')]", 10628, 10673)
+beat('c17_lame', 'Une Farae ne pardonne jamais', 'BG_PORTE_FERMEE', 'M_COMPLAINTE', "[tia('threatening')]", 10675, 10700)
+beat('c17_crissement', 'L’acier sur la pierre', 'BG_PORTE_FERMEE', 'M_COMPLAINTE', "[tia('threatening')]", 10703, 10711)
+beat('c17_gorge', 'Pourquoi… ?', 'BG_PORTE_FERMEE', 'M_COMPLAINTE', "[tia('neutral')]", 10713, 10745)
+beat('c17_dernier_souffle', 'Dernier souffle', 'BG_PORTE_FERMEE', 'M_COMPLAINTE', 'HOLD', 10747, 10757)
+beat('c17_naiah_revelee', 'L’illusion se dissipe', 'BG_PORTE_FERMEE', 'M_COMPLAINTE', '[naiahCold]', 10758, 10761)
+beat('c17_regard_satisfait', 'Un regard satisfait', 'BG_PORTE_FERMEE', 'M_COMPLAINTE', '[naiahCold]', 10764, 10774)
+beat('c17_brasier', 'Sa place', 'BG_PORTE_FERMEE', 'M_COMPLAINTE', 'HOLD', 10776, 10783, 'c17_fin')
 
 # ───────── CHAPITRE XVIII · DÉBUT DE LA FIN ─────────
 # S06 · Draven (facultatif) → retour automatique vers S08
@@ -87,8 +87,8 @@ beat('c18_peu_importe', 'Peu importe', 'BG_PORTE', 'M_HERITAGE', '[irianaStern]'
 beat('c18_attaque', 'Elle attaque', 'BG_PORTE', 'M_HERITAGE', '[irianaStern]', 11295, 11316)
 beat('c18_trois_forces', 'Ombre, Chaos, Mort', 'BG_PORTE', 'M_HERITAGE', '[irianaStern]', 11318, 11345, 'c18_ip_renversement')
 beat('c18_chute_alamma', 'NON !', 'BG_PORTE', 'M_HERITAGE', '[irianaStern]', 11347, 11374)
-beat('c18_avant_le_saut', 'Elle doit choisir', 'BG_PORTE', 'M_SILENCE', '[irianaTroubled]', 11376, 11398)
-beat('c18_saut', 'Elle plonge', 'BG_PORTE', 'M_SILENCE', 'HOLD', 11400, 11408, 'c18_s07_fin')
+beat('c18_avant_le_saut', 'Elle doit choisir', 'BG_PORTE', 'M_HORREUR', '[irianaTroubled]', 11376, 11398)
+beat('c18_saut', 'Elle plonge', 'BG_PORTE', 'M_HORREUR', 'HOLD', 11400, 11408, 'c18_s07_fin')
 # S08 · Remerii, Hylee, Bhaal (obligatoire). Ouverture du portail, Bhaal, puis le blizzard.
 beat('c18_ouverture', 'Le portail s’ouvre', 'BG_PORTE_FERMEE', 'M_HORREUR', "[irianaStern, tia('stern')]", 11046, 11050)
 beat('c18_ouverture_faille', 'Le portail s’ouvre', 'BG_PORTE', 'M_HORREUR', "[irianaStern, tia('stern')]", 11052, 11066)

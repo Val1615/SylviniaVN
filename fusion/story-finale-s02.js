@@ -33,6 +33,7 @@
   const M_FINAL_AMANEA = 'music_finale_amanea';
   // Après la défaite de Valurn (S05) : pas de prolongation de l’OST de duel. Silence tenu, sans piste de substitution non validée.
   const M_SILENCE = 'music_silence';
+  const M_COMPLAINTE = 'music_c11_complainte_instru';
   // Première phase du duel S04 (c17_valurn_surgit → c17_m3) : continuité recommandée avec Amanea, Final destination.
   // Si l’auteur préfère un thème distinct pour cette phase, il suffit de changer cette constante.
   const M_DUEL_S04 = M_FINAL_AMANEA;
@@ -1295,22 +1296,22 @@ Il est en train de s’ouvrir.
     c17_brise_6: scene("Elle le brise", BG_PORTE_FERMEE, M_FINAL_AMANEA, 'Narrateur',
       `…`,
       "c17_duel_bilan", [valurnAnnoyed]),
-    c17_trois: scene("Trois silhouettes", BG_PORTE_FERMEE, M_SILENCE, 'Narrateur',
+    c17_trois: scene("Trois silhouettes", BG_PORTE_FERMEE, M_COMPLAINTE, 'Narrateur',
       `Le chaos s’efface. La défaite est proche.
 
 Les bruits de guerre se meurent, s’étouffent dans une brume lourde, pesante, chargée de cendres et de sang. Il n’y a plus de clameur, plus de hurlements, plus de rage guerrière.
 
 Il n’y a plus qu’eux.`,
       "c17_trois_2", [tia('stern', 'left'), valurnAnnoyed]),
-    c17_trois_2: { ...scene("Trois silhouettes", "c17_cg_s05_01_trois_silhouettes", M_SILENCE, 'Narrateur',
+    c17_trois_2: { ...scene("Trois silhouettes", "c17_cg_s05_01_trois_silhouettes", M_COMPLAINTE, 'Narrateur',
       `Trois silhouettes.
 
 Trois destins qui se croisent sur les ruines d’un champ de bataille dont ils sont les seuls témoins.`,
       "c17_trois_3", []), hideChars: true, camera: "recul" },
-    c17_trois_3: { ...scene("Trois silhouettes", "c17_cg_s05_02_valurn_a_genoux", M_SILENCE, 'Narrateur',
+    c17_trois_3: { ...scene("Trois silhouettes", "c17_cg_s05_02_valurn_a_genoux", M_COMPLAINTE, 'Narrateur',
       `Valurn, à genoux, défait, essoufflé, le corps marqué par le combat. Ses flammes se sont éteintes, son arrogance n’est plus qu’un voile amer sur son visage couvert de suie.`,
       "c17_trois_4", []), hideChars: true, camera: "approche" },
-    c17_trois_4: { ...scene("Trois silhouettes", "c17_cg_s05_03_amanea_vacille", M_SILENCE, 'Narrateur',
+    c17_trois_4: { ...scene("Trois silhouettes", "c17_cg_s05_03_amanea_vacille", M_COMPLAINTE, 'Narrateur',
       `Amanea, debout, tremblante, le souffle court, son corps brisé par l’effort, son âme saignée par le portail qui lui vole son essence. Son corps subit le contrecoup… un mortel ne peut encaisser autant d’énergie. Elle titube, l’ombre d’elle-même, son regard incandescent vacillant sous la fatigue.
 
 Et enfin, la troisième silhouette.
@@ -1319,7 +1320,7 @@ Elle est là, immobile, imposante, impitoyable.
 
 Son entrée est silencieuse, et pourtant, elle écrase tout de sa présence.`,
       "c17_trois_5", []), hideChars: true, camera: "approche" },
-    c17_trois_5: scene("Trois silhouettes", BG_PORTE_FERMEE, M_SILENCE, 'Narrateur',
+    c17_trois_5: scene("Trois silhouettes", BG_PORTE_FERMEE, M_COMPLAINTE, 'Narrateur',
       `Elle ne s’annonce pas.
 
 Elle n’a pas besoin de le faire.
@@ -1330,7 +1331,7 @@ Elle est la sentence.
 
 … Tia.`,
       "c17_supplique", [tia('stern', 'left'), valurnAnnoyed]),
-    c17_supplique: { ...scene("Tia… écoute-moi…", "c17_cg_s05_04_le_jugement", M_SILENCE, 'Narrateur',
+    c17_supplique: { ...scene("Tia… écoute-moi…", "c17_cg_s05_04_le_jugement", M_COMPLAINTE, 'Narrateur',
       `Sa silhouette auréolée de lumière se découpe dans l’obscurité environnante, un phare au milieu des ombres, une présence qui impose, qui domine, qui consume tout espoir. Son regard d’or se pose sur sa sœur, et Amanea frissonne. Elle la sent. Elle sait.
 
 C’est fini.
@@ -1339,7 +1340,7 @@ Le combat est terminé.
 
 Il n’y a plus d’armée.`,
       "c17_supplique_2", []), hideChars: true, camera: "approche" },
-    c17_supplique_2: scene("Tia… écoute-moi…", BG_PORTE_FERMEE, M_SILENCE, 'Narrateur',
+    c17_supplique_2: scene("Tia… écoute-moi…", BG_PORTE_FERMEE, M_COMPLAINTE, 'Narrateur',
       `Il n’y a plus de soldats.
 
 Il n’y a plus que Tia, Amanea et Valurn.
@@ -1352,7 +1353,7 @@ Elle refuse de tomber. Elle refuse de plier, mais elle n’a plus d’options.
 
 Elle est à bout. Elle a combattu des heures… seule. Elle a manipulé des forces que même des dieux n’auraient pu encaisser. Non… cette guerre doit cesser… au moins pour cette fois.`,
       "c17_supplique_3", [tia('stern')]),
-    c17_supplique_3: { ...scene("Tia… écoute-moi…", "c17_cg_s05_05_main_tendue", M_SILENCE, 'Narrateur',
+    c17_supplique_3: { ...scene("Tia… écoute-moi…", "c17_cg_s05_05_main_tendue", M_COMPLAINTE, 'Narrateur',
       `Dans un dernier espoir, dans un dernier acte de foi, elle tend une main tremblante.
 
 « Tia… écoute-moi… »
@@ -1361,12 +1362,12 @@ Sa voix est brisée, presque inaudible.
 
 Elle n’a plus de fierté.`,
       "c17_supplique_4", []), hideChars: true, camera: "lateral", voices: [["« Tia… écoute-moi… »", "Amanea"]] },
-    c17_supplique_4: scene("Tia… écoute-moi…", BG_PORTE_FERMEE, M_SILENCE, 'Narrateur',
+    c17_supplique_4: scene("Tia… écoute-moi…", BG_PORTE_FERMEE, M_COMPLAINTE, 'Narrateur',
       `Elle n’a plus d’orgueil.
 
 Elle n’a plus que la vérité.`,
       "c17_supplique_5", [tia('stern')]),
-    c17_supplique_5: { ...scene("Tia… écoute-moi…", "c17_cg_s05_06_ensemble", M_SILENCE, 'Narrateur',
+    c17_supplique_5: { ...scene("Tia… écoute-moi…", "c17_cg_s05_06_ensemble", M_COMPLAINTE, 'Narrateur',
       `« On doit fermer ce portail… ensemble. »
 
 Son regard, jadis brûlant de défiance, est désespéré. Ses yeux embrasés ne sont plus que deux orbites sans magie et sans vie.
@@ -1375,12 +1376,12 @@ Son regard, jadis brûlant de défiance, est désespéré. Ses yeux embrasés ne
 
 Un instant suspendu.`,
       "c17_supplique_6", []), hideChars: true, camera: "approche", voices: [["« On doit fermer ce portail… ensemble. »", "Amanea"], ["« Ta lumière est la seule chose qui manq", "Amanea"]] },
-    c17_supplique_6: scene("Tia… écoute-moi…", BG_PORTE_FERMEE, M_SILENCE, 'Narrateur',
+    c17_supplique_6: scene("Tia… écoute-moi…", BG_PORTE_FERMEE, M_COMPLAINTE, 'Narrateur',
       `Un battement de cœur.
 
 Un souffle.`,
       "c17_supplique_7", [tia('stern')]),
-    c17_supplique_7: { ...scene("Tia… écoute-moi…", "c17_cg_s05_07_le_silence", M_SILENCE, 'Narrateur',
+    c17_supplique_7: { ...scene("Tia… écoute-moi…", "c17_cg_s05_07_le_silence", M_COMPLAINTE, 'Narrateur',
       `Tia ne dit rien. Son regard demeure impassible. Elle la jauge, l’évalue, la pèse, la juge.
 
 Puis, elle bouge.
@@ -1389,20 +1390,20 @@ Amanea croit voir un éclair d’hésitation.
 
 Peut-être que cette fois…`,
       "c17_supplique_8", []), hideChars: true, camera: "approche" },
-    c17_supplique_8: scene("Tia… écoute-moi…", BG_PORTE_FERMEE, M_SILENCE, 'Narrateur',
+    c17_supplique_8: scene("Tia… écoute-moi…", BG_PORTE_FERMEE, M_COMPLAINTE, 'Narrateur',
       `Peut-être que pour une fois… leurs différents seront mis de côté…`,
       "c17_supplique_9", [tia('stern')]),
-    c17_supplique_9: { ...scene("Tia… écoute-moi…", "c17_cg_s05_08_l_acier", M_SILENCE, 'Narrateur',
+    c17_supplique_9: { ...scene("Tia… écoute-moi…", "c17_cg_s05_08_l_acier", M_COMPLAINTE, 'Narrateur',
       `Peut-être qu’elles pourraient y arriver ens… L’acier siffle dans l’air.`,
       "c17_lame", []), hideChars: true, camera: "impact" },
-    c17_lame: scene("Une Farae ne pardonne jamais", BG_PORTE_FERMEE, M_SILENCE, 'Narrateur',
+    c17_lame: scene("Une Farae ne pardonne jamais", BG_PORTE_FERMEE, M_COMPLAINTE, 'Narrateur',
       `Un coup net.
 
 Une douleur atroce, immédiate, brutale. Amanea ne comprend pas.
 
 Elle baisse les yeux, rétablissant sa vision dans des braises ardentes.`,
       "c17_lame_2", [tia('threatening')]),
-    c17_lame_2: { ...scene("Une Farae ne pardonne jamais", "c17_cg_s05_09_la_sideration", M_SILENCE, 'Narrateur',
+    c17_lame_2: { ...scene("Une Farae ne pardonne jamais", "c17_cg_s05_09_la_sideration", M_COMPLAINTE, 'Narrateur',
       `Son bras tendu n’est plus là.
 
 Tranché net.
@@ -1411,7 +1412,7 @@ Le sang noir gicle. Le monde devient flou.
 
 Elle vacille.`,
       "c17_lame_3", []), hideChars: true, camera: "approche" },
-    c17_lame_3: scene("Une Farae ne pardonne jamais", BG_PORTE_FERMEE, M_SILENCE, 'Narrateur',
+    c17_lame_3: scene("Une Farae ne pardonne jamais", BG_PORTE_FERMEE, M_COMPLAINTE, 'Narrateur',
       `Elle chancelle.
 
 Elle fixe sa sœur, les yeux écarquillés, sidérée.
@@ -1426,17 +1427,17 @@ Amanea tremble. Sa gorge s’assèche. Elle essaie de parler, elle essaie de com
 
 Un rictus amer tord ses lèvres alors qu’elle tombe dans la poussière.`,
       "c17_lame_4", [tia('threatening')]),
-    c17_lame_4: { ...scene("Une Farae ne pardonne jamais", "c17_cg_s05_10_je_vois", M_SILENCE, 'Narrateur',
+    c17_lame_4: { ...scene("Une Farae ne pardonne jamais", "c17_cg_s05_10_je_vois", M_COMPLAINTE, 'Narrateur',
       `« Je vois… » murmure-t-elle, dans un souffle mourant.
 
 Elle avait osé espérer, mais avait oublié…
 
 Une Farae ne pardonne jamais.`,
       "c17_crissement", []), hideChars: true, camera: "approche", voices: [["« Je vois… » murmure-t-elle, dans un sou", "Amanea"]] },
-    c17_crissement: { ...scene("L’acier sur la pierre", "c17_cg_s05_11_le_rire", M_SILENCE, 'Narrateur',
+    c17_crissement: { ...scene("L’acier sur la pierre", "c17_cg_s05_11_le_rire", M_COMPLAINTE, 'Narrateur',
       `Un ricanement résonne dans les cendres. Bas. Moqueur. Tordu par l’ironie du moment. Valurn, allongé sur le sol, brisé par le combat, mais toujours vivant, sourit malgré tout. Il saigne, son corps marqué par les affrontements, et pourtant, il rit. Parce qu’il a gagné.`,
       "c17_crissement_2", []), hideChars: true, camera: "lateral" },
-    c17_crissement_2: { ...scene("L’acier sur la pierre", "c17_cg_s05_12_le_crissement", M_SILENCE, 'Narrateur',
+    c17_crissement_2: { ...scene("L’acier sur la pierre", "c17_cg_s05_12_le_crissement", M_COMPLAINTE, 'Narrateur',
       `Tia, elle, ne rit pas. Elle avance lentement, laissant traîner son épée derrière elle, l’acier raclant contre la pierre et les cadavres épars, produisant un crissement sinistre. Un bruit atroce. Comme une provocation. Comme une attente. Comme si elle voulait que cet instant s’éternise. Elle tourne autour d’Amanea, un prédateur observant une proie mourante, savourant l’inévitable. Elle n’a pas besoin de se presser.
 
 Et Amanea, au sol, tremble. Pas de peur. Pas de douleur. Mais de consternation. Son regard brûlant, si vibrant quelques instants plus tôt, est éteint par la sidération. Elle a combattu, elle a résisté, elle a sacrifié tout ce qu’elle était pour empêcher le pire. Son propre corps est à l’agonie. Son sang coule, ses muscles sont meurtris, ses os ont cédé sous la pression infernale. Et pourtant, ce n’est pas cela qui la brise. La fatigue… se combat. Pas le combat survenu ce jour, mais celui qui perdure depuis des siècles… elle est fatiguée de le mener.
@@ -1445,15 +1446,15 @@ L’impératrice avance encore, lentement, savourant chacun de ses pas. Son expr
 
 … Une dernière fois, la Reine Noire ferme les yeux. Une ultime tentative. Un dernier effort. Un dernier espoir.`,
       "c17_gorge", []), hideChars: true, camera: "lateral" },
-    c17_gorge: scene("Pourquoi… ?", BG_PORTE_FERMEE, M_SILENCE, 'Narrateur',
+    c17_gorge: scene("Pourquoi… ?", BG_PORTE_FERMEE, M_COMPLAINTE, 'Narrateur',
       `Le portail doit être fermé.`,
       "c17_gorge_2", [tia('neutral')]),
-    c17_gorge_2: { ...scene("Pourquoi… ?", "c17_cg_s05_13_la_derniere_lueur", M_SILENCE, 'Narrateur',
+    c17_gorge_2: { ...scene("Pourquoi… ?", "c17_cg_s05_13_la_derniere_lueur", M_COMPLAINTE, 'Narrateur',
       `Son dos s’illumine de nouveau. Elle rassemble le peu de force qu’il lui reste pour maîtriser son pouvoir… et le déchaîner contre la porte noire. Son corps hurle, ses nerfs s’arrachent sous la pression. Mais elle s’en moque. Elle s’abandonne à cette dernière flamme. Un ultime rayon s’apprête à jaillir.
 
 Mais elle n’en a pas le temps.`,
       "c17_gorge_3", []), hideChars: true, camera: "approche" },
-    c17_gorge_3: { ...scene("Pourquoi… ?", "c17_cg_s05_14_le_souffle_coupe", M_SILENCE, 'Narrateur',
+    c17_gorge_3: { ...scene("Pourquoi… ?", "c17_cg_s05_14_le_souffle_coupe", M_COMPLAINTE, 'Narrateur',
       `Une pression soudaine sur sa gorge. Un étouffement brutal. Son souffle se brise d’un coup. Ses paupières se rouvrent dans un sursaut de panique. Tia l’a saisie à la gorge.
 
 D’une seule main.
@@ -1462,10 +1463,10 @@ Comme si elle ne pesait rien.
 
 Les pieds d’Amanea battent dans le vide, cherchant désespérément un appui qui n’existe plus. L’air lui manque. La douleur est atroce. Elle lutte, agrippe le poignet de sa sœur, tente de desserrer l’étreinte. En vain.`,
       "c17_gorge_4", []), hideChars: true, camera: "impact" },
-    c17_gorge_4: scene("Pourquoi… ?", BG_PORTE_FERMEE, M_SILENCE, 'Narrateur',
+    c17_gorge_4: scene("Pourquoi… ?", BG_PORTE_FERMEE, M_COMPLAINTE, 'Narrateur',
       `Tia la regarde. Silencieusement. Elle se penche légèrement, et leurs regards se croisent.`,
       "c17_gorge_5", [tia('neutral')]),
-    c17_gorge_5: { ...scene("Pourquoi… ?", "c17_cg_s05_15_pourquoi", M_SILENCE, 'Narrateur',
+    c17_gorge_5: { ...scene("Pourquoi… ?", "c17_cg_s05_15_pourquoi", M_COMPLAINTE, 'Narrateur',
       `Deux iris d’or. Froides. Indifférentes.
 
 Il n’y a pas de haine. Seulement du vide. Amanea tente de parler, mais sa voix n’est qu’un souffle mourant.
@@ -1474,10 +1475,10 @@ Un murmure à peine audible.
 
 « Pourquoi… ? »`,
       "c17_gorge_6", []), hideChars: true, camera: "approche", voices: [["« Pourquoi… ? »", "Amanea"]] },
-    c17_gorge_6: scene("Pourquoi… ?", BG_PORTE_FERMEE, M_SILENCE, 'Narrateur',
+    c17_gorge_6: scene("Pourquoi… ?", BG_PORTE_FERMEE, M_COMPLAINTE, 'Narrateur',
       `Un silence absolu. Glacial. Tia ne répond pas, elle agit.`,
       "c17_gorge_7", [tia('neutral')]),
-    c17_gorge_7: { ...scene("Pourquoi… ?", "c17_cg_s05_16_le_dernier_coup", M_SILENCE, 'Narrateur',
+    c17_gorge_7: { ...scene("Pourquoi… ?", "c17_cg_s05_16_le_dernier_coup", M_COMPLAINTE, 'Narrateur',
       `Sa lame lui perfore l’abdomen par le bas.
 
 Une douleur foudroyante.
@@ -1486,21 +1487,21 @@ Brûlante.
 
 Remontant à l’intérieur de la femme jusqu’à transpercer son cœur.`,
       "c17_gorge_8", []), hideChars: true, camera: "lateral" },
-    c17_gorge_8: scene("Pourquoi… ?", BG_PORTE_FERMEE, M_SILENCE, 'Narrateur',
+    c17_gorge_8: scene("Pourquoi… ?", BG_PORTE_FERMEE, M_COMPLAINTE, 'Narrateur',
       `Son souffle se coupe, ses muscles se crispent. Elle ne peut même pas crier. Elle sent la lame s’enfoncer profondément, percer les chairs, broyer l’os, traverser jusqu’à ressortir dans le haut de son dos.
 
 Elle sent son propre sang couler.
 
 Puis elle se relâche. Elle ne perçoit rien. Tout s’efface.`,
       "c17_dernier_souffle", [tia('neutral')]),
-    c17_dernier_souffle: { ...scene("Dernier souffle", "c17_cg_s05_16_le_dernier_coup", M_SILENCE, 'Narrateur',
+    c17_dernier_souffle: { ...scene("Dernier souffle", "c17_cg_s05_16_le_dernier_coup", M_COMPLAINTE, 'Narrateur',
       `Les sons.
 
 Les couleurs.
 
 Le monde devient flou.`,
       "c17_dernier_souffle_2", []), hideChars: true },
-    c17_dernier_souffle_2: { ...scene("Dernier souffle", "c17_cg_s05_17_illusion", M_SILENCE, 'Narrateur',
+    c17_dernier_souffle_2: { ...scene("Dernier souffle", "c17_cg_s05_17_illusion", M_COMPLAINTE, 'Narrateur',
       `Mais pourtant… Dans son dernier souffle, elle comprend. Elle voit, sous une cape d’ombre mouvante, l’illusion qui se dissipe.
 
 Ce ne sont pas les yeux de Tia.
@@ -1511,32 +1512,32 @@ Ce n’est pas elle.
 
 C’est… une silhouette qu’elle reconnaît. Un visage qu’elle a espéré, qu’elle a protégé sans qu’elle ne le sache.`,
       "c17_naiah_revelee", []), hideChars: true, camera: "approche" },
-    c17_naiah_revelee: { ...scene("L’illusion se dissipe", "c17_cg_s05_18_naiah", M_SILENCE, 'Narrateur',
+    c17_naiah_revelee: { ...scene("L’illusion se dissipe", "c17_cg_s05_18_naiah", M_COMPLAINTE, 'Narrateur',
       `Naïah. Sa fille. Son propre sang.
 
 C’est elle qui l’a exécutée. Froidement. Sans trembler. Sans un mot. Sans un frisson.
 
 Sans un regret.`,
       "c17_regard_satisfait", []), hideChars: true, camera: "approche" },
-    c17_regard_satisfait: { ...scene("Un regard satisfait", "c17_cg_s05_19_le_drainage", M_SILENCE, 'Narrateur',
+    c17_regard_satisfait: { ...scene("Un regard satisfait", "c17_cg_s05_19_le_drainage", M_COMPLAINTE, 'Narrateur',
       `Son corps s’effondre, abandonné par la force qui l’animait, son âme s’échappant en lambeaux comme une brume mourante. La douleur s’efface, remplacée par une étrange légèreté, comme si son être se dissolvait dans l’air même. Elle entend encore les cris de la bataille, distants, irréels, un écho de violence qui ne la concerne plus. Son regard s’accroche aux silhouettes qui s’éloignent, floues, vacillantes dans sa vision déclinante. Valurn. Il se met à hauteur de la reine. Toutes ses forces la quittent… il draine tout ce qui lui reste. La magie qui la surchargeait se retire en quelques instants. Il se relève, satisfait, et se retire telle une silhouette fantomatique et rieuse, une ombre démoniaque qui a eu son dû et qui ne daigne même pas lui accorder un dernier regard. Naïah. Sa fille. Sa propre chair. Elle ne fuit pas. Elle s’arrête un instant, son corps parfaitement immobile, comme savourant cet instant. Ses yeux rencontrent ceux d’Amanea. Aucune pitié. Aucun regret. Juste un calme absolu. Un regard rempli d’accomplissement. Un regard satisfait.`,
       "c17_regard_satisfait_2", []), hideChars: true, camera: "approche" },
-    c17_regard_satisfait_2: { ...scene("Un regard satisfait", "c17_cg_s05_20_le_regard_de_naiah", M_SILENCE, 'Narrateur',
+    c17_regard_satisfait_2: { ...scene("Un regard satisfait", "c17_cg_s05_20_le_regard_de_naiah", M_COMPLAINTE, 'Narrateur',
       `Amanea veut parler, veut comprendre, veut hurler. Pourquoi ? Mais aucun son ne sort. Sa gorge est sèche, son souffle n’est plus qu’un râle. Ses doigts griffent la terre sans force, essayant de s’accrocher à une réalité qui lui échappe.`,
       "c17_regard_satisfait_3", []), hideChars: true, camera: "approche" },
-    c17_regard_satisfait_3: { ...scene("Un regard satisfait", "c17_cg_s05_21_la_terre", M_SILENCE, 'Narrateur',
+    c17_regard_satisfait_3: { ...scene("Un regard satisfait", "c17_cg_s05_21_la_terre", M_COMPLAINTE, 'Narrateur',
       `Le monde rétrécit, se referme sur elle.
 
 Son corps ne lui appartient plus. Tout devient silence.
 
 Les ténèbres dévorent sa vision, mordant les bords de son champ de perception comme une marée inévitable, incontournable.`,
       "c17_regard_satisfait_4", []), hideChars: true, camera: "approche" },
-    c17_regard_satisfait_4: { ...scene("Un regard satisfait", "c17_cg_s05_22_les_silhouettes_s_eloignent", M_SILENCE, 'Narrateur',
+    c17_regard_satisfait_4: { ...scene("Un regard satisfait", "c17_cg_s05_22_les_silhouettes_s_eloignent", M_COMPLAINTE, 'Narrateur',
       `Naïah tourne les talons. Elle ne se retourne pas. Elle ne regarde même pas sa propre mère mourir. Seul Valurn casse le silence en s’adressant à elle, dans un ricanement narquois :
 
 « Tu vois… je t’avais dit que je te l’offrirais… »`,
       "c17_brasier", []), hideChars: true, camera: "recul" },
-    c17_brasier: { ...scene("Sa place", "c17_cg_s05_22_les_silhouettes_s_eloignent", M_SILENCE, 'Narrateur',
+    c17_brasier: { ...scene("Sa place", "c17_cg_s05_22_les_silhouettes_s_eloignent", M_COMPLAINTE, 'Narrateur',
       `Amanea sent la vie lui être arrachée, chaque battement de son cœur blessé arrache un adieu forcé, un glas funèbre sonnant son dernier souffle.
 
 Le sol semble l’engloutir.
@@ -1744,7 +1745,7 @@ ${line}`;
 
     c17_fin: {
       // Carton de fin : le dernier plan du chapitre reste à l’écran plutôt qu’un décor nu.
-      ...scene('Fin du Chapitre XVII', 'c17_cg_s05_22_les_silhouettes_s_eloignent', M_SILENCE, 'Narrateur',
+      ...scene('Fin du Chapitre XVII', 'c17_cg_s05_22_les_silhouettes_s_eloignent', M_COMPLAINTE, 'Narrateur',
         `Fin du Chapitre XVII · La Porte Noire.`),
       hideChars: true,
       chapterEnd: true,

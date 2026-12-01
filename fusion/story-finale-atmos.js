@@ -1,7 +1,5 @@
-/* Mode Histoire · Final du Tome I · transitions ponctuelles et ambiances persistantes.
-   Calques distincts du HUD et du texte. Les effets ne dépendent pas uniquement de fduel.
-   Noms : memory, vision, locationShift, povShift, transformation, battleEnter, battleExit,
-   phaseShift, portalCrossing, emotionalShock, blizzard, battlefield, arcaneSurge, deathFade. */
+/* Mode Histoire · Final du Tome I · transitions et ambiances persistantes.
+   Calques distincts du HUD et du texte. Visible aussi dans la Bibliothèque astrale (.jeu). */
 (() => {
   'use strict';
   const HOST_ID = 'svFinaleFx';
@@ -9,176 +7,264 @@
   const reduced = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const hidden = () => document.hidden || (document.getElementById('game') && document.getElementById('game').classList.contains('hidden'));
 
+  /* Grain statique (pas de feTurbulence ni d’animation plein écran). */
+  const GRAIN = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Crect fill='%23000' width='160' height='160' opacity='0'/%3E%3Ccircle cx='12' cy='28' r='0.8' fill='%23fff' opacity='.35'/%3E%3Ccircle cx='48' cy='9' r='0.7' fill='%23000' opacity='.4'/%3E%3Ccircle cx='90' cy='60' r='0.6' fill='%23fff' opacity='.28'/%3E%3Ccircle cx='130' cy='40' r='0.8' fill='%23000' opacity='.35'/%3E%3Ccircle cx='20' cy='110' r='0.7' fill='%23fff' opacity='.3'/%3E%3Ccircle cx='75' cy='140' r='0.8' fill='%23000' opacity='.32'/%3E%3Ccircle cx='150' cy='120' r='0.6' fill='%23fff' opacity='.25'/%3E%3Ccircle cx='110' cy='90' r='0.7' fill='%23000' opacity='.3'/%3E%3C/svg%3E\")";
+
   const CSS = `
-#${HOST_ID}{position:absolute;inset:0;pointer-events:none;z-index:6;overflow:hidden}
-#${HOST_ID} canvas, #${HOST_ID} .svFxLayer{position:absolute;inset:0;width:100%;height:100%}
-#${HOST_ID} .svFxFlash{position:absolute;inset:0;opacity:0;background:#3a0000}
-#${HOST_ID} .svFxFlash.on{animation:svFlash .7s ease-out both}
-#${HOST_ID} .svFxWave{position:absolute;left:50%;top:48%;width:12%;aspect-ratio:1;border-radius:50%;border:2px solid rgba(255,60,40,.55);opacity:0;transform:translate(-50%,-50%) scale(.2)}
-#${HOST_ID} .svFxWave.on{animation:svWave .9s ease-out both}
-#${HOST_ID} .svFxVignette{position:absolute;inset:0;opacity:0;transition:opacity .7s ease;background:radial-gradient(ellipse at 50% 46%,transparent 42%,rgba(0,0,0,.45) 100%)}
-#${HOST_ID}.memory .svFxVignette,#${HOST_ID}.vision .svFxVignette{opacity:1}
-#${HOST_ID}.memory .svFxTint{position:absolute;inset:0;background:rgba(30,50,80,.12);mix-blend-mode:soft-light;filter:saturate(.8)}
-#${HOST_ID}.memory .svFxGrain,#${HOST_ID}.vision .svFxGrain{position:absolute;inset:-8%;opacity:.18;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.55'/%3E%3C/svg%3E");animation:svGrain 1.6s steps(2) infinite}
-#${HOST_ID}.source .svFxTint{position:absolute;inset:0;background:linear-gradient(180deg,rgba(40,80,140,.14),rgba(10,20,50,.18));mix-blend-mode:soft-light}
-#${HOST_ID}.source .svFxVignette{opacity:1}
-#${HOST_ID} .svFxCarton{position:absolute;left:50%;top:18%;transform:translate(-50%,-12px);opacity:0;padding:8px 16px;border:1px solid rgba(233,201,133,.35);border-radius:999px;background:rgba(6,10,20,.55);color:#f3e6c8;letter-spacing:.16em;text-transform:uppercase;font-size:11px;font-weight:800}
-#${HOST_ID} .svFxCarton.on{animation:svCarton 1.8s ease both}
-#${HOST_ID} .svFxCrack{position:absolute;inset:0;opacity:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 450' preserveAspectRatio='none'%3E%3Cpath d='M420 0 L390 80 L430 140 L360 220 L400 300 L340 450' fill='none' stroke='%23e8dcc8' stroke-width='1.4' stroke-opacity='.7'/%3E%3Cpath d='M390 80 L320 70 M430 140 L510 160 L560 150 M360 220 L300 260' fill='none' stroke='%23e8dcc8' stroke-width='.9' stroke-opacity='.55'/%3E%3C/svg%3E") center/100% 100% no-repeat}
-#${HOST_ID}.intrusion .svFxCrack,#${HOST_ID}.domination .svFxCrack{opacity:.85}
-#${HOST_ID}.domination{filter:saturate(.7)}
-#${HOST_ID}.arcane .svFxTint{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 70%,rgba(140,210,255,.18),transparent 60%)}
+#${HOST_ID},.svFinaleFx{position:absolute;inset:0;pointer-events:none;z-index:7;overflow:hidden}
+#${HOST_ID} canvas,.svFinaleFx canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#${HOST_ID} .svFxFlash,.svFinaleFx .svFxFlash{position:absolute;inset:0;opacity:0;background:#3a0000}
+#${HOST_ID} .svFxFlash.on,.svFinaleFx .svFxFlash.on{animation:svFlash .7s ease-out both}
+#${HOST_ID} .svFxWave,.svFinaleFx .svFxWave{position:absolute;left:50%;top:48%;width:12%;aspect-ratio:1;border-radius:50%;border:2px solid rgba(255,60,40,.55);opacity:0;transform:translate(-50%,-50%) scale(.2)}
+#${HOST_ID} .svFxWave.on,.svFinaleFx .svFxWave.on{animation:svWave .9s ease-out both}
+#${HOST_ID} .svFxVignette,.svFinaleFx .svFxVignette{position:absolute;inset:0;opacity:0;transition:opacity .6s ease;background:radial-gradient(ellipse at 50% 44%,transparent 32%,rgba(0,0,0,.62) 100%)}
+#${HOST_ID}.memory .svFxVignette,#${HOST_ID}.source .svFxVignette,#${HOST_ID}.vision .svFxVignette,
+.svFinaleFx.memory .svFxVignette,.svFinaleFx.source .svFxVignette{opacity:1}
+#${HOST_ID} .svFxTint,.svFinaleFx .svFxTint{position:absolute;inset:0;opacity:0;transition:opacity .6s ease}
+#${HOST_ID}.memory .svFxTint,.svFinaleFx.memory .svFxTint{opacity:1;background:rgba(16,32,64,.28)}
+#${HOST_ID}.source .svFxTint,.svFinaleFx.source .svFxTint{opacity:1;background:linear-gradient(180deg,rgba(30,70,130,.22),rgba(8,16,48,.28))}
+#${HOST_ID} .svFxGrain,.svFinaleFx .svFxGrain{position:absolute;inset:0;opacity:0;background-image:${GRAIN};background-size:160px 160px;pointer-events:none}
+#${HOST_ID}.memory .svFxGrain,#${HOST_ID}.source .svFxGrain,.svFinaleFx.memory .svFxGrain,.svFinaleFx.source .svFxGrain{opacity:.38}
+#${HOST_ID} .svFxSoft,.svFinaleFx .svFxSoft{position:absolute;inset:0;opacity:0;box-shadow:inset 0 0 80px 28px rgba(0,0,0,.45);transition:opacity .6s ease}
+#${HOST_ID}.memory .svFxSoft,#${HOST_ID}.source .svFxSoft,.svFinaleFx.memory .svFxSoft,.svFinaleFx.source .svFxSoft{opacity:1}
+/* Désaturation statique du décor visible (15–25 %), jamais un filter animé plein écran. */
+.jeu.sv-memory .jeu-bg,#stage.sv-memory #bg,#stage.sv-memory .bg,#stage.sv-memory .jeu-bg,.jeu.sv-memory video,#stage.sv-memory video{filter:saturate(.72) brightness(.9) !important}
+.jeu.sv-source .jeu-bg,#stage.sv-source #bg,#stage.sv-source .bg{filter:saturate(.7) hue-rotate(8deg) brightness(.93) !important}
+#${HOST_ID} .svFxCarton,.svFinaleFx .svFxCarton{position:absolute;left:50%;top:16%;transform:translate(-50%,-12px);opacity:0;padding:8px 16px;border:1px solid rgba(233,201,133,.45);border-radius:999px;background:rgba(6,10,20,.62);color:#f3e6c8;letter-spacing:.16em;text-transform:uppercase;font-size:11px;font-weight:800;z-index:6}
+#${HOST_ID} .svFxCarton.on,.svFinaleFx .svFxCarton.on{animation:svCarton 1.8s ease both}
+#${HOST_ID} .svFxCrack,.svFinaleFx .svFxCrack{position:absolute;inset:0;opacity:0;pointer-events:none}
+#${HOST_ID}.intrusion .svFxCrack,.svFinaleFx.intrusion .svFxCrack,
+#${HOST_ID}.domination .svFxCrack,.svFinaleFx.domination .svFxCrack{opacity:.85;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 450' preserveAspectRatio='none'%3E%3Cpath d='M420 0 L390 80 L430 140 L360 220 L400 300 L340 450' fill='none' stroke='%23e8dcc8' stroke-width='1.4' stroke-opacity='.7'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+#${HOST_ID}.arcane .svFxTint,.svFinaleFx.arcane .svFxTint{opacity:1;background:radial-gradient(ellipse at 50% 70%,rgba(140,210,255,.2),transparent 60%)}
+#${HOST_ID} .svFxDissolve,.svFinaleFx .svFxDissolve{position:absolute;inset:0;opacity:0;background:radial-gradient(circle at 50% 60%,rgba(255,255,255,.15),transparent 55%)}
+#${HOST_ID}.dissolve .svFxDissolve{opacity:1;animation:svDissolve 1.2s ease both}
 @keyframes svFlash{0%{opacity:.85}100%{opacity:0}}
 @keyframes svWave{0%{opacity:.9;transform:translate(-50%,-50%) scale(.2)}100%{opacity:0;transform:translate(-50%,-50%) scale(7)}}
 @keyframes svCarton{0%{opacity:0;transform:translate(-50%,-12px)}18%{opacity:1;transform:translate(-50%,0)}75%{opacity:1}100%{opacity:0}}
-@keyframes svGrain{0%{transform:translate(0,0)}100%{transform:translate(-2%,1%)}}
+@keyframes svDissolve{0%{opacity:.8;filter:none}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){
-  #${HOST_ID} .svFxFlash.on,#${HOST_ID} .svFxWave.on{animation:none;opacity:0}
-  #${HOST_ID} .svFxGrain{animation:none}
-  #${HOST_ID} .svFxCarton.on{animation:none;opacity:1}
+  #${HOST_ID} .svFxFlash.on,#${HOST_ID} .svFxWave.on,.svFinaleFx .svFxFlash.on,.svFinaleFx .svFxWave.on{animation:none;opacity:0}
+  #${HOST_ID} .svFxCarton.on,.svFinaleFx .svFxCarton.on{animation:none;opacity:1}
 }`;
 
   const ensureStyle = () => {
     if (document.getElementById(STYLE_ID)) return;
     const st = document.createElement('style'); st.id = STYLE_ID; st.textContent = CSS; document.head.append(st);
   };
-  const stage = () => document.getElementById('stage') || document.getElementById('bA-host');
-  const host = () => {
-    ensureStyle();
-    let h = document.getElementById(HOST_ID);
-    if (h && h.isConnected) return h;
-    h = document.createElement('div'); h.id = HOST_ID; h.setAttribute('aria-hidden', 'true');
-    const stg = stage();
-    if (stg) stg.appendChild(h);
-    else document.body.appendChild(h);
-    h.innerHTML = `<div class="svFxTint"></div><div class="svFxVignette"></div><div class="svFxGrain"></div><div class="svFxCrack"></div><div class="svFxFlash"></div><div class="svFxWave"></div><div class="svFxCarton"></div><canvas class="svFxParts"></canvas>`;
+
+  const visibleRoot = () => {
+    const jeu = document.querySelector('#ecran .jeu, #bA-host .jeu');
+    if (jeu && jeu.getClientRects().length) return jeu;
+    return document.getElementById('stage') || document.getElementById('bA-host');
+  };
+
+  const buildHost = () => {
+    const h = document.createElement('div');
+    h.id = HOST_ID; h.className = 'svFinaleFx'; h.setAttribute('aria-hidden', 'true');
+    h.innerHTML = `<div class="svFxTint"></div><div class="svFxVignette"></div><div class="svFxSoft"></div><div class="svFxGrain"></div><div class="svFxCrack"></div><div class="svFxDissolve"></div><div class="svFxFlash"></div><div class="svFxWave"></div><div class="svFxCarton"></div><canvas class="svFxParts"></canvas>`;
     return h;
   };
 
-  let ambiance = '', transTimer = 0, partRaf = 0, particles = [], partLast = 0;
-  const canvas = () => host().querySelector('canvas');
+  const host = () => {
+    ensureStyle();
+    const root = visibleRoot();
+    let h = document.getElementById(HOST_ID);
+    if (h && root && h.parentElement !== root) { h.remove(); h = null; }
+    if (h && h.isConnected) return h;
+    h = buildHost();
+    if (root) {
+      const voile = root.querySelector('.jeu-voile, .bg, .jeu-bg');
+      if (voile && voile.nextSibling) root.insertBefore(h, voile.nextSibling);
+      else root.appendChild(h);
+    } else document.body.appendChild(h);
+    return h;
+  };
 
+  let ambiance = '', transTimer = 0, partRaf = 0, particles = [], partLast = 0, canvasSize = '';
+
+  const canvas = () => { const h = document.getElementById(HOST_ID); return h && h.querySelector('canvas'); };
   const dpr = () => Math.min(1.5, window.devicePixelRatio || 1);
+
   const resizeCanvas = (c) => {
     const r = c.getBoundingClientRect(); const d = dpr();
     const w = Math.max(1, Math.round(r.width * d)), h = Math.max(1, Math.round(r.height * d));
-    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+    const key = w + 'x' + h;
+    if (canvasSize !== key) { c.width = w; c.height = h; canvasSize = key; }
     return { w, h, d };
   };
 
-  const stopParts = () => { if (partRaf) cancelAnimationFrame(partRaf); partRaf = 0; particles = []; const c = canvas(); if (c) { const x = c.getContext('2d'); if (x) x.clearRect(0, 0, c.width, c.height); } };
+  const stopParts = () => {
+    if (partRaf) cancelAnimationFrame(partRaf);
+    partRaf = 0; particles = []; partLast = 0;
+    const c = canvas(); if (c) { const x = c.getContext('2d'); if (x) x.clearRect(0, 0, c.width, c.height); }
+  };
 
   const spawn = (kind, n) => {
     const c = canvas(); if (!c) return;
     const { w, h } = resizeCanvas(c);
     for (let i = 0; i < n; i++) {
-      if (kind === 'blizzard') particles.push({ k: 'snow', x: Math.random() * w, y: Math.random() * h, vx: 40 + Math.random() * 90, vy: 50 + Math.random() * 110, r: 0.6 + Math.random() * 1.6, a: 0.25 + Math.random() * 0.45 });
-      else if (kind === 'battlefield') particles.push({ k: 'ash', x: Math.random() * w, y: Math.random() * h, vx: -10 + Math.random() * 20, vy: 12 + Math.random() * 28, r: 0.5 + Math.random() * 1.4, a: 0.2 + Math.random() * 0.35 });
-      else if (kind === 'arcaneSurge') particles.push({ k: 'spark', x: w * (0.3 + Math.random() * 0.4), y: h * (0.55 + Math.random() * 0.35), vx: -12 + Math.random() * 24, vy: -30 - Math.random() * 40, r: 0.7 + Math.random() * 1.5, a: 0.4 + Math.random() * 0.4 });
+      if (kind === 'blizzard') particles.push({ k: 'snow', x: Math.random() * w, y: Math.random() * h, vx: 30 + Math.random() * 70, vy: 40 + Math.random() * 80, r: 0.7 + Math.random() * 1.4, a: 0.28 + Math.random() * 0.4 });
+      else if (kind === 'battlefield') particles.push({ k: 'ash', x: Math.random() * w, y: Math.random() * h, vx: -8 + Math.random() * 16, vy: 10 + Math.random() * 22, r: 0.5 + Math.random() * 1.2, a: 0.22 + Math.random() * 0.3 });
+      else if (kind === 'arcaneSurge') particles.push({ k: 'spark', x: w * (0.3 + Math.random() * 0.4), y: h * (0.55 + Math.random() * 0.35), vx: -10 + Math.random() * 20, vy: -24 - Math.random() * 30, r: 0.7 + Math.random() * 1.3, a: 0.4 + Math.random() * 0.35 });
     }
   };
 
   const loopParts = (now) => {
-    if (hidden() || !ambiance) { partRaf = 0; return; }
+    if (hidden() || reduced() || !ambiance) { stopParts(); return; }
+    const hEl = document.getElementById(HOST_ID);
+    if (!hEl || !hEl.getClientRects().length) { partRaf = requestAnimationFrame(loopParts); return; }
     const c = canvas(); if (!c) { partRaf = 0; return; }
     const { w, h, d } = resizeCanvas(c);
     const ctx = c.getContext('2d'); if (!ctx) { partRaf = 0; return; }
     const dt = Math.min(0.05, (now - (partLast || now)) / 1000); partLast = now;
     ctx.clearRect(0, 0, w, h);
-    const cap = reduced() ? 24 : (w * h > 1.4e6 ? 70 : 110);
-    if (particles.length > cap) particles.splice(0, particles.length - cap);
+    const cap = reduced() ? 16 : (w * h > 1.2e6 ? 28 : 36);
+    if (particles.length > cap) particles.length = cap;
     for (const p of particles) {
       p.x += p.vx * dt * d; p.y += p.vy * dt * d;
-      if (p.y > h + 4) { p.y = -4; p.x = Math.random() * w; }
-      if (p.x > w + 4) p.x = -4;
-      if (p.x < -4) p.x = w + 4;
-      ctx.beginPath(); ctx.fillStyle = p.k === 'spark' ? `rgba(180,230,255,${p.a})` : `rgba(230,236,245,${p.a})`;
-      ctx.arc(p.x, p.y, p.r * d, 0, Math.PI * 2); ctx.fill();
+      if (p.y > h) { p.y = -2; p.x = Math.random() * w; }
+      if (p.x > w) p.x = 0; if (p.x < 0) p.x = w;
+      ctx.globalAlpha = p.a;
+      ctx.fillStyle = p.k === 'spark' ? '#b8e6ff' : p.k === 'ash' ? '#c4b8a0' : '#e8f4ff';
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r * d, 0, 6.28); ctx.fill();
     }
-    if (ambiance === 'blizzard' && particles.filter((p) => p.k === 'snow').length < cap) spawn('blizzard', 2);
-    if (ambiance === 'battlefield' && particles.filter((p) => p.k === 'ash').length < cap * 0.6) spawn('battlefield', 1);
+    ctx.globalAlpha = 1;
+    if (ambiance === 'blizzard' && particles.length < cap) spawn('blizzard', 1);
+    if (ambiance === 'battlefield' && particles.length < cap * 0.7) spawn('battlefield', 1);
     partRaf = requestAnimationFrame(loopParts);
   };
 
+  const AMB_CLASSES = ['memory', 'vision', 'source', 'intrusion', 'domination', 'arcane', 'dissolve'];
+  const ROOT_CLASSES = ['sv-memory', 'sv-source', 'sv-blizzard', 'sv-battle'];
+
   const setAmbiance = (name) => {
     const h = host();
-    ['memory', 'vision', 'source', 'intrusion', 'domination', 'arcane'].forEach((c) => h.classList.remove(c));
-    if (!name || name === 'off') { ambiance = ''; stopParts(); return; }
+    AMB_CLASSES.forEach((c) => h.classList.remove(c));
+    const root = h.parentElement;
+    if (root) ROOT_CLASSES.forEach((c) => root.classList.remove(c));
+    if (document.getElementById('stage') && document.getElementById('stage') !== root) {
+      ROOT_CLASSES.forEach((c) => document.getElementById('stage').classList.remove(c));
+    }
+    if (!name) { ambiance = ''; stopParts(); return; }
     ambiance = name;
-    if (name === 'memory' || name === 'vision' || name === 'source') h.classList.add(name === 'source' ? 'source' : name === 'vision' ? 'vision' : 'memory');
-    if (name === 'intrusion' || name === 'domination') h.classList.add(name);
-    if (name === 'arcaneSurge') h.classList.add('arcane');
-    if (name === 'blizzard' || name === 'battlefield' || name === 'arcaneSurge') {
-      stopParts(); spawn(name === 'arcaneSurge' ? 'arcaneSurge' : name, reduced() ? 18 : 50);
+    if (name === 'memory' || name === 'vision' || name === 'source') {
+      h.classList.add(name === 'source' ? 'source' : name === 'vision' ? 'vision' : 'memory');
+      if (root) root.classList.add(name === 'source' ? 'sv-source' : 'sv-memory');
+      stopParts();
+    } else if (name === 'intrusion' || name === 'domination' || name === 'arcane' || name === 'dissolve') {
+      h.classList.add(name === 'arcaneSurge' ? 'arcane' : name);
+      if (name === 'arcane' || name === 'arcaneSurge') {
+        if (reduced()) return;
+        particles = []; spawn('arcaneSurge', 12);
+        partLast = 0; if (!partRaf) partRaf = requestAnimationFrame(loopParts);
+      } else stopParts();
+    } else if (name === 'blizzard' || name === 'battlefield' || name === 'arcaneSurge') {
+      if (root) root.classList.add(name === 'blizzard' ? 'sv-blizzard' : name === 'battlefield' ? 'sv-battle' : 'sv-source');
+      if (reduced()) { stopParts(); return; }
+      particles = []; spawn(name === 'arcaneSurge' ? 'arcaneSurge' : name, name === 'blizzard' ? 22 : 14);
       partLast = 0; if (!partRaf) partRaf = requestAnimationFrame(loopParts);
-    } else if (name !== 'intrusion' && name !== 'domination' && name !== 'memory' && name !== 'vision' && name !== 'source') {
+    } else {
       stopParts();
     }
   };
 
   const rumble = () => {
     try {
-      const ac = window.AudioContext && new (window.AudioContext || window.webkitAudioContext)();
-      if (!ac) return;
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      const ac = new AC();
       const o = ac.createOscillator(); const g = ac.createGain();
-      o.type = 'sine'; o.frequency.value = 42; g.gain.setValueAtTime(0.08, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.7);
-      o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.72);
-      setTimeout(() => ac.close(), 900);
-    } catch (_e) { /* autoplay */ }
+      o.type = 'sawtooth'; o.frequency.value = 46; g.gain.value = 0.04;
+      o.connect(g); g.connect(ac.destination); o.start();
+      g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 0.7);
+      setTimeout(() => { try { o.stop(); ac.close(); } catch (_e) {} }, 800);
+    } catch (_e) {}
   };
 
   const play = (name, opts = {}) => {
     const h = host();
     if (name === 'portalCrossing') {
-      if (!reduced()) {
-        const fl = h.querySelector('.svFxFlash'), wv = h.querySelector('.svFxWave');
-        if (fl) { fl.classList.remove('on'); void fl.offsetWidth; fl.classList.add('on'); }
-        if (wv) { wv.classList.remove('on'); void wv.offsetWidth; wv.classList.add('on'); }
-      }
+      const fl = h.querySelector('.svFxFlash'), wv = h.querySelector('.svFxWave');
+      if (fl) { fl.classList.remove('on'); void fl.offsetWidth; fl.classList.add('on'); }
+      if (wv) { wv.classList.remove('on'); void wv.offsetWidth; wv.classList.add('on'); }
       rumble();
-    } else if (name === 'locationShift' || name === 'povShift') {
+    } else if (name === 'povShift' || name === 'locationShift' || name === 'phaseShift' || name === 'emotionalShock' || name === 'battleEnter' || name === 'battleExit' || name === 'deathFade' || name === 'transformation') {
       const c = h.querySelector('.svFxCarton');
-      if (c) { c.textContent = opts.label || 'Pendant ce temps…'; c.classList.remove('on'); void c.offsetWidth; c.classList.add('on'); }
-    } else if (name === 'phaseShift' || name === 'emotionalShock' || name === 'battleEnter' || name === 'battleExit' || name === 'deathFade' || name === 'transformation') {
-      if (!reduced()) {
-        const fl = h.querySelector('.svFxFlash');
-        if (fl) {
-          fl.style.background = name === 'transformation' || name === 'emotionalShock' ? 'rgba(200,230,255,.45)' : 'rgba(0,0,0,.55)';
-          fl.classList.remove('on'); void fl.offsetWidth; fl.classList.add('on');
-        }
+      if (c && opts.label) {
+        c.textContent = opts.label;
+        c.classList.remove('on'); void c.offsetWidth; c.classList.add('on');
       }
-    } else if (name === 'memory' || name === 'vision' || name === 'blizzard' || name === 'battlefield' || name === 'arcaneSurge') {
-      setAmbiance(name);
+      if (name === 'locationShift') {
+        const fl = h.querySelector('.svFxFlash');
+        if (fl) { fl.style.background = '#061018'; fl.classList.remove('on'); void fl.offsetWidth; fl.classList.add('on'); }
+      }
+      if (name === 'phaseShift' && /naiah/i.test(String(opts.tag || lastId || ''))) {
+        h.classList.add('dissolve');
+        setTimeout(() => h.classList.remove('dissolve'), 1300);
+      }
+    } else if (name === 'memory' || name === 'vision' || name === 'blizzard' || name === 'battlefield' || name === 'arcaneSurge' || name === 'source') {
+      setAmbiance(name === 'source' ? 'source' : name);
     }
   };
 
-  const clear = () => { setAmbiance(''); const h = document.getElementById(HOST_ID); if (h) { h.querySelectorAll('.on').forEach((n) => n.classList.remove('on')); } };
+  const clear = () => { setAmbiance(''); const h = document.getElementById(HOST_ID); if (h) h.querySelectorAll('.on').forEach((n) => n.classList.remove('on')); };
 
-  // ───── Musique : silence, respiration, pas de relance ─────
   const musicEl = () => document.getElementById('music');
   const sliderVol = () => { const v = parseFloat((document.getElementById('volume') || {}).value); return isFinite(v) ? v : 0.65; };
-  let fadeTimer = 0, wantVol = 1;
+  let wantVol = sliderVol(), fadeTimer = 0, cutTimer = 0;
+
   const fadeTo = (target, ms) => {
     const m = musicEl(); if (!m) return;
     clearInterval(fadeTimer);
-    const from = m.volume, steps = Math.max(4, Math.round((ms || 600) / 50));
-    let i = 0;
+    const from = m.volume, t0 = Date.now(), dur = Math.max(80, ms || 400);
     fadeTimer = setInterval(() => {
-      i += 1; const k = Math.min(1, i / steps);
-      try { m.volume = Math.max(0, Math.min(1, from + (target - from) * k)); } catch (_e) {}
-      if (k >= 1) { clearInterval(fadeTimer); if (target <= 0.02 && wantVol === 0) { try { m.pause(); } catch (_e) {} } }
-    }, 50);
+      const p = Math.min(1, (Date.now() - t0) / dur);
+      m.volume = Math.max(0, Math.min(1, from + (target - from) * p));
+      if (p >= 1) { clearInterval(fadeTimer); if (target <= 0.001 && m.dataset.finaleCut === '1') { try { m.pause(); } catch (_e) {} } }
+    }, 40);
   };
 
   const wrapMusic = () => {
     if (typeof playMusic !== 'function' || playMusic.__finaleAtmos) return;
     const prev = playMusic;
-    playMusic = window.playMusic = function (key) {
-      const sc = (typeof S !== 'undefined' && typeof state !== 'undefined' && S[state.scene]) || {};
-      const mode = sc.mfade || (key === 'music_silence' ? 'out' : 'full');
-      if (key === 'music_silence' || mode === 'out') {
-        wantVol = 0; fadeTo(0, 900);
-        const m = musicEl(); if (m) m.dataset.currentKey = 'music_silence';
+    playMusic = window.playMusic = function (key, opts) {
+      const mode = (typeof state !== 'undefined' && S[state.scene] && S[state.scene].mfade) || '';
+      const sc = typeof state !== 'undefined' && S[state.scene];
+      if (key === 'music_silence' || key === '') {
+        const m = musicEl();
+        if (m) m.dataset.finaleCut = '1';
+        fadeTo(0, 400);
+        /* Coupure brève : si une piste de reprise est indiquée, on la relance après 2,8 s. */
+        const resume = sc && sc.mresume;
+        clearTimeout(cutTimer);
+        if (resume && resume !== 'music_silence') {
+          cutTimer = setTimeout(() => {
+            const cur = typeof state !== 'undefined' && S[state.scene];
+            const next = (cur && (cur.mresume || cur.music)) || resume;
+            if (musicEl()) musicEl().dataset.finaleCut = '';
+            prev.call(this, next);
+            fadeTo(sliderVol(), 700);
+          }, sc.mcut || 2800);
+        }
+        const m2 = musicEl(); if (m2) m2.dataset.currentKey = 'music_silence';
+        return;
+      }
+      if (playMusic.__skipCut) return prev.apply(this, arguments);
+      if (mode === 'cut') {
+        const m0 = musicEl();
+        if (m0) m0.dataset.finaleCut = '1';
+        fadeTo(0, 400);
+        clearTimeout(cutTimer);
+        const resumeKey = key;
+        cutTimer = setTimeout(() => {
+          const m = musicEl();
+          if (m) { m.dataset.finaleCut = ''; m.dataset.currentKey = ''; }
+          playMusic.__skipCut = true;
+          try {
+            prev.call(window, resumeKey, opts);
+            if (m && m.paused) m.play().catch(() => {});
+            fadeTo(sliderVol(), 800);
+          } finally { playMusic.__skipCut = false; }
+        }, (sc && sc.mcut) || 2800);
         return;
       }
       const target = mode === 'breath' ? sliderVol() * 0.38 : sliderVol();
@@ -193,11 +279,12 @@
     playMusic.__finaleAtmos = true;
   };
 
-  // ───── Décision d’effet selon la scène ─────
-  const memoryIds = /^(c18_souvenirs_2|c18_souvenirs_3)$/;
+  const memoryIds = /^(c18_souvenirs(?:_2|_3)?)$/;
+  const memoryKeep = /^(c18_souvenirs(?:_2|_3)?)/;
   const sourceIds = /^(c18_source|c18_source_\d+|c18_nebuleuse(?:_\d+)?)$/;
-  const battleIds = /^(c17_assaut|c17_hylee_figee|c17_saidin|c17_bouclier|c17_choc|c17_tempete|c17_duo|c17_joute|c17_fuyards|c17_cri_alamma)/;
-  const blizzardIds = /^(c18_gardien|c18_bh_|c18_sceau|c18_medig|c18_choix_hylee|c18_reponse_hylee|c18_souvenir_lien|c18_choix_arcane|c18_arcane_brule|c18_conduit|c18_dragon|c18_valurn_renvoi)/;
+  const battleIds = /^(c17_assaut|c17_hylee_figee|c17_saidin|c17_bouclier|c17_choc|c17_tempete|c17_duo|c17_joute|c17_fuyards|c17_cri_alamma|c17_moisson|c17_vortex|c17_releves|c17_lutte)/;
+  const blizzardIds = /^(c18_gardien|c18_bh_|c18_sceau|c18_medig|c18_choix_hylee|c18_reponse_hylee|c18_arcane_brule|c18_conduit|c18_dragon|c18_valurn_renvoi|c18_bh_dragon)/;
+  const CUT_START = { c17_trois: 1, c18_avant_le_saut: 1 };
   let lastId = '', hyleeForme = false;
 
   const applyScene = () => {
@@ -207,11 +294,11 @@
     if (!id || !sc) { if (!id) clear(); return; }
     const entering = lastId !== id;
     lastId = id;
+    host();
 
-    // Hylee : une seule bascule physique, pas de retransformation à chaque page.
     const wantsFinale = !!(sc.chars && sc.chars.some((c) => Array.isArray(c) && String(c[1] || '').startsWith('hylee_finale_')));
     if (wantsFinale) {
-      if (!hyleeForme && entering && /^c18_remerii_tombe/.test(id)) play('transformation');
+      if (!hyleeForme && entering && /^c18_remerii_tombe/.test(id)) play('transformation', { label: 'Une autre Hylee' });
       hyleeForme = true;
       if (typeof state.flags === 'object') state.flags.hyleeFinaleForme = true;
     }
@@ -219,39 +306,73 @@
     if (sc.ftrans) play(sc.ftrans, { label: sc.ftransLabel });
     else if (entering && id === 'c18_ouverture_faille') play('portalCrossing');
     else if (entering && id === 'c18_pacte_valurn') play('povShift', { label: 'Pendant ce temps…' });
-    else if (entering && id === 'c18_a_genoux') play('phaseShift');
-    else if (entering && id === 'c17_naiah_revelee') play('phaseShift');
+    else if (entering && id === 'c18_a_genoux') play('phaseShift', { label: 'Retour au combat' });
+    else if (entering && id === 'c17_naiah_revelee') play('phaseShift', { label: '', tag: 'naiah' });
     else if (entering && /^c18_faille/.test(id)) play('locationShift', { label: 'Une faille dans l’espace' });
     else if (entering && /^c18_algratal$/.test(id)) play('locationShift', { label: 'Al’Gratal' });
-    else if (entering && /^c18_reflet/.test(id)) play('emotionalShock');
+    else if (entering && /^c18_reflet/.test(id)) play('emotionalShock', { label: 'Elle se voit' });
     else if (entering && /^c18_conduit/.test(id)) play('arcaneSurge');
+    else if (entering && /^c18_remerii_tombe/.test(id)) play('deathFade');
+    else if (entering && memoryIds.test(id)) play('memory');
+    else if (entering && sourceIds.test(id)) play('memory');
+
+    if (entering && CUT_START[id] && sc.music && sc.music !== 'music_silence') {
+      sc.mfade = sc.mfade || 'cut';
+      sc.mcut = sc.mcut || 2800;
+    }
 
     let amb = sc.fatmos || '';
     if (!amb) {
-      if (memoryIds.test(id)) amb = 'memory';
+      if (memoryKeep.test(id)) amb = 'memory';
       else if (sourceIds.test(id)) amb = 'source';
-      else if (blizzardIds.test(id) && !sourceIds.test(id)) amb = 'blizzard';
-      else if (battleIds.test(id) || /^c17_moisson|^c17_vortex|^c17_releves|^c17_lutte/.test(id)) amb = 'battlefield';
+      else if (blizzardIds.test(id) && !sourceIds.test(id) && !memoryKeep.test(id)) amb = 'blizzard';
+      else if (battleIds.test(id)) amb = 'battlefield';
       else if (/^c18_conduit/.test(id)) amb = 'arcaneSurge';
       else amb = '';
     }
-    if (amb === 'source') { host().classList.add('source', 'memory'); setAmbiance('source'); }
+    if (amb === 'source') setAmbiance('source');
     else setAmbiance(amb || '');
 
-    // Adieux : atténuer la bataille (respiration musicale déjà posée via mfade).
     if (/^c17_je_reviendrai|^c17_choix_adieu|^c17_adieu_/.test(id)) setAmbiance('');
+    if (/^c18_remerii_tombe|^c18_reflet/.test(id) && ambiance === 'blizzard') setAmbiance('');
   };
 
-  wrapMusic();
-  const prev = typeof render === 'function' ? render : null;
-  if (prev) {
-    render = window.render = function () {
+  const hookRender = () => {
+    if (typeof render !== 'function') return;
+    if (render.__finaleAtmosApply) return;
+    const prev = render;
+    const wrapped = function () {
       const r = prev.apply(this, arguments);
       try { applyScene(); } catch (e) { console.warn('[finale-atmos]', e); }
       return r;
     };
-  }
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && ambiance && !partRaf) partRaf = requestAnimationFrame(loopParts); });
+    wrapped.__finaleAtmosApply = true;
+    render = window.render = wrapped;
+  };
+
+  wrapMusic();
+  hookRender();
+  setTimeout(hookRender, 0);
+  setTimeout(hookRender, 80);
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopParts();
+    else if (ambiance && (ambiance === 'blizzard' || ambiance === 'battlefield' || ambiance === 'arcaneSurge') && !partRaf)
+      partRaf = requestAnimationFrame(loopParts);
+  });
+
+  const observe = () => {
+    const ecran = document.getElementById('ecran') || document.getElementById('bA-host');
+    if (!ecran || ecran.__svFxObs) return;
+    ecran.__svFxObs = true;
+    let t = 0;
+    new MutationObserver(() => {
+      clearTimeout(t);
+      t = setTimeout(() => { try { applyScene(); } catch (_e) {} }, 40);
+    }).observe(ecran, { childList: true, subtree: false });
+  };
+  setTimeout(observe, 60);
+  setTimeout(observe, 400);
 
   window.SylviniaFinaleAtmos = { play, setAmbiance, clear, apply: applyScene };
 })();
