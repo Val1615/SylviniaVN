@@ -14,7 +14,7 @@ const c = D.cartons;
 assert.equal(c.items.length, 8);
 c.items.forEach((it, i) => assert.equal(it.side, i % 2 ? "droite" : "gauche", it.role));
 assert.equal(c.name, "Le Chroniqueur Vagabond");
-assert.deepEqual([...c.final.lines], ["Un jeu, comme toujours, du", "Chroniqueur Vagabond"]);
+assert.deepEqual([...c.final.lines], ["Un jeu, bien sûr, du", "Chroniqueur Vagabond"]);
 // Faux crédits : 12 personnages puis « Vous » ; images existantes.
 const cast = D.acts[0].blocks;
 assert.equal(cast.length, 13);
@@ -42,12 +42,16 @@ assert.ok(D.music.second && fs.existsSync(path.join(root, D.music.second.src)), 
 assert.equal(fs.statSync(path.join(root, D.music.second.src)).size, 5525867);
 assert.ok(D.music.durations.length === 2 && D.music.second.startBefore > D.music.second.crossfade);
 assert.ok(D.pace && D.pace.min > 0 && D.pace.min < 1 && D.pace.max >= 1);
-const advs = D.cartons.items.map((c) => c.adv);
-assert.ok(advs.every(Boolean), "chaque carton de l’acte I porte un adverbe");
-assert.ok(advs.every((a, i) => i === 0 || a !== advs[i - 1]), "jamais deux fois le même d’affilée");
+const advs = D.cartons.items.map((c) => c.adv || "");
+assert.ok(advs.slice(0, 4).every((a) => !a), "les premiers cartons n’ont aucun adverbe");
+const used = advs.filter(Boolean);
+assert.ok(used.length >= 3 && advs.slice(4).every(Boolean), "les adverbes commencent à mi-parcours");
+assert.equal(new Set(used).size, used.length, "aucun adverbe répété");
+assert.ok(!used.some((a) => D.cartons.final.lines[0].includes(a)), "le carton final ne répète pas un adverbe");
 const blocks = D.acts.flatMap((a) => a.blocks || []);
 const ids = blocks.map((b) => b.id);
-assert.ok(ids.indexOf("nom-partout") > ids.indexOf("merci") && ids.indexOf("nom-partout") < ids.indexOf("fin"));
+assert.ok(!ids.includes("nom-partout"), "la parodie est dans les cartons, plus à la fin");
+assert.ok(D.cartons.sans && D.cartons.sans.name === "Le Chroniqueur Vagabond" && /nom partout/.test(D.cartons.sans.line) && D.cartons.sans.kicker === "Sans oublier");
 assert.ok(D.bilan && D.bilan.chemin && D.bilan.traits);
 
 console.log("story-generique-course : ok (vidéos présentes : " + present.join(", ") + ", musique " + D.track + ")");

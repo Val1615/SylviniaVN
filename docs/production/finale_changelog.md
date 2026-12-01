@@ -1,5 +1,13 @@
 # Journal · Final du Tome I
 
+## v0.440 (branche `feat/generique-v0440`)
+
+Correction de l’auteur sur la v0.439 : la séquence « Sans oublier / Le Chroniqueur Vagabond / le mec qui rajoute son nom partout. » appartient à la fin de la première partie (cartons), juste avant « Un jeu, comme toujours, du Chroniqueur Vagabond », et non avant « Fin du Tome I ».
+
+- Nouveau carton `D.cartons.sans` (centré, 3,4 s) entre le dernier carton à adverbe et le carton final ; bloc `nom-partout` retiré de l’acte V. Adverbes, deux OST et rythme inchangés (le défilement se recale seul sur la musique).
+- Adverbes (retour de l’auteur) : plus de répétition ni de « encore » dès le premier carton. Les quatre premiers cartons n’en ont aucun ; ils commencent au 5e carton sur 8, tous différents, en gradation : encore, toujours, une nouvelle fois, décidément. Carton final : « Un jeu, bien sûr, du Chroniqueur Vagabond » (plus de doublon avec « toujours »).
+- Bulle de mise à jour : « v0.440 · Générique : le clin d’œil du nom déplacé avant « Un jeu du… » ».
+
 ## v0.439 (branche `feat/generique-v0439`)
 
 Deux OST au générique et clins d’œil de parodie (consigne de l’auteur). Aucune scène, aucun choix, flag, duel, QTE, sauvegarde `sylvinia_vn_v82`, Studio ni CA touché.

@@ -264,7 +264,7 @@
   }
 
   const update = document.querySelector('.menuUpdateBubble');
-  if (update) update.textContent = 'Mise à jour · v0.439 · Générique : deux OST, chronique étoffée, clins d’œil';
+  if (update) update.textContent = 'Mise à jour · v0.440 · Générique : le clin d’œil du nom déplacé avant « Un jeu du… »';
 
   window.SylviniaFinaleCinema = {
     src: SRC,

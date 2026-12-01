@@ -56,18 +56,21 @@
     cartons: {
       title: 'À l’origine des Chroniques',
       name: 'Le Chroniqueur Vagabond',
-      timing: { titleHold: 2.6, fadeIn: 0.8, hold: 2.5, fadeOut: 0.7, gap: 0.25, finalHold: 3.6, breath: 1.6 },
+      timing: { titleHold: 2.6, fadeIn: 0.8, hold: 2.5, fadeOut: 0.7, gap: 0.25, finalHold: 3.6, sansHold: 3.4, breath: 1.6 },
+      // Les quatre premiers cartons restent sans adverbe ; ils apparaissent à mi-parcours, tous différents, en gradation.
       items: [
-        { role: 'Création originale', adv: 'encore', side: 'gauche', bg: BG.champ },
-        { role: 'Univers et mythologie', adv: 'toujours', side: 'droite', bg: BG.portePulse },
-        { role: 'Écriture et scénario', adv: 'une nouvelle fois', side: 'gauche', bg: BG.miraldas },
-        { role: 'Direction narrative', adv: 'à nouveau', side: 'droite', bg: BG.akuhn },
-        { role: 'Direction artistique', adv: 'une fois de plus', side: 'gauche', bg: BG.portes },
+        { role: 'Création originale', side: 'gauche', bg: BG.champ },
+        { role: 'Univers et mythologie', side: 'droite', bg: BG.portePulse },
+        { role: 'Écriture et scénario', side: 'gauche', bg: BG.miraldas },
+        { role: 'Direction narrative', side: 'droite', bg: BG.akuhn },
+        { role: 'Direction artistique', adv: 'encore', side: 'gauche', bg: BG.portes },
         { role: 'Game design', adv: 'toujours', side: 'droite', bg: BG.panorama },
-        { role: 'Direction musicale', adv: 'encore', side: 'gauche', bg: BG.cielVoile },
+        { role: 'Direction musicale', adv: 'une nouvelle fois', side: 'gauche', bg: BG.cielVoile },
         { role: 'Production et réalisation', adv: 'décidément', side: 'droite', bg: BG.foretMorte },
       ],
-      final: { lines: ['Un jeu, comme toujours, du', 'Chroniqueur Vagabond'] },
+      // Clin d’œil de parodie : fin de la première partie, juste avant « Un jeu… du Chroniqueur Vagabond » (pseudonyme seulement).
+      sans: { kicker: 'Sans oublier', name: 'Le Chroniqueur Vagabond', line: 'le mec qui rajoute son nom partout.' },
+      final: { lines: ['Un jeu, bien sûr, du', 'Chroniqueur Vagabond'] },
     },
     /* Couche 01 · Le voyage de Hylee : course plein écran permanente, derrière les illustrations et le texte.
        Fichiers de l’auteur, byte-identiques (aucun réencodage), muets dans le lecteur. Un fichier absent ou illisible
@@ -202,12 +205,6 @@
           { id: 'merci', bg: BG.cielVoile, items: [
             { type: 'line', text: 'À vous, joueurs et lecteurs', strong: true },
             { type: 'merci', text: 'Merci.' },
-          ] },
-          // Clin d’œil de parodie, juste avant la fin : le pseudonyme, jamais d’identité civile.
-          { id: 'nom-partout', bg: BG.cielVoile, gap: 18, items: [
-            { type: 'kicker', text: 'Sans oublier' },
-            { type: 'name', text: 'Le Chroniqueur Vagabond', big: true },
-            { type: 'line', text: 'le mec qui rajoute son nom partout.', italic: true },
           ] },
           // Dernier carton : immobile quelques secondes au centre, sur Al’Gratal sous le ciel voilé, puis le livre se referme dans le noir.
           { id: 'fin', final: true, items: [
