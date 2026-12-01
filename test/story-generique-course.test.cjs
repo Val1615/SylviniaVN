@@ -14,7 +14,7 @@ const c = D.cartons;
 assert.equal(c.items.length, 8);
 c.items.forEach((it, i) => assert.equal(it.side, i % 2 ? "droite" : "gauche", it.role));
 assert.equal(c.name, "Le Chroniqueur Vagabond");
-assert.deepEqual([...c.final.lines], ["Un jeu du", "Chroniqueur Vagabond"]);
+assert.deepEqual([...c.final.lines], ["Un jeu, comme toujours, du", "Chroniqueur Vagabond"]);
 // Faux crédits : 12 personnages puis « Vous » ; images existantes.
 const cast = D.acts[0].blocks;
 assert.equal(cast.length, 13);
@@ -37,5 +37,17 @@ assert.ok(D.music && D.music.src);
 assert.ok(fs.existsSync(path.join(root, D.music.src)), D.music.src);
 assert.ok(D.music.loopCrossfade > 0 && D.music.loopTail > 0);
 assert.equal(fs.statSync(path.join(root, D.music.src)).size, 4736692);
+// v0.439 : deux OST enchaînées (plus de boucle), parodie de générique.
+assert.ok(D.music.second && fs.existsSync(path.join(root, D.music.second.src)), "OST 2");
+assert.equal(fs.statSync(path.join(root, D.music.second.src)).size, 5525867);
+assert.ok(D.music.durations.length === 2 && D.music.second.startBefore > D.music.second.crossfade);
+assert.ok(D.pace && D.pace.min > 0 && D.pace.min < 1 && D.pace.max >= 1);
+const advs = D.cartons.items.map((c) => c.adv);
+assert.ok(advs.every(Boolean), "chaque carton de l’acte I porte un adverbe");
+assert.ok(advs.every((a, i) => i === 0 || a !== advs[i - 1]), "jamais deux fois le même d’affilée");
+const blocks = D.acts.flatMap((a) => a.blocks || []);
+const ids = blocks.map((b) => b.id);
+assert.ok(ids.indexOf("nom-partout") > ids.indexOf("merci") && ids.indexOf("nom-partout") < ids.indexOf("fin"));
+assert.ok(D.bilan && D.bilan.chemin && D.bilan.traits);
 
 console.log("story-generique-course : ok (vidéos présentes : " + present.join(", ") + ", musique " + D.track + ")");

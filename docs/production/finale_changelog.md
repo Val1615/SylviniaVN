@@ -1,5 +1,16 @@
 # Journal · Final du Tome I
 
+## v0.439 (branche `feat/generique-v0439`)
+
+Deux OST au générique et clins d’œil de parodie (consigne de l’auteur). Aucune scène, aucun choix, flag, duel, QTE, sauvegarde `sylvinia_vn_v82`, Studio ni CA touché.
+
+- Musique : `assets/audio/generique_tome1_suite.mp3` (seconde OST de l’auteur, byte-identique, renommée seulement ; clé `music_generique_2`). Le générique enchaîne l’OST 1 (219,84 s) puis l’OST 2 (238,39 s), sans boucle : jonction de 1,2 s, 4,8 s avant la fin de la première (decrescendo naturel puis entrée en fondu de la seconde). Le générique s’arrête avec la seconde piste ; fondu de sortie et retour du thème du menu inchangés.
+- Durée : le défilement s’ajuste (`D.pace`, ralentissement seulement, plancher 0,55) pour que le dernier carton tombe avec la fin de l’OST 2. Pas de vide ajouté.
+- « Votre chronique » étoffée à partir de la partie : bloc « Le chemin parcouru » (chapitres traversés, choix pris, souvenirs gardés, entrées au Codex) et bloc « Votre manière d’avancer » (trois caractéristiques dominantes avec une phrase chacune, trait dominant). Données figées dans la capture (`cap.bilan`), repli sur la sauvegarde ; un bloc sans donnée n’est pas affiché.
+- Parodie : chaque carton de l’acte I qui cite Le Chroniqueur Vagabond reçoit un adverbe (encore, toujours, une nouvelle fois, à nouveau, une fois de plus, toujours, encore, décidément ; jamais deux fois le même d’affilée), le dernier carton devient « Un jeu, comme toujours, du Chroniqueur Vagabond », et juste avant la fin : « Sans oublier / Le Chroniqueur Vagabond / le mec qui rajoute son nom partout. » Pseudonyme uniquement.
+- Conservés : un seul bake, DPR ≤ 1,5, aucune transition dans une même boucle vidéo.
+- Bulle de mise à jour : « v0.439 · Générique : deux OST, chronique étoffée, clins d’œil ».
+
 ## v0.438 (branche `feat/refonte-musicale-final`)
 
 Refonte musicale du final du Tome I (consigne de l’auteur) et nouvelles images du souvenir de la Source. Texte, choix, flags, duels, QTE, cinématiques, sauvegardes `sylvinia_vn_v82` et générique inchangés. Chapitre XVI, anciens chapitres, CA et Studio non touchés.

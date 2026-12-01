@@ -9,7 +9,7 @@
   const C = window.SylviniaChronique;
   if (!D || !C) return;
 
-  const GAME_VERSION = 'v0.438';
+  const GAME_VERSION = 'v0.439';
   const STATE_KEY = 'tome1Chronicle';                     // capture versionnée, rangée à côté des flags (jamais dedans)
   const MIRROR_KEY = 'sylvinia_vn_chronique_tome1_v1';     // copie de la dernière chronique terminée (relectures de chapitre, Ma Chronique)
   const ROOT_ID = 'sylviniaGenerique';
@@ -65,11 +65,20 @@
   const validCapture = (o) => Boolean(o && o.v === 2 && Array.isArray(o.chapters));
   const legacyCapture = (o) => Boolean(o && o.v === 1 && Array.isArray(o.entries));
 
+  // Données de la partie pour le bilan de Votre Chronique (copie figée dans la capture ; repli sur la sauvegarde pour les anciennes captures).
+  const STAT_KEYS = ['audace', 'sangfroid', 'lien', 'lucidite', 'resonance'];
+  function liveBilan() {
+    const st = game() || {};
+    const stats = {};
+    STAT_KEYS.forEach((k) => { const v = Number(st.stats && st.stats[k]); if (Number.isFinite(v) && v > 0) stats[k] = Math.round(v); });
+    return { stats, codex: Array.isArray(st.codexUnlocked) ? st.codexUnlocked.length : 0 };
+  }
   function makeCapture(provenance, extraEvidence) {
     const st = game() || {};
     const source = { flags: { ...(st.flags || {}), ...(extraEvidence || {}) }, memories: st.memories || [] };
     const cap = C.captureV2(source, chronicleContext(), { game: GAME_VERSION, at: new Date().toISOString(), provenance });
     cap.run = Math.random().toString(36).slice(2, 10);
+    cap.bilan = liveBilan();
     return cap;
   }
   function storeCapture(cap) {
@@ -186,6 +195,17 @@
 .gq-line{margin:.5em auto;max-width:30em;font:500 clamp(17px,2.6vmin,23px)/1.4 "Cormorant Garamond",Georgia,serif;color:rgba(239,230,207,.9)}
 .gq-line.strong{font-weight:600;font-size:clamp(19px,3vmin,27px);color:#f7ecd2}
 .gq-line.italic{font-style:italic;color:rgba(239,230,207,.82)}
+.gq-bilan{text-align:center}
+.gq-tallies{display:flex;flex-wrap:wrap;justify-content:center;gap:1.1em 1.6em;margin:.6em 0 1em}
+.gq-tally{min-width:5.6em}
+.gq-tally b{display:block;font:900 clamp(32px,6.2vmin,62px)/1 "Cinzel Decorative","Cinzel",Georgia,serif;color:#f1d99a;letter-spacing:.02em}
+.gq-tally span{display:block;margin-top:.35em;font:600 clamp(10px,1.5vmin,13px)/1.2 "Cinzel",Georgia,serif;letter-spacing:.22em;text-transform:uppercase;color:rgba(233,201,133,.78)}
+.gq-stats{margin:.9em 0 .6em}
+.gq-stat{margin:0 auto 1.5em;max-width:26em}
+.gq-stat-n{display:block;font:700 clamp(16px,2.6vmin,24px)/1.1 "Cinzel",Georgia,serif;letter-spacing:.12em;color:#fbf3dc}
+.gq-stat-bar{display:block;height:2px;margin:.55em auto .6em;width:min(60%,14em);background:rgba(233,201,133,.18)}
+.gq-stat-bar b{display:block;height:100%;background:linear-gradient(90deg,rgba(233,201,133,.25),rgba(246,224,164,.95))}
+.gq-stat-l{display:block;font:italic 500 clamp(15px,2.3vmin,21px)/1.35 "Cormorant Garamond",Georgia,serif;color:rgba(239,230,207,.88)}
 .gq-kicker{display:block;margin-bottom:.8em;font:600 clamp(10px,1.5vmin,13px)/1 "Cinzel",Georgia,serif;letter-spacing:.32em;text-indent:.32em;text-transform:uppercase;color:rgba(233,201,133,.72)}
 .gq-quote{margin:.7em auto;max-width:28em;font:italic 500 clamp(17px,2.6vmin,24px)/1.5 "Cormorant Garamond",Georgia,serif;color:rgba(244,236,216,.93)}
 .gq-signature{display:block;margin-top:1em;font:600 clamp(13px,1.9vmin,17px)/1 "Cinzel",Georgia,serif;letter-spacing:.2em;color:rgba(233,201,133,.75)}
@@ -328,6 +348,8 @@
 .gq-carton.centre{left:50%;top:50%;transform:translate(-50%,-46%);max-width:min(88%,40rem);text-align:center}
 .gq-carton.centre.on{transform:translate(-50%,-50%)}
 .gq-carton .gq-c-role{display:block;font:600 clamp(12px,1.9vmin,17px)/1.3 "Cinzel",Georgia,serif;letter-spacing:.28em;text-transform:uppercase;color:rgba(233,201,133,.86)}
+.gq-carton .gq-c-adv{display:block;margin-top:.5em;font:italic 500 clamp(18px,3vmin,30px)/1.1 "Cormorant Garamond",Georgia,serif;color:rgba(246,224,164,.88);letter-spacing:.04em}
+.gq-carton .gq-c-un.long{letter-spacing:.26em;text-indent:.26em}
 .gq-carton .gq-c-name{display:block;margin-top:.35em;font:600 clamp(30px,6vmin,62px)/1.05 "Cormorant Garamond",Georgia,serif;color:#fff4d6;letter-spacing:.01em}
 .gq-carton .gq-c-titre{display:block;font:700 clamp(28px,5.6vmin,64px)/1.08 "Cinzel Decorative","Cinzel",Georgia,serif;color:#f3dca2}
 .gq-carton .gq-c-un{display:block;font:600 clamp(14px,2.4vmin,22px)/1 "Cinzel",Georgia,serif;letter-spacing:.5em;text-indent:.5em;text-transform:uppercase;color:rgba(233,201,133,.86)}
@@ -424,6 +446,31 @@
     flush();
     return out;
   }
+  // Bilan : mêmes données que la chronique (choix, souvenirs, chapitres) + Codex et caractéristiques de la partie.
+  const plural = (n, [one, many]) => (n === 1 ? one : many);
+  function bilanBlocks(chronicle) {
+    const B = D.bilan; if (!B || !chronicle) return [];
+    const out = [];
+    const full = Array.isArray(chronicle.complet) ? chronicle.complet : (Array.isArray(chronicle.chapters) ? chronicle.chapters : []);
+    const count = (kind) => full.reduce((n, c) => n + (c.items || []).filter((x) => x.kind === kind).length, 0);
+    const live = chronicle.bilan || liveBilan();
+    const tallies = [
+      [full.length, 'chapitres'], [count('choix'), 'choix'], [count('souvenir') + count('memoire'), 'souvenirs'], [live.codex || 0, 'codex'],
+    ].filter(([n]) => n > 0);
+    if (tallies.length >= 2) {
+      const lab = B.chemin.labels;
+      out.push(`<section class="gq-block gq-bilan" data-id="bilan-chemin"${bgAttr(null)} style="--gap:16vh"><span class="gq-kicker">${esc(B.chemin.kicker)}</span><div class="gq-tallies">${tallies.map(([n, k]) => `<div class="gq-tally"><b>${n}</b><span>${esc(plural(n, lab[k]))}</span></div>`).join('')}</div><p class="gq-line italic">${esc(B.chemin.outro)}</p></section>`);
+    }
+    const T = B.traits;
+    const ranked = Object.keys(T.stats).map((k, i) => [k, Number((live.stats || {})[k]) || 0, i]).filter((x) => x[1] > 0).sort((a, b) => (b[1] - a[1]) || (a[2] - b[2]));
+    if (ranked.length) {
+      const top = ranked.slice(0, T.max || 3);
+      const peak = top[0][1];
+      const rows = top.map(([k, v]) => `<div class="gq-stat"><span class="gq-stat-n">${esc(T.stats[k].name)}</span><i class="gq-stat-bar" aria-hidden="true"><b style="width:${Math.max(8, Math.round(100 * v / peak))}%"></b></i><span class="gq-stat-l">${esc(T.stats[k].line)}</span></div>`).join('');
+      out.push(`<section class="gq-block gq-bilan" data-id="bilan-traits"${bgAttr(null)} style="--gap:12vh"><span class="gq-kicker">${esc(T.kicker)}</span><p class="gq-line">${esc(T.lead)}</p><div class="gq-stats">${rows}</div><p class="gq-line italic">${esc(T.dominant)} : ${esc(T.stats[top[0][0]].name)}.</p></section>`);
+    }
+    return out;
+  }
   function buildStrip(chronicle, mode) {
     const parts = [];
     const actHead = (a) => `<section class="gq-block gq-act" data-id="${a.id}" data-act="${a.id}"${bgAttr(a.bg)} style="--gap:26vh"><span class="gq-num">${a.numeral}</span><h2>${esc(a.title)}</h2>${ORN('gq-sep')}</section>`;
@@ -435,6 +482,7 @@
         const chapters = (chronicle && Array.isArray(chronicle.chapters)) ? chronicle.chapters : [];
         if (!chapters.length) parts.push(`<section class="gq-block gq-mem" data-id="chronique-vide" style="--gap:12vh"><p>${esc(act.empty)}</p></section>`);
         for (const chap of chapters) parts.push(...chapterBlocks(chap));
+        parts.push(...bilanBlocks(chronicle));
         parts.push(`<section class="gq-block gq-conclusion" data-id="chronique-fin"${bgAttr(act.outro.bg)} style="--gap:20vh"><p>${esc(act.outro.text)}</p>${ORN('gq-sep')}</section>`);
         continue;
       }
@@ -458,7 +506,7 @@
   function wantMenuMusic() {
     const st = game(); return Boolean(st && st.musicOn !== false && st.menuMusicOn !== false);
   }
-  const scoreCfg = () => Object.assign({ fadeIn: 2.6, fadeOut: 2.4, menuFadeIn: 1.8, loopCrossfade: 4, loopTail: 5.5, loopOffset: 0.5 }, D.music || {});
+  const scoreCfg = () => Object.assign({ fadeIn: 2.6, fadeOut: 2.4, menuFadeIn: 1.8, loopCrossfade: 4, loopTail: 5.5, loopOffset: 0.5, second: null }, D.music || {});
   function trackSrc() {
     const key = D.track;
     try { if (typeof getAudioCandidates === 'function') { const c = getAudioCandidates(key); if (c && c[0]) return c[0]; } } catch (_e) { /* ignore */ }
@@ -486,7 +534,23 @@
     }, 40);
   }
 
-  const baseSpeed = (p) => Math.max(24, Math.min(58, p.viewH * 0.06)) * (p.devSpeed || 1) * (p.userSpeed || 1);
+  const rawBase = (p) => Math.max(24, Math.min(58, p.viewH * 0.06));
+  const baseSpeed = (p) => rawBase(p) * (p.paceK || 1) * (p.devSpeed || 1) * (p.userSpeed || 1);
+  // Durée du programme musical : OST 1 jusqu’à la jonction, puis OST 2 en entier (sans sa fin silencieuse).
+  function musicPlan() {
+    const m = D.music || {}; if (!m.second || !Array.isArray(m.durations) || m.durations.length < 2) return 0;
+    return (m.durations[0] - (m.second.startBefore || 4.8)) + m.durations[1] - (m.endTrim || 0);
+  }
+  // Le défilement s’ajuste pour que la fin (maintien + V06) tombe avec la fin de la seconde OST. Ralentit surtout ; accélère au plus de `max` (petits écrans, où le texte reste lisible).
+  function repace() {
+    const p = P; if (!p || p.mode !== 'generique' || p.phase !== 'strip') return;
+    const plan = musicPlan(); if (!plan) { p.paceK = 1; return; }
+    const cfg = D.pace || {};
+    const left = plan - (p.clock - (p.musicT0 || 0)) - (cfg.tail || 23);
+    const dist = Math.max(1, p.stopAt - p.offset);
+    p.paceK = left < 30 ? 1 : Math.max(cfg.min || 0.55, Math.min(cfg.max || 1, dist / left / rawBase(p)));
+    p.speed = baseSpeed(p);
+  }
   function orientation() {
     const r = window.innerHeight / Math.max(1, window.innerWidth);
     const prev = (P && P.orient) || (r > 1.02 ? 'portrait' : 'landscape');
@@ -534,7 +598,7 @@
 
   function cartonsHtml() {
     const c = D.cartons; const n = esc(c.name);
-    return `<div class="gq-cartons" aria-live="polite"><div class="gq-carton centre" data-k="titre"><span class="gq-c-titre">${esc(c.title)}</span>${ORN('gq-sep')}</div>${c.items.map((it, i) => `<div class="gq-carton ${it.side === 'droite' ? 'droite' : 'gauche'}" data-k="${i}"><span class="gq-c-role">${esc(it.role)}</span><span class="gq-c-name">${n}</span></div>`).join('')}<div class="gq-carton centre" data-k="final"><span class="gq-c-un">${esc(c.final.lines[0])}</span><span class="gq-c-big">${esc(c.final.lines[1])}</span></div></div>`;
+    return `<div class="gq-cartons" aria-live="polite"><div class="gq-carton centre" data-k="titre"><span class="gq-c-titre">${esc(c.title)}</span>${ORN('gq-sep')}</div>${c.items.map((it, i) => `<div class="gq-carton ${it.side === 'droite' ? 'droite' : 'gauche'}" data-k="${i}"><span class="gq-c-role">${esc(it.role)}</span>${it.adv ? `<span class="gq-c-adv">${esc(it.adv)}</span>` : ''}<span class="gq-c-name">${n}</span></div>`).join('')}<div class="gq-carton centre" data-k="final"><span class="gq-c-un${c.final.lines[0].length > 14 ? ' long' : ''}">${esc(c.final.lines[0])}</span><span class="gq-c-big">${esc(c.final.lines[1])}</span></div></div>`;
   }
 
   function layout() {
@@ -566,6 +630,7 @@
       const b = p.blocks.find((x) => x.id === anchor.id);
       if (b) p.offset = b.top + anchor.rel * b.h + p.viewH - p.reading;
       p.offset = Math.max(0, Math.min(p.offset, p.stopAt));
+      repace();
       paintStrip();
     }
     requestAnimationFrame(() => rebakeVisible());
@@ -959,7 +1024,7 @@
     p.root.classList.remove('cartons-on'); delete p.root.dataset.cote;
     p.root.querySelectorAll('.gq-carton.on').forEach((el) => el.classList.remove('on'));
     p.phase = 'strip'; p.started = true; p.offset = 0;
-    layout(); paintStrip();
+    layout(); repace(); paintStrip();
   }
 
   /* ---- Transition depuis l’épilogue ---- */
@@ -992,7 +1057,7 @@
   }
   function setFast(on) {
     const p = P; if (!p) return;
-    p.userSpeed = on ? 3 : 1; p.speed = baseSpeed(p);
+    p.userSpeed = on ? 3 : 1; p.speed = baseSpeed(p); repace();
     const b = p.root.querySelector('[data-gq="fast"]');
     if (b) { b.textContent = on ? '» ×3' : '» ×1'; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
   }
@@ -1152,10 +1217,12 @@
     const src = trackSrc();
     p.score = { els, src, active: 0, mix: [0, 0], looping: false, started: false, stopped: false, ready: false, was: [false, false], xfadeT: 0 };
     if (!src) return;
-    els.forEach((a) => {
+    const second = (D.music && D.music.second && D.music.second.src) || '';
+    p.score.stage = 0;
+    els.forEach((a, i) => {
       a.preload = 'auto';
       a.loop = false;
-      try { a.src = src; a.load(); } catch (_e) { /* préchargement impossible */ }
+      try { a.src = (i === 1 && second) ? second : src; a.load(); } catch (_e) { /* préchargement impossible */ }
       a.addEventListener('canplaythrough', () => { if (P === p && p.score) p.score.ready = true; }, { once: true });
     });
   }
@@ -1191,18 +1258,20 @@
     const a = s.els[s.active];
     if (!a || a.paused || !a.duration || !Number.isFinite(a.duration)) return;
     const cfg = scoreCfg();
-    const tail = cfg.loopTail || 5.5;
+    const chain = Boolean(cfg.second && cfg.second.src);
+    if (chain && s.stage === 1) return; // seconde OST en cours : elle se termine d’elle-même, plus de boucle
+    const tail = chain ? (cfg.second.startBefore || 4.8) : (cfg.loopTail || 5.5);
     if ((a.duration - a.currentTime) > tail) return;
     const b = s.els[1 - s.active];
     if (!b) return;
     s.looping = true;
-    const offset = Math.max(0, cfg.loopOffset || 0);
+    const offset = chain ? 0 : Math.max(0, cfg.loopOffset || 0);
     try { b.currentTime = offset; } catch (_e) { /* ignore */ }
     s.mix[1 - s.active] = 0;
     scoreVolume();
     b.play().then(() => {
       if (!P || P !== p || p.score.stopped) return;
-      const ms = Math.max(400, (cfg.loopCrossfade || 4) * 1000);
+      const ms = Math.max(400, ((chain ? cfg.second.crossfade : cfg.loopCrossfade) || 4) * 1000);
       const fromA = s.mix[s.active];
       const idxA = s.active, idxB = 1 - s.active;
       let i = 0, steps = Math.max(1, Math.round(ms / 40));
@@ -1216,9 +1285,9 @@
         scoreVolume();
         if (i >= steps) {
           stopLoopFade();
-          try { a.pause(); a.currentTime = offset; } catch (_e) { /* ignore */ }
+          try { a.pause(); if (!chain) a.currentTime = offset; } catch (_e) { /* ignore */ }
           s.mix[idxA] = 0; s.mix[idxB] = 1;
-          s.active = idxB; s.looping = false;
+          s.active = idxB; s.looping = false; if (chain) s.stage = 1;
           scoreVolume();
         }
       }, 40);
@@ -1259,7 +1328,7 @@
     if (!s || !s.src) { p.gain = 0; applyGain(); return; }
     const a = s.els[s.active] || s.els[0];
     s.active = s.els[0] ? 0 : s.active;
-    s.mix = [1, 0]; s.looping = false; s.stopped = false; s.started = true;
+    s.mix = [1, 0]; s.looping = false; s.stopped = false; s.started = true; s.stage = 0; p.musicT0 = p.clock;
     try { a.currentTime = 0; } catch (_e) { /* ignore */ }
     p.gain = 0; applyGain();
     const ms = (scoreCfg().fadeIn || 2.6) * 1000;
@@ -1419,7 +1488,7 @@
   }
 
   const update = document.querySelector('.menuUpdateBubble');
-  if (update) update.textContent = 'Mise à jour · ' + GAME_VERSION + ' · Refonte musicale du final et souvenir de la Source';
+  if (update) update.textContent = 'Mise à jour · ' + GAME_VERSION + ' · Générique : deux OST, chronique étoffée, clins d’œil';
 
   window.SylviniaGenerique = {
     version: GAME_VERSION,
@@ -1434,7 +1503,7 @@
     jouer: (opts = {}) => open(opts.mode || 'generique', opts.chronicle || currentChronicle(), opts) && (startMusic(), true),
     apercu: () => makeCapture('apercu'),
     parcours: () => readTrail(),
-    etat: () => P && { mode: P.mode, phase: P.phase, offset: Math.round(P.offset), stopAt: Math.round(P.stopAt), clock: +P.clock.toFixed(2), orient: P.orient, paused: P.paused, bg: P.bgSrc, anchor: anchorNow(), speed: P.speed, course: P.course && { on: P.course.on, clip: P.course.clip, pending: P.course.pending, manquantes: [...P.course.missing], active: P.course.enabled }, finaleDegradee: Boolean(P.finaleDegraded), musique: P.score && { on: Boolean(P.score.started && !P.score.stopped && wantMusic()), piste: D.track, src: P.score.src, pret: P.score.ready, actif: P.score.active, fondu: P.score.looping, menu: Boolean(P.restoringMenu), temps: P.score.els[P.score.active] ? +P.score.els[P.score.active].currentTime.toFixed(2) : 0, duree: P.score.els[P.score.active] && Number.isFinite(P.score.els[P.score.active].duration) ? +P.score.els[P.score.active].duration.toFixed(2) : 0 } },
+    etat: () => P && { pace: P.paceK, plan: musicPlan(), stage: P.score && P.score.stage, mode: P.mode, phase: P.phase, offset: Math.round(P.offset), stopAt: Math.round(P.stopAt), clock: +P.clock.toFixed(2), orient: P.orient, paused: P.paused, bg: P.bgSrc, anchor: anchorNow(), speed: P.speed, course: P.course && { on: P.course.on, clip: P.course.clip, pending: P.course.pending, manquantes: [...P.course.missing], active: P.course.enabled }, finaleDegradee: Boolean(P.finaleDegraded), musique: P.score && { on: Boolean(P.score.started && !P.score.stopped && wantMusic()), piste: D.track, src: P.score.src, pret: P.score.ready, actif: P.score.active, fondu: P.score.looping, menu: Boolean(P.restoringMenu), temps: P.score.els[P.score.active] ? +P.score.els[P.score.active].currentTime.toFixed(2) : 0, duree: P.score.els[P.score.active] && Number.isFinite(P.score.els[P.score.active].duration) ? +P.score.els[P.score.active].duration.toFixed(2) : 0 } },
     vitesse: (n = 1) => { if (P) { P.devSpeed = n; P.speed = baseSpeed(P); } },
     accelerer: (on = true) => setFast(on),
     passer: () => finish('passe'),

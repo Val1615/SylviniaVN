@@ -38,7 +38,16 @@
       loopCrossfade: 4,
       loopTail: 5.5,
       loopOffset: 0.5,
+      // Seconde OST : le générique enchaîne la première piste puis celle-ci (plus de boucle) et s’arrête avec elle.
+      // La seconde démarre `startBefore` s avant la fin de la première (fin naturelle en decrescendo, début en fondu :
+      // jonction de 1,2 s seulement). Durées mesurées (ffprobe) : 219,84 s et 238,39 s ; `endTrim` = fin silencieuse de la seconde.
+      second: { src: 'assets/audio/generique_tome1_suite.mp3', startBefore: 4.8, crossfade: 1.2 },
+      durations: [219.84, 238.39],
+      endTrim: 1.2,
     },
+    // Rythme : le défilement de Votre Chronique s’ajuste pour que la fin (V06) tombe avec la fin de la seconde OST.
+    // `min`/`max` bornent le ralentissement et l’accélération (petits écrans) ; `tail` = maintien final + V06.
+    pace: { min: 0.55, max: 1.15, tail: 23 },
     // Réglages de départ, ajustés au rendu réel (voir le compte rendu).
     timing: { openingIn: 2.5, openingHold: 4.5, openingOut: 2.0, crossfade: 2.2, minHold: 3.5, finalHold: 7, outro: 3.2 },
     opening: { line1: 'Les Chroniques de', title: 'Sylvinia', tome: 'Tome I' },
@@ -49,16 +58,16 @@
       name: 'Le Chroniqueur Vagabond',
       timing: { titleHold: 2.6, fadeIn: 0.8, hold: 2.5, fadeOut: 0.7, gap: 0.25, finalHold: 3.6, breath: 1.6 },
       items: [
-        { role: 'Création originale', side: 'gauche', bg: BG.champ },
-        { role: 'Univers et mythologie', side: 'droite', bg: BG.portePulse },
-        { role: 'Écriture et scénario', side: 'gauche', bg: BG.miraldas },
-        { role: 'Direction narrative', side: 'droite', bg: BG.akuhn },
-        { role: 'Direction artistique', side: 'gauche', bg: BG.portes },
-        { role: 'Game design', side: 'droite', bg: BG.panorama },
-        { role: 'Direction musicale', side: 'gauche', bg: BG.cielVoile },
-        { role: 'Production et réalisation', side: 'droite', bg: BG.foretMorte },
+        { role: 'Création originale', adv: 'encore', side: 'gauche', bg: BG.champ },
+        { role: 'Univers et mythologie', adv: 'toujours', side: 'droite', bg: BG.portePulse },
+        { role: 'Écriture et scénario', adv: 'une nouvelle fois', side: 'gauche', bg: BG.miraldas },
+        { role: 'Direction narrative', adv: 'à nouveau', side: 'droite', bg: BG.akuhn },
+        { role: 'Direction artistique', adv: 'une fois de plus', side: 'gauche', bg: BG.portes },
+        { role: 'Game design', adv: 'toujours', side: 'droite', bg: BG.panorama },
+        { role: 'Direction musicale', adv: 'encore', side: 'gauche', bg: BG.cielVoile },
+        { role: 'Production et réalisation', adv: 'décidément', side: 'droite', bg: BG.foretMorte },
       ],
-      final: { lines: ['Un jeu du', 'Chroniqueur Vagabond'] },
+      final: { lines: ['Un jeu, comme toujours, du', 'Chroniqueur Vagabond'] },
     },
     /* Couche 01 · Le voyage de Hylee : course plein écran permanente, derrière les illustrations et le texte.
        Fichiers de l’auteur, byte-identiques (aucun réencodage), muets dans le lecteur. Un fichier absent ou illisible
@@ -90,6 +99,28 @@
       repli: BG.rentrons,
       // Fond du titre frontal et des cartons si aucune vidéo ne peut être lue.
       repliOuverture: BG.cielVoile,
+    },
+    // Votre Chronique, suite : bilan tiré des données de la partie (choix, souvenirs, Codex, caractéristiques). Rien d’inventé :
+    // un bloc sans donnée n’est pas affiché.
+    bilan: {
+      chemin: {
+        kicker: 'Le chemin parcouru',
+        labels: { chapitres: ['chapitre traversé', 'chapitres traversés'], choix: ['choix pris', 'choix pris'], souvenirs: ['souvenir gardé', 'souvenirs gardés'], codex: ['entrée au Codex', 'entrées au Codex'] },
+        outro: 'Chacun a laissé sa trace.',
+      },
+      traits: {
+        kicker: 'Votre manière d’avancer',
+        lead: 'Hylee a marché comme vous l’avez voulu.',
+        max: 3,
+        dominant: 'Votre trait dominant',
+        stats: {
+          audace: { name: 'Audace', line: 'Vous avez préféré le geste à l’hésitation.' },
+          sangfroid: { name: 'Sang-froid', line: 'Vous avez gardé la tête froide quand tout se brisait.' },
+          lien: { name: 'Lien avec Remerii', line: 'Vous avez gardé Remerii près de vous, jusqu’au bout.' },
+          lucidite: { name: 'Lucidité', line: 'Vous avez regardé en face ce que d’autres voulaient taire.' },
+          resonance: { name: 'Résonance', line: 'Vous avez écouté ce que la glace avait à dire.' },
+        },
+      },
     },
     // Transition depuis la dernière scène de l’épilogue : voile noir tombant du haut, deux lignes, puis l’ouverture.
     // Textes originaux de mise en scène (pas des citations du roman).
@@ -171,6 +202,12 @@
           { id: 'merci', bg: BG.cielVoile, items: [
             { type: 'line', text: 'À vous, joueurs et lecteurs', strong: true },
             { type: 'merci', text: 'Merci.' },
+          ] },
+          // Clin d’œil de parodie, juste avant la fin : le pseudonyme, jamais d’identité civile.
+          { id: 'nom-partout', bg: BG.cielVoile, gap: 18, items: [
+            { type: 'kicker', text: 'Sans oublier' },
+            { type: 'name', text: 'Le Chroniqueur Vagabond', big: true },
+            { type: 'line', text: 'le mec qui rajoute son nom partout.', italic: true },
           ] },
           // Dernier carton : immobile quelques secondes au centre, sur Al’Gratal sous le ciel voilé, puis le livre se referme dans le noir.
           { id: 'fin', final: true, items: [
