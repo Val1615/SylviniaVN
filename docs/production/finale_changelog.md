@@ -1,5 +1,16 @@
 # Journal · Final du Tome I
 
+## v0.443 (branche `feat/tests-duels-v0443`)
+
+Passe de tests des routes finales, correction des anomalies reproductibles, et équilibrage des duels S04–S08.
+
+- QTE inatteignable au renversement d’Iriana : les choix calculés (getter) réécrasaient l’injection. L’injection recoud maintenant les getters et les `next` dynamiques (y compris les Game Over de `withNext`).
+- Double QTE sur le même flux d’Iriana retiré : une scène qui a déjà un QTE chronométré n’en reçoit plus un second.
+- Les drapeaux de QTE sont remis à zéro avec le reste du duel au « Réessayer ».
+- Densité : S06 passe à 6 QTE (posture dans la grotte, tenir avant la voûte) ; S07 à 7 (se relever après le fragment, plus le renversement enfin joignable) ; S08 à 10 (coup avant la fin du tour, conduit, charge du dragon, onde sur le portail). Aucun texte hors canon.
+- « Ménager Remerii, tenir la ligne » n’est plus une défaite automatique après un bon parcours. Fenêtre « laisse-la venir » élargie à 3 s, sceau centré et plus grand sur le Fold (830×525).
+
+
 ## v0.442 (branche `feat/debug-qte-v0442`)
 
 Correctif du Souffle de la Bataille : QTE en boutons sur l’image clé, souvenir visible dans la Bibliothèque, optimisation, coupures musicales brèves.

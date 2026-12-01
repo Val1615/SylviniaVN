@@ -8,7 +8,7 @@
   const DUELS = {
     s04: {
       title: 'Valurn contre Amanea', mini: 'Duel central', pov: 'valurn',
-      reset: ['s04M1', 's04M2', 's04M3', 's04M4', 's04M5', 's04Qte'],
+      reset: ['s04M1', 's04M2', 's04M3', 's04M4', 's04M5', 's04Qte', 's04Q0', 's04Q1', 's04Q2', 's04Q3', 's04Q4', 's04Q5', 's04QF', 's04QG', 's04QS', 's04QL'],
       gauges: [
         { k: 'valurn', bad: 'down', name: 'Posture · Flammes noires', who: 'Valurn', start: 10, fill: 'linear-gradient(90deg,#2a0d47,#9b4dff 70%,#e3c2ff)' },
         { k: 'amanea', bad: 'up', name: 'Vitalité · Garde', who: 'Amanea', start: 10, fill: 'linear-gradient(90deg,#5c0b18,#e2384d 75%,#ffb3bd)' },
@@ -63,7 +63,7 @@
     },
     s06: {
       title: 'Draven dans la crevasse', mini: 'Survie', pov: 'draven',
-      reset: ['s06Posture', 's06LinevaWords', 's06Plan', 's06Voute'],
+      reset: ['s06Posture', 's06LinevaWords', 's06Plan', 's06Voute', 's06Q1', 's06Q2', 's06Q3', 's06Q4', 's06Q5'],
       gauges: [
         { k: 'endurance', bad: 'down', name: 'Endurance de Draven', who: 'Draven', start: 10, fill: 'linear-gradient(90deg,#5a3d0c,#d9a83a 70%,#fff0b8)' },
         { k: 'horde', bad: 'up', name: 'Pression de la horde', who: 'Morts', start: 2, fill: 'linear-gradient(90deg,#1d2b19,#6f8f52 70%,#c9e3a5)', danger: true },
@@ -110,7 +110,7 @@
     },
     s07: {
       title: 'Iriana contre Alamma', mini: 'Duel arcanique', pov: 'iriana',
-      reset: ['s07Maitrise', 's07Garde', 's07Flux', 's07Renversement'],
+      reset: ['s07Maitrise', 's07Garde', 's07Flux', 's07Renversement', 's07Q1', 's07Q2', 's07Q3', 's07Q4', 's07Q5', 's07Q6', 's07Q7'],
       gauges: [
         { k: 'arcane', bad: 'down', name: 'Arcane d’Iriana', who: 'Iriana', start: 8, fill: 'linear-gradient(90deg,#1c3f7a,#7fb8ff 70%,#e6dcff)' },
         { k: 'emprise', bad: 'up', name: 'Emprise d’Alamma', who: 'Alamma', start: 5, fill: 'linear-gradient(90deg,#2b2b33,#8a0f2a 70%,#ff8fa6)', danger: true },
@@ -157,7 +157,7 @@
     },
     s08: {
       title: 'Remerii et Hylee contre Bhaal', mini: 'Final coopératif', pov: 'remerii',
-      reset: ['s08Gardien', 's08Reponse', 's08Brulure', 's08Arcane', 's08Sync', 's08Dragon'],
+      reset: ['s08Gardien', 's08Reponse', 's08Brulure', 's08Arcane', 's08Sync', 's08Dragon', 's08Q1', 's08Q2', 's08Q3', 's08Q4', 's08Q5', 's08Q6', 's08Q7', 's08Q8'],
       gauges: [
         { k: 'pression', bad: 'up', name: 'Pression de Bhaal', who: 'Bhaal', start: 10, fill: 'linear-gradient(90deg,#3a0000,#d43a00 70%,#ffb070)', danger: true },
         { k: 'blizzard', bad: 'down', name: 'Blizzard · Résistance', who: 'Remerii', start: 9, fill: 'linear-gradient(90deg,#3a6f9a,#a8e4ff 70%,#ffffff)' },
@@ -167,7 +167,7 @@
         { key: 's08Gardien', map: { assaut: { pression: -2, blizzard: -3 }, rempart: { pression: -1, blizzard: -2 }, tout: { pression: -4, blizzard: -7 } } },
         { auto: { blizzard: -2 } },
         { key: 's08Sync', map: { ok: { flux: 10, blizzard: 3, pression: -2 } } },
-        { key: 's08Dragon', map: { gorge: { pression: -3, blizzard: -2, flux: -4 }, portail: { pression: -4, blizzard: -3, flux: -5 }, tenir: { pression: 0, blizzard: 1, flux: -2 } } },
+        { key: 's08Dragon', map: { gorge: { pression: -3, blizzard: -2, flux: -4 }, portail: { pression: -4, blizzard: -3, flux: -5 }, tenir: { pression: -3, blizzard: 1, flux: -2 } } },
         { auto: { pression: -10 } },
       ],
       meta: (v) => [v.pression <= 0 ? 'Bhaal repoussé · portail affaibli' : 'Retenir Bhaal', 'Résistance à 0 : le blizzard cède'],
@@ -511,7 +511,8 @@
     if (el) el.remove();
     const st = document.getElementById('stage'); if (st) st.classList.remove('fdQteOnStage');
   };
-  const qtePos = (id) => {
+  const qtePos = (id, wait) => {
+    if (wait) return { x: 50, y: 44 };
     let h = 0; for (let i = 0; i < String(id || '').length; i++) h = (h * 33 + id.charCodeAt(i)) >>> 0;
     return { x: 44 + (h % 15), y: 32 + ((h >> 5) % 14) };
   };
@@ -522,6 +523,7 @@
     if (qte.wait) {
       const ph = waitPhase();
       if (ph !== 'open') {
+        if (ph === 'late') { expire(); return; }
         const hint = document.getElementById('fdStageQteHint');
         if (hint) { hint.classList.add('early'); hint.innerHTML = '<b>Pas encore.</b> Laisse-la venir à toi.'; }
         sfx('tick');
@@ -547,7 +549,7 @@
       stage.classList.add('fdQteOnStage');
     }
     const wait = !!(sc.fqte && sc.fqte.mode === 'wait');
-    const pos = qtePos(id);
+    const pos = qtePos(id, wait);
     const word = String((sc.fqte && (sc.fqte.btn || sc.fqte.label)) || 'Agir').replace(/^⚡\s*/, '');
     layer.dataset.wait = wait ? '1' : '0';
     layer.innerHTML = `<div class="fdStageQteHint" id="fdStageQteHint"></div>
@@ -1316,13 +1318,57 @@
     }
     return out;
   };
+  const lastOf = (re) => Object.keys(S).filter((k) => re.test(k)).sort((a, b) => {
+    const na = +(a.match(/_(\d+)$/) || [0, 0])[1];
+    const nb = +(b.match(/_(\d+)$/) || [0, 0])[1];
+    if (na !== nb) return na - nb;
+    return a < b ? -1 : a > b ? 1 : 0;
+  }).pop();
+  const retargetChoices = (fromId, okId, qteId) => {
+    const src = S[fromId]; if (!src || !okId || !qteId) return;
+    const patch = (list) => (list || []).map((c) => {
+      if (!c) return c;
+      if (c.next === okId || c.next === qteId) return Object.assign({}, c, { next: qteId });
+      return c;
+    });
+    const desc = Object.getOwnPropertyDescriptor(src, 'choices');
+    if (desc && typeof desc.get === 'function') {
+      const g = desc.get;
+      Object.defineProperty(src, 'choices', { configurable: true, enumerable: true, get() { return patch(g.call(this)); } });
+    } else if (Array.isArray(src.choices)) {
+      src.choices.forEach((c) => { if (c && (c.next === okId)) c.next = qteId; });
+    }
+  };
+  const retargetNext = (src, okId, qteId, spec) => {
+    const desc = Object.getOwnPropertyDescriptor(src, 'next');
+    if (desc && typeof desc.get === 'function') {
+      const g = desc.get;
+      Object.defineProperty(src, 'next', {
+        configurable: true, enumerable: true,
+        get() {
+          const n = g.call(this);
+          if (!n || n === qteId) return n;
+          if (String(n).includes('gameover')) return n;
+          if (n === okId || spec.force) return qteId;
+          return n;
+        },
+      });
+      return true;
+    }
+    if (src.next === okId || spec.force) { src.next = qteId; return true; }
+    return false;
+  };
   const injectQte = (fromId, qteId, okId, spec) => {
-    const src = S[fromId]; if (!src || S[qteId]) return;
+    const src = S[fromId]; if (!src) return;
+    if (src.fqte && !spec.force) return;
+    if (S[qteId]) { if (!spec.keepChoiceNext) retargetChoices(fromId, okId, qteId); return; }
     const nexts = new Set();
-    if (src.choices) src.choices.forEach((c) => { if (c.next === okId || !spec.keepChoiceNext) { nexts.add(c.next); if (!spec.keepChoiceNext) c.next = qteId; } });
-    else if (src.next === okId || spec.force) { nexts.add(src.next); src.next = qteId; }
-    if (!nexts.size && spec.force) { src.next = qteId; nexts.add(okId); }
-    if (!src.choices && src.next !== qteId && !spec.force) return;
+    if (src.choices && !spec.keepChoiceNext) { retargetChoices(fromId, okId, qteId); nexts.add(okId); }
+    else if (!src.choices) {
+      if (retargetNext(src, okId, qteId, spec)) nexts.add(okId);
+    }
+    if (!nexts.size && spec.force) { retargetNext(src, okId, qteId, spec); nexts.add(okId); }
+    if (!nexts.size) return;
     S[qteId] = {
       ...src,
       sub: spec.sub || src.sub,
@@ -1335,7 +1381,7 @@
     };
     if (spec.mode === 'wait') {
       S[qteId].fqte = { mode: 'wait', label: spec.qteLabel || 'Attends la fenêtre', openLabel: spec.openLabel || 'Maintenant · laisse-la venir',
-        arm: spec.arm || 2600, window: spec.window || 2400, fail: spec.fail, early: spec.early || spec.fail,
+        arm: spec.arm || 2600, window: spec.window || 3000, fail: spec.fail, early: spec.early || spec.fail,
         failFlags: spec.failFlags || {}, earlyFlags: spec.earlyFlags || spec.failFlags || {}, okFlags: spec.okFlags || {}, ok: okId };
     }
   };
@@ -1370,20 +1416,21 @@
     // Manches additionnelles autour du texte déjà présent (sans le tronquer).
     if (S.c17_mur_de_feu_2) injectQte('c17_mur_de_feu_2', 'c17_m0_qte', S.c17_mur_de_feu_2.next, { duel: 's04', force: true, sub: 'Premier choc', qteLabel: 'Le mur arrive', label: '⚡ Encaisser le premier choc', failFlags: { s04Q0: 'fail' }, okFlags: { s04Q0: 'ok' }, ms: 4000, text: 'Le mur de feu est déjà là. Valurn n’a qu’un souffle pour poser sa garde.' });
     else if (S.c17_mur_de_feu) injectQte('c17_mur_de_feu', 'c17_m0_qte', S.c17_mur_de_feu.next, { duel: 's04', force: true, sub: 'Premier choc', qteLabel: 'Le mur arrive', label: '⚡ Encaisser le premier choc', failFlags: { s04Q0: 'fail' }, okFlags: { s04Q0: 'ok' }, ms: 4000, text: 'Le mur de feu est déjà là. Valurn n’a qu’un souffle pour poser sa garde.' });
-    const lastTu = Object.keys(S).filter((k) => /^c17_tu_sais/.test(k)).sort().pop();
+    const lastTu = lastOf(/^c17_tu_sais(_\d+)?$/);
     if (lastTu && S[lastTu]) injectQte(lastTu, 'c17_feinte_qte', S[lastTu].next, { duel: 's04', force: true, sub: 'Feinte', qteLabel: 'Lis la feinte', label: '⚡ Déjouer la feinte', failFlags: { s04QF: 'fail' }, okFlags: { s04QF: 'ok' }, ms: 3600, text: 'Elle change d’appui. La feinte est courte : il doit la lire maintenant.' });
-    const lastPq = Object.keys(S).filter((k) => /^c17_pourquoi/.test(k)).sort().pop();
+    const lastPq = lastOf(/^c17_pourquoi(_\d+)?$/);
     if (lastPq && S[lastPq]) injectQte(lastPq, 'c17_garde_qte', S[lastPq].next, { duel: 's04', force: true, sub: 'La garde se ferme', qteLabel: 'Riposte', label: '⚡ Riposter', failFlags: { s04QG: 'fail' }, okFlags: { s04QG: 'ok' }, ms: 3500, text: 'La question n’arrête pas le fer. Il doit riposter avant que la garde se referme.' });
-    const lastCede = Object.keys(S).filter((k) => /^c17_cede/.test(k)).sort().pop();
+    const lastCede = lastOf(/^c17_cede(_\d+)?$/);
     if (lastCede && S[lastCede]) injectQte(lastCede, 'c17_survie_qte', S[lastCede].next, { duel: 's04', force: true, sub: 'Survie', qteLabel: 'Esquive', label: '⚡ Esquiver le choc', failFlags: { s04QS: 'fail' }, okFlags: { s04QS: 'ok' }, ms: 3200, text: 'La puissance révélée ne laisse plus de place à l’échange égal. Il esquive, ou il tombe.' });
-    const lastBrise = Object.keys(S).filter((k) => /^c17_brise(_\d+)?$/.test(k)).sort().pop();
+    const lastBrise = lastOf(/^c17_brise(_\d+)?$/);
     if (lastBrise && S[lastBrise] && S[lastBrise].next === 'c17_duel_bilan') injectQte(lastBrise, 'c17_dernier_qte', 'c17_duel_bilan', { duel: 's04', force: true, sub: 'Dernier enchaînement', qteLabel: 'Le dernier souffle', label: '⚡ Lâcher le dernier coup', failFlags: { s04QL: 'fail' }, okFlags: { s04QL: 'ok' }, ms: 3000, text: 'Il n’a plus à gagner le combat. Seulement le temps qu’il reste.' });
 
     // S06 : vagues d’endurance (résistance, dégagement, défense) autour des manches déjà écrites.
     injectQte('c18_dp_crevasse', 'c18_dp_crevasse_qte', 'c18_dp_crevasse_r', { duel: 's06', sub: 'Tenir la crevasse', qteLabel: 'Résiste à la vague', label: '⚡ Tenir la ligne', failFlags: { s06Q1: 'fail' }, okFlags: { s06Q1: 'ok' }, ms: 4000, text: 'La première vague déferle. Draven doit tenir la crevasse, maintenant.' });
     if (S.c18_dp_crevasse_r) injectQte('c18_dp_crevasse_r', 'c18_dp_repousser_qte', S.c18_dp_crevasse_r.next, { duel: 's06', force: true, sub: 'Repousser l’assaut', qteLabel: 'Dégage', label: '⚡ Dégager la horde', failFlags: { s06Q2: 'fail' }, okFlags: { s06Q2: 'ok' }, ms: 3800, text: 'Un espace se crée. Il a une seconde pour le frapper, avant que la pression ne le referme.' });
     injectQte('c18_dp_grotte', 'c18_dp_grotte_qte', 'c18_dp_grotte_r', { duel: 's06', sub: 'Dans la grotte', qteLabel: 'Défends l’entrée', label: '⚡ Bloquer l’entrée', failFlags: { s06Q3: 'fail' }, okFlags: { s06Q3: 'ok' }, ms: 3800, text: 'La grotte n’est un abri que s’il en tient l’entrée.' });
-    const lastEff = Object.keys(S).filter((k) => /^c18_effondrement(_\d+)?$/.test(k) && !S[k].fqte).sort().pop();
+    if (S.c18_grotte) injectQte('c18_grotte', 'c18_dp_posture_qte', S.c18_grotte.next, { duel: 's06', force: true, sub: 'Reprendre la posture', qteLabel: 'Les morts frappent', label: '⚡ Éviter et contrer', failFlags: { s06Q4: 'fail' }, okFlags: { s06Q4: 'ok' }, ms: 3800, text: 'Les morts frappent les premiers. Il n’a qu’un souffle pour éviter, contrer, frapper.' });
+    if (S.c18_temporise) injectQte('c18_temporise', 'c18_dp_tenir_qte', S.c18_temporise.next, { duel: 's06', force: true, sub: 'Préparer l’effondrement', qteLabel: 'Tiens encore', label: '⚡ Tenir encore un instant', failFlags: { s06Q5: 'fail' }, okFlags: { s06Q5: 'ok' }, ms: 4000, text: 'Il les laisse s’accumuler. Ses coups se font lourds. Il doit tenir, le temps d’ouvrir la voie vers la veine.' });
     // la voûte a déjà son QTE (c18_dp_voute)
 
     // S07 : lecture, résistance, tressage — QTE d’exécution et de stabilisation.
@@ -1391,23 +1438,25 @@
     injectQte('c18_ip_domination', 'c18_ip_domination_qte', 'c18_ip_domination_r', { duel: 's07', sub: 'Résistance', qteLabel: 'Résiste à l’emprise', label: '⚡ Tenir son esprit', failFlags: { s07Q2: 'fail' }, okFlags: { s07Q2: 'ok' }, ms: 3600, text: 'L’emprise serre. Un fil d’Arcane peut encore tenir, s’il est saisi à temps.' });
     injectQte('c18_ip_flux', 'c18_ip_flux_qte', 'c18_ip_flux_r', { duel: 's07', sub: 'Stabilisation', qteLabel: 'Stabilise le flux', label: '⚡ Dose le flux', failFlags: { s07Q3: 'fail' }, okFlags: { s07Q3: 'ok' }, ms: 4000, text: 'Le fragment de Valurn arrive, trop vite, trop fort. Elle doit le doser, pas l’avaler.' });
     injectQte('c18_ip_renversement', 'c18_ip_renversement_qte', 'c18_ip_renversement_r', { duel: 's07', sub: 'Tressage', qteLabel: 'Tresse les trois forces', label: '⚡ Tresser Ombre, Chaos et Mort', failFlags: { s07Q4: 'fail' }, okFlags: { s07Q4: 'ok' }, ms: 3800, text: 'Ombre, Chaos et Mort. Le tressage ne pardonne pas la précipitation, ni l’hésitation trop longue.' });
-    const lastAtt = Object.keys(S).filter((k) => /^c18_attaque(_\d+)?$/.test(k)).sort().pop();
+    const lastAtt = lastOf(/^c18_attaque(_\d+)?$/);
     if (lastAtt) injectQte(lastAtt, 'c18_attaque_qte', S[lastAtt].next, { duel: 's07', force: true, sub: 'Riposte', qteLabel: 'Frappe', label: '⚡ Lancer la riposte', failFlags: { s07Q5: 'fail' }, okFlags: { s07Q5: 'ok' }, ms: 3600, text: 'Elle attaque. Le geste doit partir avant que l’emprise ne lui referme les mains.' });
-    const lastTf = Object.keys(S).filter((k) => /^c18_trois_forces(_\d+)?$/.test(k)).sort().pop();
+    const lastTf = lastOf(/^c18_trois_forces(_\d+)?$/);
     if (lastTf) injectQte(lastTf, 'c18_forces_qte', S[lastTf].next, { duel: 's07', force: true, sub: 'Maîtrise', qteLabel: 'Tient les trois fils', label: '⚡ Maintenir le tressage', failFlags: { s07Q6: 'fail' }, okFlags: { s07Q6: 'ok' }, ms: 3600, text: 'Les trois forces tirent chacune de leur côté. Elle doit les tenir ensemble un instant encore.' });
+    const lastGenoux = lastOf(/^c18_a_genoux(_\d+)?$/);
+    if (lastGenoux) injectQte(lastGenoux, 'c18_etreinte_qte', S[lastGenoux].next, { duel: 's07', force: true, sub: 'Se relever', qteLabel: 'Reprend pied', label: '⚡ Se relever', failFlags: { s07Q7: 'fail' }, okFlags: { s07Q7: 'ok' }, ms: 3800, text: 'Le fragment pulse en elle. Ses doigts se crispent contre la terre. Son dos doit se redresser, maintenant.' });
 
     // S08 : plusieurs manches véritables avant la rupture, puis QTE d’attente d’Hylee.
     injectQte('c18_bh_blizzard', 'c18_bh_blizzard_qte', 'c18_bh_blizzard_r', { duel: 's08', sub: 'Le Gardien', qteLabel: 'Dose le Blizzard', label: '⚡ Tenir le Gardien', failFlags: { s08Q1: 'fail' }, okFlags: { s08Q1: 'ok' }, ms: 4000, text: 'Le Gardien de Givre n’existe que tant qu’elle le dose. Trop peu, il cède. Trop, la cicatrice la brûle.' });
-    const lastSceau = Object.keys(S).filter((k) => /^c18_sceau(_\d+)?$/.test(k)).sort().pop();
+    const lastSceau = lastOf(/^c18_sceau(_\d+)?$/);
     if (lastSceau) injectQte(lastSceau, 'c18_sceau_qte', S[lastSceau].next, { duel: 's08', force: true, sub: 'Le sceau', qteLabel: 'Le sceau s’éveille', label: '⚡ Contenir le sceau', failFlags: { s08Q2: 'fail' }, okFlags: { s08Q2: 'ok' }, ms: 3800, text: 'Le sceau gravé en elle se réveille avec la tempête. Elle doit le contenir sans éteindre le Blizzard.' });
-    const lastMedig = Object.keys(S).filter((k) => /^c18_medig(_\d+)?$/.test(k)).sort().pop();
+    const lastMedig = lastOf(/^c18_medig(_\d+)?$/);
     if (lastMedig) injectQte(lastMedig, 'c18_medig_qte', S[lastMedig].next, { duel: 's08', force: true, sub: 'Pression de Bhaal', qteLabel: 'La pression avance', label: '⚡ Reprendre la ligne', failFlags: { s08Q3: 'fail' }, okFlags: { s08Q3: 'ok' }, ms: 3600, text: 'Bhaal pèse déjà sur la ligne. Une faille, et le Blizzard s’ouvre comme une porte.' });
     // « Laisse-la venir à toi » : QTE d’attente, pas de vitesse.
     if (S.c18_choix_arcane) {
       const ok = 'c18_bh_sync';
       injectQte('c18_choix_arcane', 'c18_arcane_wait', 'c18_bh_sync', { duel: 's08', force: true, keepChoiceNext: true, mode: 'wait', sub: 'Laisse-la venir à toi',
         qteLabel: 'Attends la fenêtre', openLabel: 'Maintenant · laisse-la venir', label: 'Laisse-la venir', btn: 'Laisse-la venir',
-        arm: 2800, window: 2400, fail: 'c18_arcane_brule', early: 'c18_arcane_brule',
+        arm: 2800, window: 3000, fail: 'c18_arcane_brule', early: 'c18_arcane_brule',
         earlyFlags: { s08Brulure: true, s08ArcaneWait: 'early' }, failFlags: { s08Brulure: true, s08ArcaneWait: 'late' }, okFlags: { s08ArcaneWait: 'ok', s08Arcane: 'accueillie' },
         text: 'Le souvenir de la Source n’est plus seulement un souvenir. L’Arcane vient, à sa guise. La précipitation la brûle.' });
       // Le choix « La laisser venir » mène à la fenêtre d’attente ; l’autre garde le brûlis existant.
@@ -1416,6 +1465,14 @@
       });
     }
     injectQte('c18_bh_dragon', 'c18_bh_dragon_qte', 'c18_bh_dragon_r', { duel: 's08', sub: 'Le dragon', qteLabel: 'Tient le dragon', label: '⚡ Maintenir le dragon de glace', failFlags: { s08Q4: 'fail' }, okFlags: { s08Q4: 'ok' }, ms: 3600, text: 'Le dragon de glace n’existe que tant qu’elles le tiennent ensemble.' });
+    if (S.c18_bh_blizzard_r) injectQte('c18_bh_blizzard_r', 'c18_bh_avant_tour_qte', 'c18_sceau', { duel: 's08', force: true, sub: 'Avant la fin du tour', qteLabel: 'Il frappe déjà', label: '⚡ Encaisser le coup', failFlags: { s08Q5: 'fail' }, okFlags: { s08Q5: 'ok' }, ms: 3400, text: 'Bhaal frappe avant la fin du tour. Le Gardien tient encore, mais seulement si elle encaisse maintenant.' });
+    const lastConduit = lastOf(/^c18_conduit(_\d+)?$/);
+    if (lastConduit) injectQte(lastConduit, 'c18_bh_conduit_qte', S[lastConduit].next, { duel: 's08', force: true, sub: 'Le conduit', qteLabel: 'Transmets tout', label: '⚡ Transmettre l’Arcane', failFlags: { s08Q6: 'fail' }, okFlags: { s08Q6: 'ok' }, ms: 3600, text: 'Elle devient un conduit. Il faut tout transmettre à Remerii, sans retenir, sans se briser.' });
+    const lastDrag = lastOf(/^c18_dragon(_\d+)?$/);
+    if (lastDrag) injectQte(lastDrag, 'c18_bh_charge_qte', S[lastDrag].next, { duel: 's08', force: true, sub: 'Le choc des colosses', qteLabel: 'Tiens la charge', label: '⚡ Maintenir la charge', failFlags: { s08Q7: 'fail' }, okFlags: { s08Q7: 'ok' }, ms: 3600, text: 'Le dragon recule, puis revient à la charge. Elles doivent le tenir ensemble, contre les flammes de Bhaal.' });
+    const lastVal = lastOf(/^c18_valurn_renvoi(_\d+)?$/);
+    if (lastVal) injectQte(lastVal, 'c18_bh_portail_qte', S[lastVal].next, { duel: 's08', force: true, sub: 'Le portail vacille', qteLabel: 'L’onde de choc', label: '⚡ Affaiblir le portail', failFlags: { s08Q8: 'fail' }, okFlags: { s08Q8: 'ok' }, ms: 3400, text: 'L’onde de choc de sa chute secoue l’air. Le portail tressaille. Un dernier élan peut encore l’affaiblir.' });
+
 
     // Coûts des QTE (sans décaler les manches déjà chiffrées).
     if (DUELS.s04) DUELS.s04.qteExtra = [
@@ -1434,6 +1491,8 @@
       { key: 's06Q1', map: { ok: {}, fail: {} } },
       { key: 's06Q2', map: { ok: {}, fail: {} } },
       { key: 's06Q3', map: { ok: {}, fail: {} } },
+      { key: 's06Q4', map: { ok: {}, fail: {} } },
+      { key: 's06Q5', map: { ok: {}, fail: {} } },
     ];
     // Pression / endurance : lire la structure s06 pour brancher des deltas sûrs plus bas si les clés existent.
     const g6 = (DUELS.s06 && DUELS.s06.gauges) || [];
@@ -1445,6 +1504,8 @@
       bump('s06Q1', { [pr]: -1 }, { [end]: -2, [pr]: 1 });
       bump('s06Q2', { [pr]: -1 }, { [end]: -2, [pr]: 1 });
       bump('s06Q3', { [pr]: -1 }, { [end]: -2, [pr]: 1 });
+      bump('s06Q4', { [end]: 1 }, { [end]: -2, [pr]: 1 });
+      bump('s06Q5', { [pr]: -1 }, { [end]: -2, [pr]: 1 });
     }
     if (DUELS.s07) DUELS.s07.qteExtra = [
       { key: 's07Q1', map: { ok: {}, fail: {} } },
@@ -1453,6 +1514,7 @@
       { key: 's07Q4', map: { ok: {}, fail: {} } },
       { key: 's07Q5', map: { ok: {}, fail: {} } },
       { key: 's07Q6', map: { ok: {}, fail: {} } },
+      { key: 's07Q7', map: { ok: {}, fail: {} } },
     ];
     const g7 = (DUELS.s07 && DUELS.s07.gauges) || [];
     const n7 = g7.map((g) => g.k);
@@ -1466,12 +1528,17 @@
       set7('s07Q4', { [em]: -2 }, { [ar]: -2, [em]: 1 });
       set7('s07Q5', { [em]: -1 }, { [ar]: -1 });
       set7('s07Q6', { [em]: -1 }, { [ar]: -2 });
+      set7('s07Q7', { [ar]: 1 }, { [ar]: -2 });
     }
     if (DUELS.s08) DUELS.s08.qteExtra = [
       { key: 's08Q1', map: { ok: {}, fail: {} } },
       { key: 's08Q2', map: { ok: {}, fail: {} } },
       { key: 's08Q3', map: { ok: {}, fail: {} } },
       { key: 's08Q4', map: { ok: {}, fail: {} } },
+      { key: 's08Q5', map: { ok: {}, fail: {} } },
+      { key: 's08Q6', map: { ok: {}, fail: {} } },
+      { key: 's08Q7', map: { ok: {}, fail: {} } },
+      { key: 's08Q8', map: { ok: {}, fail: {} } },
     ];
     const g8 = (DUELS.s08 && DUELS.s08.gauges) || [];
     const n8 = g8.map((g) => g.k);
@@ -1483,6 +1550,10 @@
       set8('s08Q2', { [bl]: -1 }, { [bl]: -3 });
       set8('s08Q3', { [pr]: -1 }, { [pr]: 2, [bl]: -2 });
       set8('s08Q4', { [bl]: 1 }, { [bl]: -2 });
+      set8('s08Q5', { [bl]: 1 }, { [bl]: -2, [pr]: 1 });
+      set8('s08Q6', { flux: 1 }, { flux: -2 });
+      set8('s08Q7', { [pr]: -1 }, { [bl]: -2 });
+      set8('s08Q8', { [pr]: -1 }, { [pr]: 1 });
     }
   };
 
@@ -1619,7 +1690,7 @@
 .fdStageQteBar b{position:absolute;right:8px;top:-20px;color:#fff3ca;font:700 12px/1 sans-serif;text-shadow:0 1px 4px #000}
 .fdStageQteLayer.is-late .fdStageQteBar i{background:linear-gradient(90deg,#ff7a3d,#ff1a1a)}
 @keyframes fdQtePulse{0%,100%{transform:translate(-50%,-50%) scale(.92)}50%{transform:translate(-50%,-50%) scale(1.04)}}
-@media (max-width:900px) and (max-height:600px){.fdStageQteBtn{min-width:76px;min-height:76px;font-size:11px}.fdStageQteHint{font-size:13px;padding:8px 12px;top:4%}}
+@media (max-width:900px) and (max-height:600px){.fdStageQteBtn{min-width:108px;min-height:108px;font-size:12px}.fdStageQteHint{font-size:14px;padding:10px 14px;top:4%;max-width:94%}}
 @media (prefers-reduced-motion:reduce){.fdStageQteBtn.is-open{animation:none}}
 .jeu.fd-qte .choix,.jeu.fd-qte-wait .choix,#stage.fdQteOnStage ~ * .choix{/* les QTE ne sont plus des choix */}
 .jeu.fd-qte-wait .choix .ch{animation:none;box-shadow:none;opacity:.72}

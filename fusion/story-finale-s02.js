@@ -69,7 +69,7 @@
 
   // Duel S04 : jauges et QTE gérés par fusion/story-finale-duels.js (calculés depuis les flags s04M1…s04Qte).
   const calc = (step) => window.SylviniaFinaleDuels ? window.SylviniaFinaleDuels.calc('s04', step) : { valurn: 10, amanea: 10, power: 0, temps: 0 };
-  const RESET_S04 = { s04M1: null, s04M2: null, s04M3: null, s04M4: null, s04M5: null, s04Qte: null };
+  const RESET_S04 = { s04M1: null, s04M2: null, s04M3: null, s04M4: null, s04M5: null, s04Qte: null, s04Q0: null, s04Q1: null, s04Q2: null, s04Q3: null, s04Q4: null, s04Q5: null, s04QF: null, s04QG: null, s04QS: null, s04QL: null };
   const ds = (sub, text, next, chars, step, extra = {}) => ({
     ...scene(sub, BG_PORTE_FERMEE, step >= 4 ? M_FINAL_AMANEA : M_DUEL_S04, 'Narrateur', text, next, chars), fduel: 's04', fstep: step, pov: 'valurn', ...extra,
   });
