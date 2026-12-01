@@ -9,6 +9,7 @@
   // Décors fournis par l’auteur pour le final (copiés à l’identique, voir docs/production/finale_assets_manifest.json).
   Object.assign(A, {
     finale_bg_porte_noire_plaine: 'assets/images/backgrounds/finale/bg_porte_noire_plaine.png',
+    finale_bg_porte_noire_fermee: 'assets/images/backgrounds/finale/bg_porte_noire_fermee.png',
     finale_bg_porte_noire_blizzard: 'assets/images/backgrounds/finale/bg_porte_noire_blizzard.png',
     finale_bg_champ_bataille: 'assets/images/backgrounds/finale/bg_champ_bataille.png',
     finale_bg_akuhn_nabad_ravin: 'assets/images/backgrounds/finale/bg_akuhn_nabad_ravin.png',
@@ -16,6 +17,7 @@
   const BG_AKUHN = 'c4v_akuhn_citadel';
   const BG_FOREST = 'c7_bg_foret_racines';
   const BG_PORTE = 'finale_bg_porte_noire_plaine';
+  const BG_PORTE_FERMEE = 'finale_bg_porte_noire_fermee';
   const BG_CHAMP = 'finale_bg_champ_bataille';
 
   // Refonte musicale v0.438 : une piste par grand bloc, sans relance entre deux écrans qui partagent la même clé.
@@ -29,6 +31,8 @@
   // « Amanea, Final destination » (OST fournie par l’auteur, copiée à l’identique) : dès la moisson des âmes
   // (c17_moisson) jusqu’à la fin du Chapitre XVII. Le Game Over garde M_TRAGEDIE.
   const M_FINAL_AMANEA = 'music_finale_amanea';
+  // Après la défaite de Valurn (S05) : pas de prolongation de l’OST de duel. Silence tenu, sans piste de substitution non validée.
+  const M_SILENCE = 'music_silence';
   // Première phase du duel S04 (c17_valurn_surgit → c17_m3) : continuité recommandée avec Amanea, Final destination.
   // Si l’auteur préfère un thème distinct pour cette phase, il suffit de changer cette constante.
   const M_DUEL_S04 = M_FINAL_AMANEA;
@@ -66,7 +70,7 @@
   const calc = (step) => window.SylviniaFinaleDuels ? window.SylviniaFinaleDuels.calc('s04', step) : { valurn: 10, amanea: 10, power: 0, temps: 0 };
   const RESET_S04 = { s04M1: null, s04M2: null, s04M3: null, s04M4: null, s04M5: null, s04Qte: null };
   const ds = (sub, text, next, chars, step, extra = {}) => ({
-    ...scene(sub, BG_PORTE, step >= 4 ? M_FINAL_AMANEA : M_DUEL_S04, 'Narrateur', text, next, chars), fduel: 's04', fstep: step, pov: 'valurn', ...extra,
+    ...scene(sub, BG_PORTE_FERMEE, step >= 4 ? M_FINAL_AMANEA : M_DUEL_S04, 'Narrateur', text, next, chars), fduel: 's04', fstep: step, pov: 'valurn', ...extra,
   });
   const dsNext = (sub, text, step, chars, ok, test) => {
     const o = ds(sub, text, null, chars, step);
@@ -74,7 +78,7 @@
     return o;
   };
   const gameOver = (sub, text, step) => ({
-    ...scene(sub, BG_PORTE, M_TRAGEDIE, 'Narrateur', text, null, [valurnAnnoyed]), title: 'Game Over', fduel: 's04', fstep: step, fgameover: true, pov: 'gameover',
+    ...scene(sub, BG_PORTE_FERMEE, M_TRAGEDIE, 'Narrateur', text, null, [valurnAnnoyed]), title: 'Game Over', fduel: 's04', fstep: step, fgameover: true, pov: 'gameover',
     choices: [
       { label: 'Réessayer le duel', next: 'c17_duel_intro', flags: RESET_S04, skipHistory: true },
       { label: 'Retour au menu', next: 'menu' },
@@ -180,7 +184,7 @@ Ils ont vu venir l’Empire.
 
 Ils sont prêts.`,
       "c17_amanea_vue", []), hideChars: true, camera: "lateral" },
-    c17_amanea_vue: scene("Amanea", BG_PORTE, M_HORREUR, 'Narrateur',
+    c17_amanea_vue: scene("Amanea", BG_PORTE_FERMEE, M_HORREUR, 'Narrateur',
       `Le silence est pesant.
 
 Tia observe la masse des Obscurcis qui se dresse face à elle. Ils sont nombreux. Trop nombreux. Mais son armée l’est davantage. L’Empire Sylvinien a toujours su imposer sa supériorité par le nombre, par l’organisation, par la discipline. Pourtant, cette fois-ci, quelque chose cloche. Une impression qui lui tord l’estomac.
@@ -197,7 +201,7 @@ Amanea.`,
 
 Elle observe Amanea. La reine renégate n’a pas encore levé les yeux vers elle. Elle est en pleine conversation avec une autre Obscurcie, une femme dont la posture et l’attitude trahissent son rang. Une subordonnée, mais une subordonnée de poids.`,
       "c17_naiah_regard", []), hideChars: true, camera: "approche" },
-    c17_naiah_regard: scene("La femme aux cheveux d’argent", BG_PORTE, M_HORREUR, 'Narrateur',
+    c17_naiah_regard: scene("La femme aux cheveux d’argent", BG_PORTE_FERMEE, M_HORREUR, 'Narrateur',
       `Tia n’est pas la seule à la remarquer.`,
       "c17_naiah_regard_2", [naiahHard, iriana]),
     c17_naiah_regard_2: { ...scene("La femme aux cheveux d’argent", "c17_cg_s02_09_naiah_rancoeur", M_HORREUR, 'Narrateur',
@@ -209,12 +213,12 @@ Naïah la dévisage, ses traits se durcissent. Ce n’est pas de la peur. Pas de
 
 C’est de la rancœur.`,
       "c17_naiah_regard_3", []), hideChars: true, camera: "approche" },
-    c17_naiah_regard_3: scene("La femme aux cheveux d’argent", BG_PORTE, M_HORREUR, 'Narrateur',
+    c17_naiah_regard_3: scene("La femme aux cheveux d’argent", BG_PORTE_FERMEE, M_HORREUR, 'Narrateur',
       `Une jalousie sourde et amère, qui lui noue le ventre.
 
 Naïah la connaît visiblement, et personnellement. Elle détourne légèrement le regard, mais cette sensation d’infériorité la hante. Qui est cette femme ? Pourquoi une telle réaction ? Iriana l’observe en fond, remarquant pleinement son attitude.`,
       "c17_ils_savent", [naiahHard, iriana]),
-    c17_ils_savent: scene("Ils savent", BG_PORTE, M_HORREUR, 'Narrateur',
+    c17_ils_savent: scene("Ils savent", BG_PORTE_FERMEE, M_HORREUR, 'Narrateur',
       `De son côté, Remerii perçoit l’agitation grandissante chez les Sylviniens. Elle sent leur tension, leur fébrilité, mais ne comprend pas immédiatement pourquoi.
 
 Jusqu’à ce qu’elle réalise.
@@ -230,12 +234,12 @@ Iriana ne répond pas immédiatement. Son regard est fixé maintenant sur Amanea
 
 « Oui », souffle-t-elle enfin.`,
       "c17_ils_savent_3", []), hideChars: true, camera: "approche", voices: [["« Ils savent qu’on est là, n’est-ce pas ", "Remerii"], ["« Oui », souffle-t-elle enfin.", "Iriana"]] },
-    c17_ils_savent_3: scene("Ils savent", BG_PORTE, M_HORREUR, 'Narrateur',
+    c17_ils_savent_3: scene("Ils savent", BG_PORTE_FERMEE, M_HORREUR, 'Narrateur',
       `Si l’Empire s’organise pour l’assaut…
 
 Les Obscurcis en font de même.`,
       "c17_rituel", [iriana, remerii]),
-    c17_rituel: scene("L’instant suspendu", BG_PORTE, M_HORREUR, 'Narrateur',
+    c17_rituel: scene("L’instant suspendu", BG_PORTE_FERMEE, M_HORREUR, 'Narrateur',
       `L’instant se suspend.`,
       "c17_rituel_2", [amanea]),
     c17_rituel_2: { ...scene("L’instant suspendu", "c17_cg_s02_11_allenna_s_eclipse", M_HORREUR, 'Narrateur',
@@ -263,10 +267,10 @@ Et puis… Elle lève la main.
 
 D’un geste lent, presque solennel, sa paume s’ouvre face au portail… il réagit.`,
       "c17_rituel_5", []), hideChars: true, camera: "recul" },
-    c17_rituel_5: scene("L’instant suspendu", BG_PORTE, M_HORREUR, 'Narrateur',
+    c17_rituel_5: scene("L’instant suspendu", BG_PORTE_FERMEE, M_HORREUR, 'Narrateur',
       `Les runes maudites s’illuminent à chacune de ses extrémités. Un rouge sanglant, pulsant comme un cœur s’éveillant après un long sommeil.`,
       "c17_feu", [amanea]),
-    c17_feu: scene("Le cœur du portail", BG_PORTE, M_HORREUR, 'Narrateur',
+    c17_feu: scene("Le cœur du portail", BG_PORTE_FERMEE, M_HORREUR, 'Narrateur',
       `Le sol tremble.
 
 L’air lui-même vibre sous l’énergie brute qui s’échappe des glyphes infernaux. Une onde de choc traverse le champ de bataille, se propageant dans les rangs Sylviniens comme une caresse glaciale et oppressante.`,
@@ -292,10 +296,10 @@ Elle ne crie pas.
 
 Elle ne prononce aucun ordre.`,
       "c17_feu_5", []), hideChars: true, camera: "approche" },
-    c17_feu_5: scene("Le cœur du portail", BG_PORTE, M_HORREUR, 'Narrateur',
+    c17_feu_5: scene("Le cœur du portail", BG_PORTE_FERMEE, M_HORREUR, 'Narrateur',
       `Mais l’assaut est donné.`,
       "c17_assaut", [hyleeShaken, remerii]),
-    c17_assaut: scene("Deux marées", BG_PORTE, M_TRAILER, 'Narrateur',
+    c17_assaut: scene("Deux marées", BG_PORTE_FERMEE, M_TRAILER, 'Narrateur',
       `Les Sylviniens rugissent à l’unisson, une marée dorée déferlant vers les ténèbres, des centaines de voix s’élevant en un cri de guerre qui fait trembler la terre elle-même. La lumière de Tia Farae brille en eux, les consumant, les transcendant. Chaque soldat, chaque chevalier, chaque mage et prêtre voit ses yeux s’embraser d’un feu sacré, un jaune ardent, purificateur, qui perce les ombres et repousse les ténèbres. Ils sont ses lames. Ils sont ses flammes. Ils sont la volonté de leur impératrice.
 
 Face à eux, les Obscurcis ne reculent pas. Ils savent que la guerre est inévitable. Eux aussi avancent, méthodiques, disciplinés, portés par la détermination de leur Reine Noire. Amanea est là. Ils sont ses ombres. Ils sont son essence. Ils sont la résistance face à l’oppresseur.`,
@@ -305,7 +309,7 @@ Face à eux, les Obscurcis ne reculent pas. Ils savent que la guerre est inévit
 
 Le choc est imminent.`,
       "c17_hylee_figee", []), hideChars: true, camera: "lateral" },
-    c17_hylee_figee: scene("Pétrifiée", BG_PORTE, M_TRAILER, 'Narrateur',
+    c17_hylee_figee: scene("Pétrifiée", BG_PORTE_FERMEE, M_TRAILER, 'Narrateur',
       `Remerii se retourne une dernière fois, son regard se posant sur Hylee.`,
       "c17_hylee_figee_2", [hyleeShaken, remerii]),
     c17_hylee_figee_2: { ...scene("Pétrifiée", "c17_cg_s02_18_hylee_figee", M_TRAILER, 'Narrateur',
@@ -317,12 +321,12 @@ Elle ne peut pas.
 
 Son corps refuse. Ses jambes refusent. Son cœur refuse.`,
       "c17_hylee_figee_3", []), hideChars: true, camera: "approche" },
-    c17_hylee_figee_3: scene("Pétrifiée", BG_PORTE, M_TRAILER, 'Narrateur',
+    c17_hylee_figee_3: scene("Pétrifiée", BG_PORTE_FERMEE, M_TRAILER, 'Narrateur',
       `Elle n’est pas prête, son traumatisme la ronge, et ne fait que se préserver avec le conflit environnant.
 
 Remerii veut l’aider, veut lui dire quelque chose, mais avant qu’elle ne puisse réagir, une silhouette s’avance doucement.`,
       "c17_saidin", [hyleeShaken, remerii]),
-    c17_saidin: scene("Saidin", BG_PORTE, M_TRAILER, 'Narrateur',
+    c17_saidin: scene("Saidin", BG_PORTE_FERMEE, M_TRAILER, 'Narrateur',
       `Saidin.`,
       "c17_saidin_2", [hyleeShaken, saidin, remeriiSad]),
     c17_saidin_2: { ...scene("Saidin", "c17_cg_s02_19_saidin_releve", M_TRAILER, 'Narrateur',
@@ -334,14 +338,14 @@ Remerii hésite. Ses yeux oscillent entre son apprentie et son mentor, entre la 
 
 « Mais… »`,
       "c17_saidin_3", []), hideChars: true, camera: "approche", voices: [["« Vas-y. Elle sera en sécurité. »", "Saidin"], ["« Mais… »", "Remerii"]] },
-    c17_saidin_3: { ...scene("Saidin", BG_PORTE, M_TRAILER, 'Narrateur',
+    c17_saidin_3: { ...scene("Saidin", BG_PORTE_FERMEE, M_TRAILER, 'Narrateur',
       `Saidin la coupe d’un simple regard, paisible, assuré, inébranlable.
 
 « Ce combat est important, tu le sais. Fais ce que tu dois faire. »
 
 Il n’ajoute rien de plus, il n’a pas besoin. Remerii comprend.`,
       "c17_je_reviendrai", [hyleeShaken, saidin, remeriiSad]), voices: [["« Ce combat est important, tu le sais. F", "Saidin"]] },
-    c17_je_reviendrai: { ...scene("Je reviendrai", BG_PORTE, M_TRAILER, 'Narrateur',
+    c17_je_reviendrai: { ...scene("Je reviendrai", BG_PORTE_FERMEE, M_TRAILER, 'Narrateur',
       `Elle inspire profondément, ferme les yeux un instant, puis se penche sur Hylee. Une dernière fois.
 
 « Je reviendrai. »`,
@@ -355,7 +359,7 @@ Elle rejoint la bataille, sans se retourner, laissant Hylee seule.
 
 Non…`,
       "c17_choix_adieu", []), hideChars: true, camera: "approche" },
-    c17_bouclier: scene("Le bouclier intemporel", BG_PORTE, M_TRAILER, 'Narrateur',
+    c17_bouclier: scene("Le bouclier intemporel", BG_PORTE_FERMEE, M_TRAILER, 'Narrateur',
       `Saidin est là.
 
 Il se place devant elle, légèrement en retrait, comme un gardien invisible, comme un rempart indestructible. Puis, sa main se lève. Une lumière argentée jaillit autour de lui.
@@ -626,7 +630,7 @@ Ses hommes tombant sous la lumière impitoyable des Sylviniens.`,
     c17_cri_alamma_5: scene("Le cri d’Alamma", BG_CHAMP, M_TRAILER, 'Narrateur',
       `Le massacre.`,
       "c17_regard_tia", [irianaTroubled, remerii]),
-    c17_regard_tia: scene("Leurs yeux se croisent", BG_PORTE, M_TRAILER, 'Narrateur',
+    c17_regard_tia: scene("Leurs yeux se croisent", BG_PORTE_FERMEE, M_TRAILER, 'Narrateur',
       `Son regard suit la marée ennemie, cherchant l’origine de la boucherie, et elle la trouve.
 
 Tia.
@@ -675,7 +679,7 @@ Mais ça ne s’arrête pas.`,
     c17_moisson_4: { ...scene("La moisson des âmes", "c17_cg_s03_05_les_deux_rangs", M_FINAL_AMANEA, 'Narrateur',
       `Partout, ils tombent.`,
       "c17_vortex", []), hideChars: true, camera: "lateral" },
-    c17_vortex: scene("Vous n’auriez pas dû venir ici", BG_PORTE, M_FINAL_AMANEA, 'Narrateur',
+    c17_vortex: scene("Vous n’auriez pas dû venir ici", BG_PORTE_FERMEE, M_FINAL_AMANEA, 'Narrateur',
       `Les mages, les archers, les lanciers, tous ceux trop proches du périmètre d’absorption sont fauchés sans discrimination. Les âmes arrachées créent un véritable vortex spectral, un maelström d’essences hurlantes qui vient nourrir la Reine Noire. Le rayon qu’elle génère contre le portail galvanise le feu sanglant qui s’y propage ; il s’élève, il s’intensifie, danse comme une entité avide d’un appétit insatiable.`,
       "c17_vortex_2", [amaneaTerrifying]),
     c17_vortex_2: { ...scene("Vous n’auriez pas dû venir ici", "c17_cg_s03_06_tia_suspendue", M_FINAL_AMANEA, 'Narrateur',
@@ -702,7 +706,7 @@ Un murmure de panique se répand parmi les Sylviniens. Certains hésitent, doute
 
 Un sourire sans joie. Un sourire de résignation. Une décision est prise.`,
       "c17_sacrifiable", []), hideChars: true, camera: "approche" },
-    c17_sacrifiable: { ...scene("Sacrifiables", BG_PORTE, M_FINAL_AMANEA, 'Narrateur',
+    c17_sacrifiable: { ...scene("Sacrifiables", BG_PORTE_FERMEE, M_FINAL_AMANEA, 'Narrateur',
       `« Sacrifiable… vous êtes tous sacrifiables ! »`,
       "c17_sacrifiable_2", [amaneaTerrifying]), voices: [["« Sacrifiable… vous êtes tous sacrifiabl", "Amanea"]] },
     c17_sacrifiable_2: { ...scene("Sacrifiables", "c17_cg_s03_10_brume_verte", M_FINAL_AMANEA, 'Narrateur',
@@ -1120,7 +1124,7 @@ Elle le voit.
 
 Elle sent la menace, une présence aussi brûlante que glaciale, aussi ironique que cruelle.`,
       "c17_valurn_surgit_3", []), hideChars: true, camera: "approche" },
-    c17_valurn_surgit_3: scene("Un ultime obstacle", BG_PORTE, M_DUEL_S04, 'Narrateur',
+    c17_valurn_surgit_3: scene("Un ultime obstacle", BG_PORTE_FERMEE, M_DUEL_S04, 'Narrateur',
       `Valurn.
 
 Un ultime assaillant.
@@ -1150,7 +1154,7 @@ Il sourit.
 
 Un sourire arrogant, un sourire moqueur, un sourire cynique.`,
       "c17_son_fils_2", []), hideChars: true, camera: "approche", voices: [["« Toi ? Tu es son fils ? »", "Amanea"]] },
-    c17_son_fils_2: scene("Tu es son fils ?", BG_PORTE, M_DUEL_S04, 'Narrateur',
+    c17_son_fils_2: scene("Tu es son fils ?", BG_PORTE_FERMEE, M_DUEL_S04, 'Narrateur',
       `Il s’amuse.`,
       "c17_son_fils_3", [valurnAmused]),
     c17_son_fils_3: { ...scene("Tu es son fils ?", "c17_cg_s04_02_salut_valurn", M_DUEL_S04, 'Narrateur',
@@ -1176,16 +1180,16 @@ Il faut le tuer.
 
 Vite.`,
       "c17_son_fils_6", []), hideChars: true, camera: "impact" },
-    c17_son_fils_6: scene("Tu es son fils ?", BG_PORTE, M_DUEL_S04, 'Narrateur',
+    c17_son_fils_6: scene("Tu es son fils ?", BG_PORTE_FERMEE, M_DUEL_S04, 'Narrateur',
       `Le portail ne lui laisse pas le temps.`,
       "c17_duel_intro", [valurnAmused]),
-    c17_mur_de_feu: scene("Le mur de feu", BG_PORTE, M_DUEL_S04, 'Narrateur',
+    c17_mur_de_feu: scene("Le mur de feu", BG_PORTE_FERMEE, M_DUEL_S04, 'Narrateur',
       `Les flammes noires de Valurn explosent dans l’air, traçant une arcane de pure destruction à travers le champ de bataille ravagé. Amanea se projette en arrière, son corps meurtri réagissant à peine à la douleur. Son regard flamboyant est rivé sur lui, et son expression trahit une fatigue surnaturelle, un épuisement plus spirituel que physique. Pourtant, son instinct lui hurle de se battre.`,
       "c17_mur_de_feu_2", [valurn]),
     c17_mur_de_feu_2: { ...scene("Le mur de feu", "c17_cg_s04_05_mur_de_feu", M_DUEL_S04, 'Narrateur',
       `Un mur de feu s’élève entre eux.`,
       "c17_m1_lecture", []), hideChars: true, camera: "impact" },
-    c17_tu_sais: scene("Tu sais.", BG_PORTE, M_DUEL_S04, 'Narrateur',
+    c17_tu_sais: scene("Tu sais.", BG_PORTE_FERMEE, M_DUEL_S04, 'Narrateur',
       `Valurn le traverse, sa silhouette s’effaçant dans les cendres, réapparaissant sur le flanc d’Amanea avec une vélocité presque surnaturelle. Sa lame s’abat.
 
 Un choc.
@@ -1218,7 +1222,7 @@ Valurn rit.
 
 Leurs corps s’élancent de concert.`,
       "c17_tu_sais_6", []), hideChars: true, camera: "approche", voices: [["« Évidemment que je sais. »", "Valurn"]] },
-    c17_tu_sais_6: { ...scene("Tu sais.", BG_PORTE, M_DUEL_S04, 'Narrateur',
+    c17_tu_sais_6: { ...scene("Tu sais.", BG_PORTE_FERMEE, M_DUEL_S04, 'Narrateur',
       `Une succession de coups brutaux, de projectiles maudits, de vortex d’ombres et de flammes. Le ciel se déforme sous leur rage.
 
 Le chaos de leur duel dépasse la compréhension des soldats alentour. Les Sylviniens et les Obscurcis cessent leur lutte, stupéfaits, effrayés, fascinés par le ballet infernal qui se joue devant eux.
@@ -1234,14 +1238,14 @@ Un coup.
 
 Deux coups.`,
       "c17_pourquoi_2", []), hideChars: true, camera: "impact", voices: [["« C’est parce que je sais que je suis là", "Valurn"]] },
-    c17_pourquoi_2: scene("Alors pourquoi ?!", BG_PORTE, M_DUEL_S04, 'Narrateur',
+    c17_pourquoi_2: scene("Alors pourquoi ?!", BG_PORTE_FERMEE, M_DUEL_S04, 'Narrateur',
       `Trois.
 
 Ils échangent leurs assauts dans une cadence effrénée, brutale, destructrice.
 
 Valurn frappe avec la ruse d’un démon, Amanea riposte avec la force d’une reine damnée.`,
       "c17_m3_lecture", [valurnAnnoyed]),
-    c17_cede: scene("Il cède du terrain", BG_PORTE, M_FINAL_AMANEA, 'Narrateur',
+    c17_cede: scene("Il cède du terrain", BG_PORTE_FERMEE, M_FINAL_AMANEA, 'Narrateur',
       `Mais peu à peu, il cède du terrain. L’issue devient évidente, Amanea est plus forte, trop puissante, écrasante, même pour lui.`,
       "c17_cede_2", [valurnAnnoyed]),
     c17_cede_2: { ...scene("Il cède du terrain", "c17_cg_s04_15_valurn_cede", M_FINAL_AMANEA, 'Narrateur',
@@ -1249,7 +1253,7 @@ Valurn frappe avec la ruse d’un démon, Amanea riposte avec la force d’une r
 
 Il doit la retarder. La reine noire le comprend, devinant la supercherie.`,
       "c17_m4_lecture", []), hideChars: true, camera: "lateral" },
-    c17_brise: scene("Elle le brise", BG_PORTE, M_FINAL_AMANEA, 'Narrateur',
+    c17_brise: scene("Elle le brise", BG_PORTE_FERMEE, M_FINAL_AMANEA, 'Narrateur',
       `Alors, elle le brise…
 
 D’un seul coup.
@@ -1265,7 +1269,7 @@ Il est vaincu.
 
 Amanea avance vers lui, son corps palpitant d’énergie démoniaque, son aura écrasant tout sur son passage.`,
       "c17_brise_3", []), hideChars: true, camera: "impact" },
-    c17_brise_3: { ...scene("Elle le brise", BG_PORTE, M_FINAL_AMANEA, 'Narrateur',
+    c17_brise_3: { ...scene("Elle le brise", BG_PORTE_FERMEE, M_FINAL_AMANEA, 'Narrateur',
       `Elle le soulève d’une main griffue, le maintenant à hauteur de son regard embrasé.
 
 « Je devrais t’anéantir. »`,
@@ -1288,25 +1292,25 @@ Il est en train de s’ouvrir.
 
 …`,
       "c17_brise_6", []), hideChars: true, camera: "recul" },
-    c17_brise_6: scene("Elle le brise", BG_PORTE, M_FINAL_AMANEA, 'Narrateur',
+    c17_brise_6: scene("Elle le brise", BG_PORTE_FERMEE, M_FINAL_AMANEA, 'Narrateur',
       `…`,
       "c17_duel_bilan", [valurnAnnoyed]),
-    c17_trois: scene("Trois silhouettes", BG_PORTE, M_FINAL_AMANEA, 'Narrateur',
+    c17_trois: scene("Trois silhouettes", BG_PORTE_FERMEE, M_SILENCE, 'Narrateur',
       `Le chaos s’efface. La défaite est proche.
 
 Les bruits de guerre se meurent, s’étouffent dans une brume lourde, pesante, chargée de cendres et de sang. Il n’y a plus de clameur, plus de hurlements, plus de rage guerrière.
 
 Il n’y a plus qu’eux.`,
       "c17_trois_2", [tia('stern', 'left'), valurnAnnoyed]),
-    c17_trois_2: { ...scene("Trois silhouettes", "c17_cg_s05_01_trois_silhouettes", M_FINAL_AMANEA, 'Narrateur',
+    c17_trois_2: { ...scene("Trois silhouettes", "c17_cg_s05_01_trois_silhouettes", M_SILENCE, 'Narrateur',
       `Trois silhouettes.
 
 Trois destins qui se croisent sur les ruines d’un champ de bataille dont ils sont les seuls témoins.`,
       "c17_trois_3", []), hideChars: true, camera: "recul" },
-    c17_trois_3: { ...scene("Trois silhouettes", "c17_cg_s05_02_valurn_a_genoux", M_FINAL_AMANEA, 'Narrateur',
+    c17_trois_3: { ...scene("Trois silhouettes", "c17_cg_s05_02_valurn_a_genoux", M_SILENCE, 'Narrateur',
       `Valurn, à genoux, défait, essoufflé, le corps marqué par le combat. Ses flammes se sont éteintes, son arrogance n’est plus qu’un voile amer sur son visage couvert de suie.`,
       "c17_trois_4", []), hideChars: true, camera: "approche" },
-    c17_trois_4: { ...scene("Trois silhouettes", "c17_cg_s05_03_amanea_vacille", M_FINAL_AMANEA, 'Narrateur',
+    c17_trois_4: { ...scene("Trois silhouettes", "c17_cg_s05_03_amanea_vacille", M_SILENCE, 'Narrateur',
       `Amanea, debout, tremblante, le souffle court, son corps brisé par l’effort, son âme saignée par le portail qui lui vole son essence. Son corps subit le contrecoup… un mortel ne peut encaisser autant d’énergie. Elle titube, l’ombre d’elle-même, son regard incandescent vacillant sous la fatigue.
 
 Et enfin, la troisième silhouette.
@@ -1315,7 +1319,7 @@ Elle est là, immobile, imposante, impitoyable.
 
 Son entrée est silencieuse, et pourtant, elle écrase tout de sa présence.`,
       "c17_trois_5", []), hideChars: true, camera: "approche" },
-    c17_trois_5: scene("Trois silhouettes", BG_PORTE, M_FINAL_AMANEA, 'Narrateur',
+    c17_trois_5: scene("Trois silhouettes", BG_PORTE_FERMEE, M_SILENCE, 'Narrateur',
       `Elle ne s’annonce pas.
 
 Elle n’a pas besoin de le faire.
@@ -1326,7 +1330,7 @@ Elle est la sentence.
 
 … Tia.`,
       "c17_supplique", [tia('stern', 'left'), valurnAnnoyed]),
-    c17_supplique: { ...scene("Tia… écoute-moi…", "c17_cg_s05_04_le_jugement", M_FINAL_AMANEA, 'Narrateur',
+    c17_supplique: { ...scene("Tia… écoute-moi…", "c17_cg_s05_04_le_jugement", M_SILENCE, 'Narrateur',
       `Sa silhouette auréolée de lumière se découpe dans l’obscurité environnante, un phare au milieu des ombres, une présence qui impose, qui domine, qui consume tout espoir. Son regard d’or se pose sur sa sœur, et Amanea frissonne. Elle la sent. Elle sait.
 
 C’est fini.
@@ -1335,7 +1339,7 @@ Le combat est terminé.
 
 Il n’y a plus d’armée.`,
       "c17_supplique_2", []), hideChars: true, camera: "approche" },
-    c17_supplique_2: scene("Tia… écoute-moi…", BG_PORTE, M_FINAL_AMANEA, 'Narrateur',
+    c17_supplique_2: scene("Tia… écoute-moi…", BG_PORTE_FERMEE, M_SILENCE, 'Narrateur',
       `Il n’y a plus de soldats.
 
 Il n’y a plus que Tia, Amanea et Valurn.
@@ -1348,7 +1352,7 @@ Elle refuse de tomber. Elle refuse de plier, mais elle n’a plus d’options.
 
 Elle est à bout. Elle a combattu des heures… seule. Elle a manipulé des forces que même des dieux n’auraient pu encaisser. Non… cette guerre doit cesser… au moins pour cette fois.`,
       "c17_supplique_3", [tia('stern')]),
-    c17_supplique_3: { ...scene("Tia… écoute-moi…", "c17_cg_s05_05_main_tendue", M_FINAL_AMANEA, 'Narrateur',
+    c17_supplique_3: { ...scene("Tia… écoute-moi…", "c17_cg_s05_05_main_tendue", M_SILENCE, 'Narrateur',
       `Dans un dernier espoir, dans un dernier acte de foi, elle tend une main tremblante.
 
 « Tia… écoute-moi… »
@@ -1357,12 +1361,12 @@ Sa voix est brisée, presque inaudible.
 
 Elle n’a plus de fierté.`,
       "c17_supplique_4", []), hideChars: true, camera: "lateral", voices: [["« Tia… écoute-moi… »", "Amanea"]] },
-    c17_supplique_4: scene("Tia… écoute-moi…", BG_PORTE, M_FINAL_AMANEA, 'Narrateur',
+    c17_supplique_4: scene("Tia… écoute-moi…", BG_PORTE_FERMEE, M_SILENCE, 'Narrateur',
       `Elle n’a plus d’orgueil.
 
 Elle n’a plus que la vérité.`,
       "c17_supplique_5", [tia('stern')]),
-    c17_supplique_5: { ...scene("Tia… écoute-moi…", "c17_cg_s05_06_ensemble", M_FINAL_AMANEA, 'Narrateur',
+    c17_supplique_5: { ...scene("Tia… écoute-moi…", "c17_cg_s05_06_ensemble", M_SILENCE, 'Narrateur',
       `« On doit fermer ce portail… ensemble. »
 
 Son regard, jadis brûlant de défiance, est désespéré. Ses yeux embrasés ne sont plus que deux orbites sans magie et sans vie.
@@ -1371,12 +1375,12 @@ Son regard, jadis brûlant de défiance, est désespéré. Ses yeux embrasés ne
 
 Un instant suspendu.`,
       "c17_supplique_6", []), hideChars: true, camera: "approche", voices: [["« On doit fermer ce portail… ensemble. »", "Amanea"], ["« Ta lumière est la seule chose qui manq", "Amanea"]] },
-    c17_supplique_6: scene("Tia… écoute-moi…", BG_PORTE, M_FINAL_AMANEA, 'Narrateur',
+    c17_supplique_6: scene("Tia… écoute-moi…", BG_PORTE_FERMEE, M_SILENCE, 'Narrateur',
       `Un battement de cœur.
 
 Un souffle.`,
       "c17_supplique_7", [tia('stern')]),
-    c17_supplique_7: { ...scene("Tia… écoute-moi…", "c17_cg_s05_07_le_silence", M_FINAL_AMANEA, 'Narrateur',
+    c17_supplique_7: { ...scene("Tia… écoute-moi…", "c17_cg_s05_07_le_silence", M_SILENCE, 'Narrateur',
       `Tia ne dit rien. Son regard demeure impassible. Elle la jauge, l’évalue, la pèse, la juge.
 
 Puis, elle bouge.
@@ -1385,20 +1389,20 @@ Amanea croit voir un éclair d’hésitation.
 
 Peut-être que cette fois…`,
       "c17_supplique_8", []), hideChars: true, camera: "approche" },
-    c17_supplique_8: scene("Tia… écoute-moi…", BG_PORTE, M_FINAL_AMANEA, 'Narrateur',
+    c17_supplique_8: scene("Tia… écoute-moi…", BG_PORTE_FERMEE, M_SILENCE, 'Narrateur',
       `Peut-être que pour une fois… leurs différents seront mis de côté…`,
       "c17_supplique_9", [tia('stern')]),
-    c17_supplique_9: { ...scene("Tia… écoute-moi…", "c17_cg_s05_08_l_acier", M_FINAL_AMANEA, 'Narrateur',
+    c17_supplique_9: { ...scene("Tia… écoute-moi…", "c17_cg_s05_08_l_acier", M_SILENCE, 'Narrateur',
       `Peut-être qu’elles pourraient y arriver ens… L’acier siffle dans l’air.`,
       "c17_lame", []), hideChars: true, camera: "impact" },
-    c17_lame: scene("Une Farae ne pardonne jamais", BG_PORTE, M_FINAL_AMANEA, 'Narrateur',
+    c17_lame: scene("Une Farae ne pardonne jamais", BG_PORTE_FERMEE, M_SILENCE, 'Narrateur',
       `Un coup net.
 
 Une douleur atroce, immédiate, brutale. Amanea ne comprend pas.
 
 Elle baisse les yeux, rétablissant sa vision dans des braises ardentes.`,
       "c17_lame_2", [tia('threatening')]),
-    c17_lame_2: { ...scene("Une Farae ne pardonne jamais", "c17_cg_s05_09_la_sideration", M_FINAL_AMANEA, 'Narrateur',
+    c17_lame_2: { ...scene("Une Farae ne pardonne jamais", "c17_cg_s05_09_la_sideration", M_SILENCE, 'Narrateur',
       `Son bras tendu n’est plus là.
 
 Tranché net.
@@ -1407,7 +1411,7 @@ Le sang noir gicle. Le monde devient flou.
 
 Elle vacille.`,
       "c17_lame_3", []), hideChars: true, camera: "approche" },
-    c17_lame_3: scene("Une Farae ne pardonne jamais", BG_PORTE, M_FINAL_AMANEA, 'Narrateur',
+    c17_lame_3: scene("Une Farae ne pardonne jamais", BG_PORTE_FERMEE, M_SILENCE, 'Narrateur',
       `Elle chancelle.
 
 Elle fixe sa sœur, les yeux écarquillés, sidérée.
@@ -1422,17 +1426,17 @@ Amanea tremble. Sa gorge s’assèche. Elle essaie de parler, elle essaie de com
 
 Un rictus amer tord ses lèvres alors qu’elle tombe dans la poussière.`,
       "c17_lame_4", [tia('threatening')]),
-    c17_lame_4: { ...scene("Une Farae ne pardonne jamais", "c17_cg_s05_10_je_vois", M_FINAL_AMANEA, 'Narrateur',
+    c17_lame_4: { ...scene("Une Farae ne pardonne jamais", "c17_cg_s05_10_je_vois", M_SILENCE, 'Narrateur',
       `« Je vois… » murmure-t-elle, dans un souffle mourant.
 
 Elle avait osé espérer, mais avait oublié…
 
 Une Farae ne pardonne jamais.`,
       "c17_crissement", []), hideChars: true, camera: "approche", voices: [["« Je vois… » murmure-t-elle, dans un sou", "Amanea"]] },
-    c17_crissement: { ...scene("L’acier sur la pierre", "c17_cg_s05_11_le_rire", M_FINAL_AMANEA, 'Narrateur',
+    c17_crissement: { ...scene("L’acier sur la pierre", "c17_cg_s05_11_le_rire", M_SILENCE, 'Narrateur',
       `Un ricanement résonne dans les cendres. Bas. Moqueur. Tordu par l’ironie du moment. Valurn, allongé sur le sol, brisé par le combat, mais toujours vivant, sourit malgré tout. Il saigne, son corps marqué par les affrontements, et pourtant, il rit. Parce qu’il a gagné.`,
       "c17_crissement_2", []), hideChars: true, camera: "lateral" },
-    c17_crissement_2: { ...scene("L’acier sur la pierre", "c17_cg_s05_12_le_crissement", M_FINAL_AMANEA, 'Narrateur',
+    c17_crissement_2: { ...scene("L’acier sur la pierre", "c17_cg_s05_12_le_crissement", M_SILENCE, 'Narrateur',
       `Tia, elle, ne rit pas. Elle avance lentement, laissant traîner son épée derrière elle, l’acier raclant contre la pierre et les cadavres épars, produisant un crissement sinistre. Un bruit atroce. Comme une provocation. Comme une attente. Comme si elle voulait que cet instant s’éternise. Elle tourne autour d’Amanea, un prédateur observant une proie mourante, savourant l’inévitable. Elle n’a pas besoin de se presser.
 
 Et Amanea, au sol, tremble. Pas de peur. Pas de douleur. Mais de consternation. Son regard brûlant, si vibrant quelques instants plus tôt, est éteint par la sidération. Elle a combattu, elle a résisté, elle a sacrifié tout ce qu’elle était pour empêcher le pire. Son propre corps est à l’agonie. Son sang coule, ses muscles sont meurtris, ses os ont cédé sous la pression infernale. Et pourtant, ce n’est pas cela qui la brise. La fatigue… se combat. Pas le combat survenu ce jour, mais celui qui perdure depuis des siècles… elle est fatiguée de le mener.
@@ -1441,15 +1445,15 @@ L’impératrice avance encore, lentement, savourant chacun de ses pas. Son expr
 
 … Une dernière fois, la Reine Noire ferme les yeux. Une ultime tentative. Un dernier effort. Un dernier espoir.`,
       "c17_gorge", []), hideChars: true, camera: "lateral" },
-    c17_gorge: scene("Pourquoi… ?", BG_PORTE, M_FINAL_AMANEA, 'Narrateur',
+    c17_gorge: scene("Pourquoi… ?", BG_PORTE_FERMEE, M_SILENCE, 'Narrateur',
       `Le portail doit être fermé.`,
       "c17_gorge_2", [tia('neutral')]),
-    c17_gorge_2: { ...scene("Pourquoi… ?", "c17_cg_s05_13_la_derniere_lueur", M_FINAL_AMANEA, 'Narrateur',
+    c17_gorge_2: { ...scene("Pourquoi… ?", "c17_cg_s05_13_la_derniere_lueur", M_SILENCE, 'Narrateur',
       `Son dos s’illumine de nouveau. Elle rassemble le peu de force qu’il lui reste pour maîtriser son pouvoir… et le déchaîner contre la porte noire. Son corps hurle, ses nerfs s’arrachent sous la pression. Mais elle s’en moque. Elle s’abandonne à cette dernière flamme. Un ultime rayon s’apprête à jaillir.
 
 Mais elle n’en a pas le temps.`,
       "c17_gorge_3", []), hideChars: true, camera: "approche" },
-    c17_gorge_3: { ...scene("Pourquoi… ?", "c17_cg_s05_14_le_souffle_coupe", M_FINAL_AMANEA, 'Narrateur',
+    c17_gorge_3: { ...scene("Pourquoi… ?", "c17_cg_s05_14_le_souffle_coupe", M_SILENCE, 'Narrateur',
       `Une pression soudaine sur sa gorge. Un étouffement brutal. Son souffle se brise d’un coup. Ses paupières se rouvrent dans un sursaut de panique. Tia l’a saisie à la gorge.
 
 D’une seule main.
@@ -1458,10 +1462,10 @@ Comme si elle ne pesait rien.
 
 Les pieds d’Amanea battent dans le vide, cherchant désespérément un appui qui n’existe plus. L’air lui manque. La douleur est atroce. Elle lutte, agrippe le poignet de sa sœur, tente de desserrer l’étreinte. En vain.`,
       "c17_gorge_4", []), hideChars: true, camera: "impact" },
-    c17_gorge_4: scene("Pourquoi… ?", BG_PORTE, M_FINAL_AMANEA, 'Narrateur',
+    c17_gorge_4: scene("Pourquoi… ?", BG_PORTE_FERMEE, M_SILENCE, 'Narrateur',
       `Tia la regarde. Silencieusement. Elle se penche légèrement, et leurs regards se croisent.`,
       "c17_gorge_5", [tia('neutral')]),
-    c17_gorge_5: { ...scene("Pourquoi… ?", "c17_cg_s05_15_pourquoi", M_FINAL_AMANEA, 'Narrateur',
+    c17_gorge_5: { ...scene("Pourquoi… ?", "c17_cg_s05_15_pourquoi", M_SILENCE, 'Narrateur',
       `Deux iris d’or. Froides. Indifférentes.
 
 Il n’y a pas de haine. Seulement du vide. Amanea tente de parler, mais sa voix n’est qu’un souffle mourant.
@@ -1470,10 +1474,10 @@ Un murmure à peine audible.
 
 « Pourquoi… ? »`,
       "c17_gorge_6", []), hideChars: true, camera: "approche", voices: [["« Pourquoi… ? »", "Amanea"]] },
-    c17_gorge_6: scene("Pourquoi… ?", BG_PORTE, M_FINAL_AMANEA, 'Narrateur',
+    c17_gorge_6: scene("Pourquoi… ?", BG_PORTE_FERMEE, M_SILENCE, 'Narrateur',
       `Un silence absolu. Glacial. Tia ne répond pas, elle agit.`,
       "c17_gorge_7", [tia('neutral')]),
-    c17_gorge_7: { ...scene("Pourquoi… ?", "c17_cg_s05_16_le_dernier_coup", M_FINAL_AMANEA, 'Narrateur',
+    c17_gorge_7: { ...scene("Pourquoi… ?", "c17_cg_s05_16_le_dernier_coup", M_SILENCE, 'Narrateur',
       `Sa lame lui perfore l’abdomen par le bas.
 
 Une douleur foudroyante.
@@ -1482,21 +1486,21 @@ Brûlante.
 
 Remontant à l’intérieur de la femme jusqu’à transpercer son cœur.`,
       "c17_gorge_8", []), hideChars: true, camera: "lateral" },
-    c17_gorge_8: scene("Pourquoi… ?", BG_PORTE, M_FINAL_AMANEA, 'Narrateur',
+    c17_gorge_8: scene("Pourquoi… ?", BG_PORTE_FERMEE, M_SILENCE, 'Narrateur',
       `Son souffle se coupe, ses muscles se crispent. Elle ne peut même pas crier. Elle sent la lame s’enfoncer profondément, percer les chairs, broyer l’os, traverser jusqu’à ressortir dans le haut de son dos.
 
 Elle sent son propre sang couler.
 
 Puis elle se relâche. Elle ne perçoit rien. Tout s’efface.`,
       "c17_dernier_souffle", [tia('neutral')]),
-    c17_dernier_souffle: { ...scene("Dernier souffle", "c17_cg_s05_16_le_dernier_coup", M_FINAL_AMANEA, 'Narrateur',
+    c17_dernier_souffle: { ...scene("Dernier souffle", "c17_cg_s05_16_le_dernier_coup", M_SILENCE, 'Narrateur',
       `Les sons.
 
 Les couleurs.
 
 Le monde devient flou.`,
       "c17_dernier_souffle_2", []), hideChars: true },
-    c17_dernier_souffle_2: { ...scene("Dernier souffle", "c17_cg_s05_17_illusion", M_FINAL_AMANEA, 'Narrateur',
+    c17_dernier_souffle_2: { ...scene("Dernier souffle", "c17_cg_s05_17_illusion", M_SILENCE, 'Narrateur',
       `Mais pourtant… Dans son dernier souffle, elle comprend. Elle voit, sous une cape d’ombre mouvante, l’illusion qui se dissipe.
 
 Ce ne sont pas les yeux de Tia.
@@ -1507,32 +1511,32 @@ Ce n’est pas elle.
 
 C’est… une silhouette qu’elle reconnaît. Un visage qu’elle a espéré, qu’elle a protégé sans qu’elle ne le sache.`,
       "c17_naiah_revelee", []), hideChars: true, camera: "approche" },
-    c17_naiah_revelee: { ...scene("L’illusion se dissipe", "c17_cg_s05_18_naiah", M_FINAL_AMANEA, 'Narrateur',
+    c17_naiah_revelee: { ...scene("L’illusion se dissipe", "c17_cg_s05_18_naiah", M_SILENCE, 'Narrateur',
       `Naïah. Sa fille. Son propre sang.
 
 C’est elle qui l’a exécutée. Froidement. Sans trembler. Sans un mot. Sans un frisson.
 
 Sans un regret.`,
       "c17_regard_satisfait", []), hideChars: true, camera: "approche" },
-    c17_regard_satisfait: { ...scene("Un regard satisfait", "c17_cg_s05_19_le_drainage", M_FINAL_AMANEA, 'Narrateur',
+    c17_regard_satisfait: { ...scene("Un regard satisfait", "c17_cg_s05_19_le_drainage", M_SILENCE, 'Narrateur',
       `Son corps s’effondre, abandonné par la force qui l’animait, son âme s’échappant en lambeaux comme une brume mourante. La douleur s’efface, remplacée par une étrange légèreté, comme si son être se dissolvait dans l’air même. Elle entend encore les cris de la bataille, distants, irréels, un écho de violence qui ne la concerne plus. Son regard s’accroche aux silhouettes qui s’éloignent, floues, vacillantes dans sa vision déclinante. Valurn. Il se met à hauteur de la reine. Toutes ses forces la quittent… il draine tout ce qui lui reste. La magie qui la surchargeait se retire en quelques instants. Il se relève, satisfait, et se retire telle une silhouette fantomatique et rieuse, une ombre démoniaque qui a eu son dû et qui ne daigne même pas lui accorder un dernier regard. Naïah. Sa fille. Sa propre chair. Elle ne fuit pas. Elle s’arrête un instant, son corps parfaitement immobile, comme savourant cet instant. Ses yeux rencontrent ceux d’Amanea. Aucune pitié. Aucun regret. Juste un calme absolu. Un regard rempli d’accomplissement. Un regard satisfait.`,
       "c17_regard_satisfait_2", []), hideChars: true, camera: "approche" },
-    c17_regard_satisfait_2: { ...scene("Un regard satisfait", "c17_cg_s05_20_le_regard_de_naiah", M_FINAL_AMANEA, 'Narrateur',
+    c17_regard_satisfait_2: { ...scene("Un regard satisfait", "c17_cg_s05_20_le_regard_de_naiah", M_SILENCE, 'Narrateur',
       `Amanea veut parler, veut comprendre, veut hurler. Pourquoi ? Mais aucun son ne sort. Sa gorge est sèche, son souffle n’est plus qu’un râle. Ses doigts griffent la terre sans force, essayant de s’accrocher à une réalité qui lui échappe.`,
       "c17_regard_satisfait_3", []), hideChars: true, camera: "approche" },
-    c17_regard_satisfait_3: { ...scene("Un regard satisfait", "c17_cg_s05_21_la_terre", M_FINAL_AMANEA, 'Narrateur',
+    c17_regard_satisfait_3: { ...scene("Un regard satisfait", "c17_cg_s05_21_la_terre", M_SILENCE, 'Narrateur',
       `Le monde rétrécit, se referme sur elle.
 
 Son corps ne lui appartient plus. Tout devient silence.
 
 Les ténèbres dévorent sa vision, mordant les bords de son champ de perception comme une marée inévitable, incontournable.`,
       "c17_regard_satisfait_4", []), hideChars: true, camera: "approche" },
-    c17_regard_satisfait_4: { ...scene("Un regard satisfait", "c17_cg_s05_22_les_silhouettes_s_eloignent", M_FINAL_AMANEA, 'Narrateur',
+    c17_regard_satisfait_4: { ...scene("Un regard satisfait", "c17_cg_s05_22_les_silhouettes_s_eloignent", M_SILENCE, 'Narrateur',
       `Naïah tourne les talons. Elle ne se retourne pas. Elle ne regarde même pas sa propre mère mourir. Seul Valurn casse le silence en s’adressant à elle, dans un ricanement narquois :
 
 « Tu vois… je t’avais dit que je te l’offrirais… »`,
       "c17_brasier", []), hideChars: true, camera: "recul" },
-    c17_brasier: { ...scene("Sa place", "c17_cg_s05_22_les_silhouettes_s_eloignent", M_FINAL_AMANEA, 'Narrateur',
+    c17_brasier: { ...scene("Sa place", "c17_cg_s05_22_les_silhouettes_s_eloignent", M_SILENCE, 'Narrateur',
       `Amanea sent la vie lui être arrachée, chaque battement de son cœur blessé arrache un adieu forcé, un glas funèbre sonnant son dernier souffle.
 
 Le sol semble l’engloutir.
@@ -1573,7 +1577,7 @@ Hylee hoche la tête. Elle ne sait pas encore à quel point cette promesse va pe
 
     // S02 · Après « Je reviendrai » (flag s02Adieu, rappelé au Chapitre XVIII et dans l’Épilogue)
     c17_choix_adieu: {
-      ...scene('Ce qu’elle n’a pas dit', BG_PORTE, M_TRAILER, 'Narrateur',
+      ...scene('Ce qu’elle n’a pas dit', BG_PORTE_FERMEE, M_TRAILER, 'Narrateur',
         `Il lui reste le goût du baiser, et une phrase qu’elle n’a pas eu le temps de dire.`,
         null, [hyleeShaken]),
       choices: [
@@ -1581,10 +1585,10 @@ Hylee hoche la tête. Elle ne sait pas encore à quel point cette promesse va pe
         { label: 'Murmurer son nom, trop tard', next: 'c17_adieu_peur', flags: { s02Adieu: 'peur' } },
       ],
     },
-    c17_adieu_confiance: scene('Je reviendrai', BG_PORTE, M_TRAILER, 'Narrateur',
+    c17_adieu_confiance: scene('Je reviendrai', BG_PORTE_FERMEE, M_TRAILER, 'Narrateur',
       `Les doigts d’Hylee se referment sur le pendentif. Je reviendrai. Elle se répète les deux mots jusqu’à ce qu’ils couvrent le fracas, jusqu’à ce qu’ils deviennent un rythme, quelque chose à quoi s’accrocher quand tout le reste se dérobe.`,
       'c17_bouclier', [hyleeShaken, saidin]),
-    c17_adieu_peur: scene('Un nom dans le tumulte', BG_PORTE, M_TRAILER, 'Narrateur',
+    c17_adieu_peur: scene('Un nom dans le tumulte', BG_PORTE_FERMEE, M_TRAILER, 'Narrateur',
       `« Remerii… »
 
 Le nom se perd dans le tumulte. Hylee la regarde partir sans elle, ce nom qu’elle n’a pas crié à temps au bord des lèvres, et la peur qui lui serre la gorge prend la forme exacte d’un regret.`,
@@ -1726,7 +1730,7 @@ Valurn succombe avant de forcer Amanea à se révéler.`, 3),
 
 Sans ce temps volé, rien de ce qui suit n’aura lieu.`, 6),
 
-    c17_duel_bilan: scene('Le temps volé', BG_PORTE, M_FINAL_AMANEA, 'Narrateur',
+    c17_duel_bilan: scene('Le temps volé', BG_PORTE_FERMEE, M_FINAL_AMANEA, 'Narrateur',
       () => {
         const { temps } = calc(7);
         const line = temps >= 6
@@ -1740,7 +1744,7 @@ ${line}`;
 
     c17_fin: {
       // Carton de fin : le dernier plan du chapitre reste à l’écran plutôt qu’un décor nu.
-      ...scene('Fin du Chapitre XVII', 'c17_cg_s05_22_les_silhouettes_s_eloignent', M_FINAL_AMANEA, 'Narrateur',
+      ...scene('Fin du Chapitre XVII', 'c17_cg_s05_22_les_silhouettes_s_eloignent', M_SILENCE, 'Narrateur',
         `Fin du Chapitre XVII · La Porte Noire.`),
       hideChars: true,
       chapterEnd: true,

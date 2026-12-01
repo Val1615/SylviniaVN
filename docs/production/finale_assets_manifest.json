@@ -15,6 +15,13 @@
     "remplace": "c4v_portal_temple"
    },
    {
+    "fichier": "assets/images/backgrounds/finale/bg_porte_noire_fermee.png",
+    "sha256": "25d9d895eb2116a73f728636b89c80851bd96e0668aa4bd9f8aad0fa1f074491",
+    "dimensions": "1672x941 PNG",
+    "cle_A": "finale_bg_porte_noire_fermee",
+    "note": "v0.441 : fond de la Porte Noire éteinte, copié à l’identique. Utilisé jusqu’à c18_ouverture_faille."
+   },
+   {
     "fichier": "assets/images/backgrounds/finale/bg_porte_noire_blizzard.png",
     "sha256": "276526139aa86b19dec1de2b6633f1eccf6164d3edb5ccd21c62530842f3d85e",
     "dimensions": "1672x941 PNG",

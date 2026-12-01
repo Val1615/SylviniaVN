@@ -264,7 +264,7 @@
   }
 
   const update = document.querySelector('.menuUpdateBubble');
-  if (update) update.textContent = 'Mise à jour · v0.440 · Générique : le clin d’œil du nom déplacé avant « Un jeu du… »';
+  if (update) update.textContent = 'Mise à jour · v0.441 · Le Souffle de la Bataille';
 
   window.SylviniaFinaleCinema = {
     src: SRC,

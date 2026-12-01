@@ -9,6 +9,7 @@
   // Décors fournis par l’auteur pour le final (copiés à l’identique, voir docs/production/finale_assets_manifest.json).
   Object.assign(A, {
     finale_bg_porte_noire_plaine: 'assets/images/backgrounds/finale/bg_porte_noire_plaine.png',
+    finale_bg_porte_noire_fermee: 'assets/images/backgrounds/finale/bg_porte_noire_fermee.png',
     finale_bg_porte_noire_blizzard: 'assets/images/backgrounds/finale/bg_porte_noire_blizzard.png',
     finale_bg_champ_bataille: 'assets/images/backgrounds/finale/bg_champ_bataille.png',
     finale_bg_akuhn_nabad_ravin: 'assets/images/backgrounds/finale/bg_akuhn_nabad_ravin.png',
@@ -16,6 +17,7 @@
   const BG_AKUHN = 'c4v_akuhn_citadel';
   const BG_FOREST = 'c7_bg_foret_racines';
   const BG_PORTE = 'finale_bg_porte_noire_plaine';
+  const BG_PORTE_FERMEE = 'finale_bg_porte_noire_fermee';
   const BG_CHAMP = 'finale_bg_champ_bataille';
 
   // Refonte musicale v0.438 : une piste par grand bloc, sans relance entre deux écrans qui partagent la même clé.
@@ -29,6 +31,8 @@
   // « Amanea, Final destination » (OST fournie par l’auteur, copiée à l’identique) : dès la moisson des âmes
   // (c17_moisson) jusqu’à la fin du Chapitre XVII. Le Game Over garde M_TRAGEDIE.
   const M_FINAL_AMANEA = 'music_finale_amanea';
+  // Après la défaite de Valurn (S05) : pas de prolongation de l’OST de duel. Silence tenu, sans piste de substitution non validée.
+  const M_SILENCE = 'music_silence';
   // Première phase du duel S04 (c17_valurn_surgit → c17_m3) : continuité recommandée avec Amanea, Final destination.
   // Si l’auteur préfère un thème distinct pour cette phase, il suffit de changer cette constante.
   const M_DUEL_S04 = M_FINAL_AMANEA;
@@ -66,7 +70,7 @@
   const calc = (step) => window.SylviniaFinaleDuels ? window.SylviniaFinaleDuels.calc('s04', step) : { valurn: 10, amanea: 10, power: 0, temps: 0 };
   const RESET_S04 = { s04M1: null, s04M2: null, s04M3: null, s04M4: null, s04M5: null, s04Qte: null };
   const ds = (sub, text, next, chars, step, extra = {}) => ({
-    ...scene(sub, BG_PORTE, step >= 4 ? M_FINAL_AMANEA : M_DUEL_S04, 'Narrateur', text, next, chars), fduel: 's04', fstep: step, pov: 'valurn', ...extra,
+    ...scene(sub, BG_PORTE_FERMEE, step >= 4 ? M_FINAL_AMANEA : M_DUEL_S04, 'Narrateur', text, next, chars), fduel: 's04', fstep: step, pov: 'valurn', ...extra,
   });
   const dsNext = (sub, text, step, chars, ok, test) => {
     const o = ds(sub, text, null, chars, step);
@@ -74,7 +78,7 @@
     return o;
   };
   const gameOver = (sub, text, step) => ({
-    ...scene(sub, BG_PORTE, M_TRAGEDIE, 'Narrateur', text, null, [valurnAnnoyed]), title: 'Game Over', fduel: 's04', fstep: step, fgameover: true, pov: 'gameover',
+    ...scene(sub, BG_PORTE_FERMEE, M_TRAGEDIE, 'Narrateur', text, null, [valurnAnnoyed]), title: 'Game Over', fduel: 's04', fstep: step, fgameover: true, pov: 'gameover',
     choices: [
       { label: 'Réessayer le duel', next: 'c17_duel_intro', flags: RESET_S04, skipHistory: true },
       { label: 'Retour au menu', next: 'menu' },
@@ -114,7 +118,7 @@ Hylee hoche la tête. Elle ne sait pas encore à quel point cette promesse va pe
 
     // S02 · Après « Je reviendrai » (flag s02Adieu, rappelé au Chapitre XVIII et dans l’Épilogue)
     c17_choix_adieu: {
-      ...scene('Ce qu’elle n’a pas dit', BG_PORTE, M_TRAILER, 'Narrateur',
+      ...scene('Ce qu’elle n’a pas dit', BG_PORTE_FERMEE, M_TRAILER, 'Narrateur',
         `Il lui reste le goût du baiser, et une phrase qu’elle n’a pas eu le temps de dire.`,
         null, [hyleeShaken]),
       choices: [
@@ -122,10 +126,10 @@ Hylee hoche la tête. Elle ne sait pas encore à quel point cette promesse va pe
         { label: 'Murmurer son nom, trop tard', next: 'c17_adieu_peur', flags: { s02Adieu: 'peur' } },
       ],
     },
-    c17_adieu_confiance: scene('Je reviendrai', BG_PORTE, M_TRAILER, 'Narrateur',
+    c17_adieu_confiance: scene('Je reviendrai', BG_PORTE_FERMEE, M_TRAILER, 'Narrateur',
       `Les doigts d’Hylee se referment sur le pendentif. Je reviendrai. Elle se répète les deux mots jusqu’à ce qu’ils couvrent le fracas, jusqu’à ce qu’ils deviennent un rythme, quelque chose à quoi s’accrocher quand tout le reste se dérobe.`,
       'c17_bouclier', [hyleeShaken, saidin]),
-    c17_adieu_peur: scene('Un nom dans le tumulte', BG_PORTE, M_TRAILER, 'Narrateur',
+    c17_adieu_peur: scene('Un nom dans le tumulte', BG_PORTE_FERMEE, M_TRAILER, 'Narrateur',
       `« Remerii… »
 
 Le nom se perd dans le tumulte. Hylee la regarde partir sans elle, ce nom qu’elle n’a pas crié à temps au bord des lèvres, et la peur qui lui serre la gorge prend la forme exacte d’un regret.`,
@@ -267,7 +271,7 @@ Valurn succombe avant de forcer Amanea à se révéler.`, 3),
 
 Sans ce temps volé, rien de ce qui suit n’aura lieu.`, 6),
 
-    c17_duel_bilan: scene('Le temps volé', BG_PORTE, M_FINAL_AMANEA, 'Narrateur',
+    c17_duel_bilan: scene('Le temps volé', BG_PORTE_FERMEE, M_FINAL_AMANEA, 'Narrateur',
       () => {
         const { temps } = calc(7);
         const line = temps >= 6
@@ -281,7 +285,7 @@ ${line}`;
 
     c17_fin: {
       // Carton de fin : le dernier plan du chapitre reste à l’écran plutôt qu’un décor nu.
-      ...scene('Fin du Chapitre XVII', 'c17_cg_s05_22_les_silhouettes_s_eloignent', M_FINAL_AMANEA, 'Narrateur',
+      ...scene('Fin du Chapitre XVII', 'c17_cg_s05_22_les_silhouettes_s_eloignent', M_SILENCE, 'Narrateur',
         `Fin du Chapitre XVII · La Porte Noire.`),
       hideChars: true,
       chapterEnd: true,
