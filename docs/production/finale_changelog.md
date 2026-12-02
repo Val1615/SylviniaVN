@@ -1,5 +1,16 @@
 # Journal · Final du Tome I
 
+## v0.446 (branche `feat/chargement-tous-v0446`)
+
+Écran de chargement étendu à tous les chapitres du Mode Histoire, chargement intégral par défaut, libération mesurée de la mémoire.
+
+- `fusion/story-chapter-preload.js` remplace `story-finale-preload.js` : à l’entrée de chaque chapitre (nouvelle partie, passage de chapitre, reprise de sauvegarde), le jeu charge le chapitre en entier (fonds, sprites, CG, musiques) avec une vraie progression (fichiers, Mo, %). L’écran n’apparaît que si le chargement dépasse 0,3 s.
+- Bouton « Commencer tout de suite » (remplace « Passer ») : la lecture démarre, le reste du chapitre continue en arrière-plan, avec la mention que de petits temps de chargement sont possibles. Échap fait de même.
+- Délai par fichier (15 s sans octet reçu, 90 s au maximum) : un fichier lent ne bloque jamais le chapitre.
+- Connexion mobile ou économie de données : rien n’est imposé, un bandeau propose « Charger le chapitre (≈ N Mo) » ou « Non merci ».
+- Au changement de chapitre, les ressources du chapitre précédent qui servent aussi au nouveau sont conservées (ni libérées ni rechargées, comptées comme déjà prêtes) ; seule la différence est libérée (images décodées en mémoire, requêtes inutiles annulées).
+- Mesure sur 8 chapitres enchaînés : tas JS, nœuds DOM, écouteurs et fps stables (voir rapport de PR).
+
 ## v0.445 (branche `feat/chargement-bhaal-v0445`)
 
 Transition de Hylee corrigée, destruction visible de l’interface par Bhaal, écran de chargement du final.
