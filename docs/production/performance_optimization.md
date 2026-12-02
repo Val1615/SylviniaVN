@@ -615,8 +615,11 @@ Captures côte à côte base / v0.452 : produites par `tools/perf/surcouche_visu
 
 | Taille | Récit | Choix | Duel | `c18_sceau` | `c19_serment_6` |
 |---|---|---|---|---|---|
-| 830×525 | 231 → 43 | 390 → 28 | 255 → 43 | 305 → 41 | 267 → 41 |
-| 1024×880, 880×1024 | 223 à 239 → 39 à 43 | 382 à 390 → 59 à 75 | 239 à 259 → 43 | 293 à 309 → 37 à 41 | 223 à 239 → 43 |
+| 830×525 | 231 → 43 | 390 → 28 | 255 → 43 | 305 → 41 | 251 → 41 |
+| 1024×880 | 239 → 43 | 348 → 75 | 259 → 43 | 309 → 37 | 239 → 43 |
+| 880×1024 | 223 → 39 | 358 → 59 | 229 → 43 | 263 → 41 | 223 → 43 |
+
+Côté v0.452, les passes des planificateurs v37 et v38 (fonctions anonymes nommées `sync`) sont déduites : total des `sync` moins ceux qui restent en v0.453 (barre d'outils et décor, non regroupés).
 
 Mises en page Chrome par changement de scène inchangées (13 à 148 selon la scène, ± 3), temps de script dans le bruit (± 5 ms) : le navigateur regroupait déjà une partie des passes. C'est le travail en double qui disparaît.
 
