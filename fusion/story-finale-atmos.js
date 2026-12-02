@@ -359,7 +359,7 @@
   const CUT_START = { c17_trois: 1, c18_avant_le_saut: 1 };
   let lastId = '', hyleeForme = false, prevAmb = '';
 
-  /* Changement de tenue de Hylee (souvenir de la Source : la jeune Hylee ; chute de Remerii : sa forme finale).
+  /* Changement de tenue de Hylee : uniquement vers sa forme finale (cheveux blancs, hylee_finale_*), à la chute de Remerii.
      Seuls les sprites déjà présents dans le dépôt sont utilisés ; on anime la bascule, pas le fichier. */
   const skinOf = (src) => (/hylee_finale_/.test(src) ? 'final' : /hylee_soft/.test(src) ? 'young' : 'present');
   let lastSkin = '', lastShown = null;
@@ -369,18 +369,21 @@
     const box = j.querySelector('.sprites'); if (!box) return;
     j.toggleAttribute('data-sv-red', reduced());
     const img = box.querySelector('img.sprite.hylee:not(.svGhost)');
-    if (!img) { if (final) lastShown = null; return; }
+    if (!img) return;
     const src = String(img.getAttribute('src') || '');
-    if (img.dataset.svSeen) { if (lastShown) lastShown.t = Date.now(); return; }
+    if (img.dataset.svSeen) return;
     img.dataset.svSeen = '1';
     const skin = skinOf(src);
-    const changed = !!lastSkin && lastSkin !== skin;
+    /* v0.445 : une seule transition, vers le dernier sprite de Hylee (cheveux blancs, hylee_finale_*), à sa première apparition.
+       La jeune Hylee des souvenirs et le retour au présent n’animent plus rien. */
+    if (skin === 'young') return;
+    const changed = skin === 'final' && lastSkin !== 'final' && (lastSkin === 'present' || /^c18_remerii_tombe$/.test(id));
     const recent = !!lastShown;
     if (changed) {
       img.classList.add('svSwapIn'); setTimeout(() => img.classList.remove('svSwapIn'), 1100);
       if (recent && lastShown.src !== src) {
         const g = document.createElement('img');
-        g.className = lastShown.cls.replace(/parle/g, '') + ' svGhost'; g.src = lastShown.src; g.alt = '';
+        g.className = lastShown.cls.replace(/\bparle\b/g, '') + ' svGhost'; g.src = lastShown.src; g.alt = '';
         box.appendChild(g); setTimeout(() => g.remove(), 950);
       }
       const h = host(); const halo = h && h.querySelector('.svFxHalo');
@@ -394,7 +397,7 @@
       }
     }
     lastSkin = skin;
-    lastShown = { src, cls: String(img.className).replace(/svSwapIn/g, ''), t: Date.now() };
+    if (skin === 'present') lastShown = { src, cls: String(img.className).replace(/\bsvSwapIn\b/g, ''), t: Date.now() };
   };
 
   const applyScene = () => {

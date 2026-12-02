@@ -380,8 +380,14 @@
 @keyframes fdPulse{50%{transform:scale(1.03)}}
 /* ── Bhaal : brisage du 4e mur (translate/rotate/scale/opacity uniquement : pas de reflow) ── */
 .jeu.fdb .jeu-hud,.jeu.fdb .jeu-lieu{transition:opacity .45s ease}
-.jeu.fdb:not(.peek) .jeu-hud,.jeu.fdb:not(.peek) .jeu-lieu{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .45s ease,visibility 0s .45s}
-.jeu.fdb .dlg-outils,.jeu.fdb .dlg .orn,.jeu.fdb .dlg .prog{opacity:0;pointer-events:none}
+.jeu.fdb:not(.peek):not([data-brk]) .jeu-hud,.jeu.fdb:not(.peek):not([data-brk]) .jeu-lieu{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .45s ease,visibility 0s .45s}
+.jeu.fdb:not([data-brk]) .dlg-outils,.jeu.fdb:not([data-brk]) .dlg .orn,.jeu.fdb:not([data-brk]) .dlg .prog{opacity:0;pointer-events:none;transition:opacity .4s ease}
+.jeu.fdb-snap .jeu-hud,.jeu.fdb-snap .jeu-lieu{transition:none!important}
+.jeu.fdb-rebuild .jeu-hud,.jeu.fdb-rebuild .jeu-lieu{opacity:0!important;transition:none!important}
+.fdbShards{position:absolute;inset:0;z-index:70;pointer-events:none;overflow:visible}
+.fdbShard{position:absolute;will-change:transform,opacity;pointer-events:none}
+.fdbShard .jeu-hud,.fdbShard .jeu-lieu{opacity:1!important;visibility:visible!important;pointer-events:none!important;transition:none!important;animation:none!important}
+.fdbCrack{position:absolute;height:2px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),transparent);box-shadow:0 0 8px rgba(255,190,160,.85);opacity:0;transform-origin:50% 50%;pointer-events:none}
 .jeu.fdb .combat-hud{animation:fdbT1 .67s linear infinite}
 .jeu.fdb .dlg-zone{animation:fdbT2 .91s linear infinite}
 .jeu.fdb .sprites{animation:fdbT3 1.3s linear infinite}
@@ -433,6 +439,7 @@
       else if (type === 'souffle') { noise(0, 1.4, 1400, .05); tone(392, .2, 1.1, 'sine', .022); }
       else if (type === 'givre') { noise(0, .35, 2600, .06); tone(1760, 0, .25, 'triangle', .02, 2400); }
       else if (type === 'tandem') { noise(0, 1.2, 1800, .05); tone(440, .15, 1.3, 'sine', .035); tone(659, .35, 1.2, 'sine', .03); tone(880, .6, 1.1, 'triangle', .02); }
+      else if (type === 'eclat') { noise(0, .18, 3200, .09); noise(.05, .5, 5200, .05); tone(1480, .02, .28, 'triangle', .03, 380); tone(2100, .1, .22, 'triangle', .02, 520); tone(60, 0, .4, 'sine', .15, 34); }
       else if (type === 'bascule') { tone(48, 0, 1.1, 'sawtooth', .07, 30); noise(.05, .7, 300, .06); tone(330, .42, .9, 'triangle', .045, 990); tone(495, .55, .8, 'sine', .035, 1320); }
     } catch {}
   };
@@ -1599,11 +1606,89 @@
   const fdbPhase = (id) => { const sc = (typeof S !== 'undefined' && S[id]) || {}; if (sc.fgameover) return 0; return bhaalPhase(id); };
   const fdbCancel = () => { fdbAnims.forEach((a) => { try { a.cancel(); } catch (_e) {} }); fdbAnims = []; };
   const fdbOff = (j) => {
-    j.classList.remove('fdb', 'peek', 'fdb-paused'); delete j.dataset.fdb; delete j.dataset.fdbInt;
+    j.classList.remove('fdb', 'peek', 'fdb-paused', 'fdb-snap'); delete j.dataset.fdb; delete j.dataset.fdbInt; delete j.dataset.brk;
     j.style.removeProperty('--fdb-a'); j.style.removeProperty('--fdb-push');
     const c = j.querySelector('.fdbCorner'); if (c) c.remove();
     const f = j.querySelector('.fdbFlash'); if (f) f.remove();
     clearTimeout(fdbPeekT); fdbCancel();
+  };
+  /* ── Destruction de l’interface à l’arrivée de Bhaal : fissures, secousse, puis éclats qui tombent ── */
+  const FDB_BREAK = ['.jeu-hud', '.jeu-lieu'];
+  let fdbState = 'off', fdbArmT = 0, fdbSnapT = 0, fdbKeep = [];
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const fdbPolys = (w, h, cols, rows) => {
+    const pts = [];
+    for (let r = 0; r <= rows; r++) { pts[r] = []; for (let c = 0; c <= cols; c++) { const jx = c > 0 && c < cols ? rnd(-0.3, 0.3) * w / cols : 0, jy = r > 0 && r < rows ? rnd(-0.3, 0.3) * h / rows : 0; pts[r][c] = [c / cols * w + jx, r / rows * h + jy]; } }
+    const out = [];
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const a = pts[r][c], b = pts[r][c + 1], d = pts[r + 1][c], e = pts[r + 1][c + 1];
+      if ((r + c) % 2) out.push([a, b, d], [b, e, d]); else out.push([a, b, e], [a, e, d]);
+    }
+    return out;
+  };
+  const fdbBuild = (j, keep, dens) => {
+    const box = document.createElement('div'); box.className = 'fdbShards'; box.setAttribute('aria-hidden', 'true');
+    const shards = [];
+    keep.forEach((k) => {
+      const cols = Math.max(2, Math.round((k.w > 200 ? 5 : 3) * dens)), rows = Math.max(1, Math.round(2 * dens));
+      fdbPolys(k.w, k.h, cols, rows).forEach((poly) => {
+        const wr = document.createElement('div'); wr.className = 'fdbShard';
+        wr.style.cssText = `left:${k.x.toFixed(1)}px;top:${k.y.toFixed(1)}px;width:${k.w.toFixed(1)}px;height:${k.h.toFixed(1)}px;clip-path:polygon(${poly.map((q) => q[0].toFixed(1) + 'px ' + q[1].toFixed(1) + 'px').join(',')})`;
+        const cl = k.node.cloneNode(true);
+        cl.removeAttribute('id'); cl.querySelectorAll('[id]').forEach((e) => e.removeAttribute('id'));
+        cl.querySelectorAll('button,a,[tabindex]').forEach((e) => { e.setAttribute('tabindex', '-1'); e.setAttribute('aria-hidden', 'true'); });
+        cl.style.cssText += `;position:absolute;left:0;top:0;right:auto;bottom:auto;width:${k.w.toFixed(1)}px;height:${k.h.toFixed(1)}px;margin:0;transform:none;translate:none;rotate:none`;
+        wr.appendChild(cl); box.appendChild(wr);
+        const cx = (poly[0][0] + poly[1][0] + poly[2][0]) / 3, cy = (poly[0][1] + poly[1][1] + poly[2][1]) / 3;
+        shards.push({ el: wr, dx: (cx - k.w / 2) * rnd(0.15, 0.5) + rnd(-70, 70), dy: rnd(170, 520), r: rnd(-170, 170), delay: rnd(0, 150) + (cy / k.h) * 40, dur: rnd(700, 1100) });
+      });
+    });
+    j.appendChild(box);
+    return { box, shards };
+  };
+  const fdbRects = (j) => {
+    const jr = j.getBoundingClientRect(); const sx = jr.width / (j.offsetWidth || jr.width) || 1;
+    return FDB_BREAK.map((s) => {
+      const el = j.querySelector(s); if (!el || el.parentElement !== j) return null;
+      const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+      if (r.width < 4 || r.height < 4 || cs.visibility === 'hidden' || +cs.opacity < 0.1) return null;
+      return { node: el.cloneNode(true), x: (r.left - jr.left) / sx, y: (r.top - jr.top) / sx, w: r.width / sx, h: r.height / sx };
+    }).filter(Boolean);
+  };
+  const fdbDestroy = (j, pre) => {
+    const it = intensity();
+    const keep = pre || fdbRects(j); fdbKeep = keep;
+    j.classList.add('fdb-snap'); delete j.dataset.brk;
+    clearTimeout(fdbSnapT); fdbSnapT = setTimeout(() => j.classList.remove('fdb-snap'), 1000);
+    sfx('eclat');
+    if (it === 'reduit' || !keep.length || !j.animate) { try { fdbBlow(1); } catch (_e) {} return; }
+    const dens = it === 'doux' ? 0.6 : 1;
+    const { box, shards } = fdbBuild(j, keep, dens);
+    keep.forEach((k) => {
+      for (let n = 0; n < 4; n++) {
+        const c = document.createElement('div'); c.className = 'fdbCrack';
+        c.style.cssText = `left:${(k.x + k.w * rnd(0.15, 0.7)).toFixed(1)}px;top:${(k.y + k.h * rnd(0.2, 0.8)).toFixed(1)}px;width:${(Math.max(k.w, k.h) * rnd(0.35, 0.8)).toFixed(1)}px;rotate:${rnd(-70, 70).toFixed(0)}deg`;
+        box.appendChild(c);
+        c.animate([{ opacity: 0, scale: '0 1' }, { opacity: 1, scale: '1 1', offset: 0.35 }, { opacity: 1, scale: '1 1', offset: 0.8 }, { opacity: 0, scale: '1 1' }], { duration: 440 + n * 40, delay: n * 25, easing: 'ease-out' });
+      }
+    });
+    box.animate([{ translate: '0 0' }, { translate: '-7px 3px', offset: 0.1 }, { translate: '6px -4px', offset: 0.22 }, { translate: '-5px 5px', offset: 0.34 }, { translate: '4px -2px', offset: 0.46 }, { translate: '-2px 1px', offset: 0.7 }, { translate: '0 0' }], { duration: 300 });
+    shards.forEach((s) => s.el.animate([{ translate: '0 0', rotate: '0deg', opacity: 1 }, { translate: s.dx.toFixed(0) + 'px ' + (s.dy * (it === 'doux' ? 0.6 : 1)).toFixed(0) + 'px', rotate: s.r.toFixed(0) + 'deg', opacity: 0 }], { duration: s.dur, delay: 300 + s.delay, easing: 'cubic-bezier(.45,0,.9,.55)', fill: 'both' }));
+    setTimeout(() => sfx('hit'), 320);
+    try { fdbBlow(1.15); } catch (_e) {}
+    setTimeout(() => box.remove(), 1750);
+  };
+  /* Fin du duel : l’interface se reconstitue (éclats qui reviennent), puis s’affiche pour de bon. */
+  const fdbRebuild = (j) => {
+    const it = intensity(); const keep = fdbKeep; fdbKeep = [];
+    if (!keep.length || it === 'reduit' || !j.animate) return;
+    const { box, shards } = fdbBuild(j, keep, it === 'doux' ? 0.6 : 1);
+    j.classList.add('fdb-rebuild');
+    shards.forEach((s) => s.el.animate([{ translate: s.dx.toFixed(0) + 'px ' + (s.dy * 0.45).toFixed(0) + 'px', rotate: s.r.toFixed(0) + 'deg', opacity: 0 }, { translate: '0 0', rotate: '0deg', opacity: 1 }], { duration: 640, delay: s.delay * 0.6, easing: 'cubic-bezier(.2,.8,.25,1)', fill: 'both' }));
+    box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, delay: 760, fill: 'forwards' });
+    sfx('ok');
+    setTimeout(() => j.classList.remove('fdb-rebuild'), 780);
+    setTimeout(() => box.remove(), 1000);
   };
   const fdbCorner = (j) => {
     if (j.querySelector('.fdbCorner')) return;
@@ -1617,7 +1702,13 @@
   const fdbSync = (id) => {
     const j = jeu(); if (!j) return;
     const ph = fdbPhase(id);
-    if (!ph) { if (j.classList.contains('fdb')) fdbOff(j); return; }
+    if (!ph) {
+      clearTimeout(fdbArmT);
+      const was = fdbState; fdbState = 'off';
+      if (j.classList.contains('fdb')) fdbOff(j);
+      if (was === 'broken') fdbRebuild(j); else fdbKeep = [];
+      return;
+    }
     const it = intensity(); const k = it === 'intense' ? 1 : it === 'doux' ? 0.45 : 0;
     j.classList.add('fdb'); j.dataset.fdb = String(ph); j.dataset.fdbInt = it;
     j.style.setProperty('--fdb-a', ((FDB_AMP[ph] || 1) * k).toFixed(2) + 'px');
@@ -1625,6 +1716,21 @@
     fdbCorner(j);
     const couche = BibliothequeAstrale.racine.querySelector('#couche');
     j.classList.toggle('fdb-paused', !!(couche && couche.classList.contains('ouverte')));
+    if (fdbState === 'off') {
+      /* arrivée de Bhaal : l’interface reste visible ~0,7 s (le temps qu’il se manifeste), puis elle éclate */
+      fdbState = 'arming'; j.dataset.brk = '1'; clearTimeout(fdbArmT);
+      /* si l’interface n’est pas encore mesurable (carton de titre, transition), on réessaie quelques instants */
+      const tryBreak = (n) => {
+        if (fdbState !== 'arming') return;
+        const jj = jeu();
+        if (!jj || !fdbPhase(state.scene)) { fdbState = 'off'; return; }
+        const keep = fdbRects(jj);
+        if (!keep.length && n < 14) { fdbArmT = setTimeout(() => tryBreak(n + 1), 180); return; }
+        fdbState = 'broken'; fdbDestroy(jj, keep);
+      };
+      fdbArmT = setTimeout(() => tryBreak(0), 700);
+    } else if (fdbState === 'arming') j.dataset.brk = '1';
+    else delete j.dataset.brk;
   };
   /* L’interface reconstruit .jeu (et réécrit ses enfants) ~30 ms après le moteur : on resynchronise juste après. */
   let fdbWatch = null;
