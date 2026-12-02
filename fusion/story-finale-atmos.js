@@ -4,7 +4,15 @@
   'use strict';
   const HOST_ID = 'svFinaleFx';
   const STYLE_ID = 'svFinaleFxStyle';
-  const reduced = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduced = () => {
+    try { if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return true; } catch (_e) {}
+    try { return !!(window.BibliothequeAstrale && BibliothequeAstrale.reg && BibliothequeAstrale.reg.reduit); } catch (_e) { return false; }
+  };
+  /* L’interface « Bibliothèque astrale » vit dans un shadow DOM (BibliothequeAstrale.racine) : c’est là que le joueur voit
+     la scène. Les calques doivent donc y être montés (et leur CSS y être injecté), sinon ils restent sur #stage, caché. */
+  const shadowRoot = () => { try { return (window.BibliothequeAstrale && BibliothequeAstrale.racine) || null; } catch (_e) { return null; } };
+  const shadowJeu = () => { const r = shadowRoot(); return r && r.querySelector ? r.querySelector('.jeu') : null; };
+  const findHost = () => { const r = shadowRoot(); return (r && r.querySelector('#' + HOST_ID)) || document.getElementById(HOST_ID); };
   const hidden = () => document.hidden || (document.getElementById('game') && document.getElementById('game').classList.contains('hidden'));
 
   /* Grain statique (pas de feTurbulence ni d’animation plein écran). */
@@ -38,37 +46,67 @@
 #${HOST_ID}.arcane .svFxTint,.svFinaleFx.arcane .svFxTint{opacity:1;background:radial-gradient(ellipse at 50% 70%,rgba(140,210,255,.2),transparent 60%)}
 #${HOST_ID} .svFxDissolve,.svFinaleFx .svFxDissolve{position:absolute;inset:0;opacity:0;background:radial-gradient(circle at 50% 60%,rgba(255,255,255,.15),transparent 55%)}
 #${HOST_ID}.dissolve .svFxDissolve{opacity:1;animation:svDissolve 1.2s ease both}
+#${HOST_ID} .svFxIris,.svFinaleFx .svFxIris{position:absolute;inset:-35%;opacity:0;will-change:transform,opacity;background:radial-gradient(circle at 50% 46%,transparent 0,transparent 30%,rgba(6,12,30,.9) 55%,#03050c 100%)}
+#${HOST_ID} .svFxIris.warm,.svFinaleFx .svFxIris.warm{background:radial-gradient(circle at 50% 46%,transparent 0,transparent 30%,rgba(34,20,10,.88) 55%,#0a0604 100%)}
+#${HOST_ID} .svFxIris.on,.svFinaleFx .svFxIris.on{animation:svIris 1.25s cubic-bezier(.25,.75,.2,1) both}
+#${HOST_ID} .svFxRing,.svFinaleFx .svFxRing{position:absolute;left:50%;top:46%;width:14%;aspect-ratio:1;border-radius:50%;border:2px solid rgba(190,225,255,.7);box-shadow:0 0 28px rgba(150,200,255,.55);opacity:0;transform:translate(-50%,-50%) scale(.2)}
+#${HOST_ID} .svFxRing.warm,.svFinaleFx .svFxRing.warm{border-color:rgba(255,222,170,.7);box-shadow:0 0 28px rgba(255,200,130,.5)}
+#${HOST_ID} .svFxRing.on,.svFinaleFx .svFxRing.on{animation:svWave 1.1s ease-out both}
+#${HOST_ID} .svFxHalo,.svFinaleFx .svFxHalo{position:absolute;border-radius:50%;opacity:0;background:radial-gradient(circle,rgba(220,240,255,.85),rgba(150,200,255,.28) 45%,transparent 70%);transform:translate(-50%,-50%) scale(.4)}
+#${HOST_ID} .svFxHalo.on,.svFinaleFx .svFxHalo.on{animation:svHalo 1.15s ease-out both}
+.sprites img.svSwapIn{animation:svSwapIn .95s ease-out backwards}
+.sprites img.svGhost{pointer-events:none;animation:svGhostOut .85s ease-in forwards}
+.jeu .jeu-bg{transition:filter .9s ease}
+@keyframes svIris{0%{opacity:1;transform:scale(.3)}60%{opacity:1;transform:scale(1.05)}100%{opacity:0;transform:scale(1.6)}}
+@keyframes svHalo{0%{opacity:.95;transform:translate(-50%,-50%) scale(.4)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.5)}}
+@keyframes svSwapIn{0%{opacity:0;filter:brightness(3) saturate(0) blur(8px)}55%{opacity:1;filter:brightness(1.8) saturate(.6) blur(2px)}100%{opacity:1;filter:none}}
+@keyframes svGhostOut{0%{opacity:1;filter:brightness(1)}55%{opacity:.5;filter:brightness(2.4) blur(3px)}100%{opacity:0;filter:brightness(3) blur(9px)}}
 @keyframes svFlash{0%{opacity:.85}100%{opacity:0}}
 @keyframes svWave{0%{opacity:.9;transform:translate(-50%,-50%) scale(.2)}100%{opacity:0;transform:translate(-50%,-50%) scale(7)}}
 @keyframes svCarton{0%{opacity:0;transform:translate(-50%,-12px)}18%{opacity:1;transform:translate(-50%,0)}75%{opacity:1}100%{opacity:0}}
 @keyframes svDissolve{0%{opacity:.8;filter:none}100%{opacity:0}}
+[data-sv-red] .svFxIris.on,[data-sv-red] .svFxRing.on,[data-sv-red] .svFxHalo.on{animation:svSoft .9s ease-out both}
+[data-sv-red] .sprites img.svSwapIn{animation:svSoftIn .8s ease-out backwards}
+[data-sv-red] .sprites img.svGhost{animation:svSoftOut .6s ease-in forwards}
+@keyframes svSoft{0%{opacity:.55}100%{opacity:0}}
+@keyframes svSoftIn{0%{opacity:0}100%{opacity:1}}
+@keyframes svSoftOut{0%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){
+  .sprites img.svSwapIn{animation:svSoftIn .8s ease-out backwards}.sprites img.svGhost{animation:svSoftOut .6s ease-in forwards}
+  #${HOST_ID} .svFxIris.on,#${HOST_ID} .svFxRing.on,#${HOST_ID} .svFxHalo.on{animation:svSoft .9s ease-out both}
   #${HOST_ID} .svFxFlash.on,#${HOST_ID} .svFxWave.on,.svFinaleFx .svFxFlash.on,.svFinaleFx .svFxWave.on{animation:none;opacity:0}
   #${HOST_ID} .svFxCarton.on,.svFinaleFx .svFxCarton.on{animation:none;opacity:1}
 }`;
 
   const ensureStyle = () => {
-    if (document.getElementById(STYLE_ID)) return;
-    const st = document.createElement('style'); st.id = STYLE_ID; st.textContent = CSS; document.head.append(st);
+    if (!document.getElementById(STYLE_ID)) {
+      const st = document.createElement('style'); st.id = STYLE_ID; st.textContent = CSS; document.head.append(st);
+    }
+    const r = shadowRoot();
+    if (r && !r.querySelector('#' + STYLE_ID + 'S')) {
+      const st = document.createElement('style'); st.id = STYLE_ID + 'S'; st.textContent = CSS; r.appendChild(st);
+    }
   };
 
   const visibleRoot = () => {
-    const jeu = document.querySelector('#ecran .jeu, #bA-host .jeu');
-    if (jeu && jeu.getClientRects().length) return jeu;
+    if (!document.body.classList.contains('ba-passe')) {
+      const jeu = shadowJeu();
+      if (jeu) return jeu;
+    }
     return document.getElementById('stage') || document.getElementById('bA-host');
   };
 
   const buildHost = () => {
     const h = document.createElement('div');
     h.id = HOST_ID; h.className = 'svFinaleFx'; h.setAttribute('aria-hidden', 'true');
-    h.innerHTML = `<div class="svFxTint"></div><div class="svFxVignette"></div><div class="svFxSoft"></div><div class="svFxGrain"></div><div class="svFxCrack"></div><div class="svFxDissolve"></div><div class="svFxFlash"></div><div class="svFxWave"></div><div class="svFxCarton"></div><canvas class="svFxParts"></canvas>`;
+    h.innerHTML = `<div class="svFxTint"></div><div class="svFxVignette"></div><div class="svFxSoft"></div><div class="svFxGrain"></div><div class="svFxCrack"></div><div class="svFxDissolve"></div><div class="svFxFlash"></div><div class="svFxWave"></div><div class="svFxIris"></div><div class="svFxRing"></div><div class="svFxHalo"></div><div class="svFxCarton"></div><canvas class="svFxParts"></canvas>`;
     return h;
   };
 
   const host = () => {
     ensureStyle();
     const root = visibleRoot();
-    let h = document.getElementById(HOST_ID);
+    let h = findHost();
     if (h && root && h.parentElement !== root) { h.remove(); h = null; }
     if (h && h.isConnected) return h;
     h = buildHost();
@@ -82,7 +120,7 @@
 
   let ambiance = '', transTimer = 0, partRaf = 0, particles = [], partLast = 0, canvasSize = '';
 
-  const canvas = () => { const h = document.getElementById(HOST_ID); return h && h.querySelector('canvas'); };
+  const canvas = () => { const h = findHost(); return h && h.querySelector('canvas'); };
   const dpr = () => Math.min(1.5, window.devicePixelRatio || 1);
 
   const resizeCanvas = (c) => {
@@ -111,7 +149,7 @@
 
   const loopParts = (now) => {
     if (hidden() || reduced() || !ambiance) { stopParts(); return; }
-    const hEl = document.getElementById(HOST_ID);
+    const hEl = findHost();
     if (!hEl || !hEl.getClientRects().length) { partRaf = requestAnimationFrame(loopParts); return; }
     const c = canvas(); if (!c) { partRaf = 0; return; }
     const { w, h, d } = resizeCanvas(c);
@@ -137,14 +175,17 @@
   const AMB_CLASSES = ['memory', 'vision', 'source', 'intrusion', 'domination', 'arcane', 'dissolve'];
   const ROOT_CLASSES = ['sv-memory', 'sv-source', 'sv-blizzard', 'sv-battle'];
 
+  const ROOTCLS = { memory: 'sv-memory', vision: 'sv-memory', source: 'sv-source', blizzard: 'sv-blizzard', battlefield: 'sv-battle', arcaneSurge: 'sv-source' };
   const setAmbiance = (name) => {
     const h = host();
+    { const rr = h.parentElement; if (name && ambiance === name && ROOTCLS[name] && rr && rr.classList.contains(ROOTCLS[name])) return; }
     AMB_CLASSES.forEach((c) => h.classList.remove(c));
     const root = h.parentElement;
     if (root) ROOT_CLASSES.forEach((c) => root.classList.remove(c));
     if (document.getElementById('stage') && document.getElementById('stage') !== root) {
       ROOT_CLASSES.forEach((c) => document.getElementById('stage').classList.remove(c));
     }
+    { const sj = shadowJeu(); if (sj && sj !== root) ROOT_CLASSES.forEach((c) => sj.classList.remove(c)); }
     if (!name) { ambiance = ''; stopParts(); return; }
     ambiance = name;
     if (name === 'memory' || name === 'vision' || name === 'source') {
@@ -180,33 +221,64 @@
     } catch (_e) {}
   };
 
-  const play = (name, opts = {}) => {
-    const h = host();
-    if (name === 'portalCrossing') {
-      const fl = h.querySelector('.svFxFlash'), wv = h.querySelector('.svFxWave');
-      if (fl) { fl.classList.remove('on'); void fl.offsetWidth; fl.classList.add('on'); }
-      if (wv) { wv.classList.remove('on'); void wv.offsetWidth; wv.classList.add('on'); }
-      rumble();
-    } else if (name === 'povShift' || name === 'locationShift' || name === 'phaseShift' || name === 'emotionalShock' || name === 'battleEnter' || name === 'battleExit' || name === 'deathFade' || name === 'transformation') {
-      const c = h.querySelector('.svFxCarton');
-      if (c && opts.label) {
-        c.textContent = opts.label;
-        c.classList.remove('on'); void c.offsetWidth; c.classList.add('on');
+  /* Transitions ponctuelles : planifiées avec un horodatage, puis (re)jouées sur l’hôte courant.
+     L’interface peut reconstruire .jeu quelques ms après le rendu : l’animation reprend alors là où elle en était. */
+  let pending = [];
+  const fire = (el, ms, t0, cls = 'on') => {
+    if (!el) return;
+    el.classList.remove(cls); el.style.animationDelay = ''; void el.offsetWidth;
+    el.style.animationDelay = '-' + Math.max(0, Math.min(ms, Date.now() - t0)) + 'ms';
+    el.classList.add(cls);
+  };
+  const runKind = (h, p) => {
+    const q = (s) => h.querySelector(s);
+    const o = p.opts || {};
+    const warm = p.kind === 'memoryOut';
+    if (p.kind === 'portalCrossing') {
+      const fl = q('.svFxFlash'), wv = q('.svFxWave');
+      if (fl) fl.style.background = '#3a0000';
+      fire(fl, 700, p.t0); fire(wv, 900, p.t0);
+      if (!p.rumbled) { p.rumbled = true; rumble(); }
+    } else if (p.kind === 'memoryIn' || p.kind === 'sourceIn' || p.kind === 'memoryOut') {
+      const iris = q('.svFxIris'), ring = q('.svFxRing'), fl = q('.svFxFlash');
+      if (iris) iris.classList.toggle('warm', warm);
+      if (ring) ring.classList.toggle('warm', warm);
+      if (fl) fl.style.background = warm ? '#fff1d8' : (p.kind === 'sourceIn' ? '#cfe6ff' : '#dfe8ff');
+      fire(iris, 1250, p.t0); fire(ring, 1100, p.t0); fire(fl, 700, p.t0);
+      const c = q('.svFxCarton');
+      if (c) { c.textContent = warm ? 'Retour au présent' : (p.kind === 'sourceIn' ? 'Souvenir · La Source' : 'Souvenir'); fire(c, 1800, p.t0); }
+    } else {
+      const c = q('.svFxCarton');
+      if (c && o.label) { c.textContent = o.label; fire(c, 1800, p.t0); }
+      if (p.kind === 'locationShift') {
+        const fl = q('.svFxFlash');
+        if (fl) { fl.style.background = '#061018'; fire(fl, 700, p.t0); }
       }
-      if (name === 'locationShift') {
-        const fl = h.querySelector('.svFxFlash');
-        if (fl) { fl.style.background = '#061018'; fl.classList.remove('on'); void fl.offsetWidth; fl.classList.add('on'); }
-      }
-      if (name === 'phaseShift' && /naiah/i.test(String(opts.tag || lastId || ''))) {
+      if (p.kind === 'phaseShift' && /naiah/i.test(String(o.tag || lastId || ''))) {
         h.classList.add('dissolve');
         setTimeout(() => h.classList.remove('dissolve'), 1300);
       }
+    }
+  };
+  const runPending = () => {
+    const now = Date.now();
+    pending = pending.filter((p) => now - p.t0 < 1900);
+    if (!pending.length) return;
+    const h = host();
+    pending.forEach((p) => { if (p.host === h) return; p.host = h; runKind(h, p); });
+  };
+  const schedule = (kind, opts) => { pending.push({ kind, opts: opts || {}, t0: Date.now(), host: null }); runPending(); };
+
+  const play = (name, opts = {}) => {
+    if (name === 'portalCrossing' || name === 'povShift' || name === 'locationShift' || name === 'phaseShift' || name === 'emotionalShock' || name === 'battleEnter' || name === 'battleExit' || name === 'deathFade' || name === 'transformation'
+      || name === 'memoryIn' || name === 'sourceIn' || name === 'memoryOut') {
+      schedule(name, opts);
     } else if (name === 'memory' || name === 'vision' || name === 'blizzard' || name === 'battlefield' || name === 'arcaneSurge' || name === 'source') {
       setAmbiance(name === 'source' ? 'source' : name);
     }
   };
 
-  const clear = () => { setAmbiance(''); const h = document.getElementById(HOST_ID); if (h) h.querySelectorAll('.on').forEach((n) => n.classList.remove('on')); };
+  const clear = () => { setAmbiance(''); const h = findHost(); if (h) h.querySelectorAll('.on').forEach((n) => n.classList.remove('on')); };
 
   const musicEl = () => document.getElementById('music');
   const sliderVol = () => { const v = parseFloat((document.getElementById('volume') || {}).value); return isFinite(v) ? v : 0.65; };
@@ -279,13 +351,51 @@
     playMusic.__finaleAtmos = true;
   };
 
-  const memoryIds = /^(c18_souvenirs(?:_2|_3)?)$/;
-  const memoryKeep = /^(c18_souvenirs(?:_2|_3)?)/;
+  const memoryIds = /^c18_souvenirs_(?:2|3)$/;
+  const memoryKeep = memoryIds;
   const sourceIds = /^(c18_source|c18_source_\d+|c18_nebuleuse(?:_\d+)?)$/;
   const battleIds = /^(c17_assaut|c17_hylee_figee|c17_saidin|c17_bouclier|c17_choc|c17_tempete|c17_duo|c17_joute|c17_fuyards|c17_cri_alamma|c17_moisson|c17_vortex|c17_releves|c17_lutte)/;
   const blizzardIds = /^(c18_gardien|c18_bh_|c18_sceau|c18_medig|c18_choix_hylee|c18_reponse_hylee|c18_arcane_brule|c18_conduit|c18_dragon|c18_valurn_renvoi|c18_bh_dragon)/;
   const CUT_START = { c17_trois: 1, c18_avant_le_saut: 1 };
-  let lastId = '', hyleeForme = false;
+  let lastId = '', hyleeForme = false, prevAmb = '';
+
+  /* Changement de tenue de Hylee (souvenir de la Source : la jeune Hylee ; chute de Remerii : sa forme finale).
+     Seuls les sprites déjà présents dans le dépôt sont utilisés ; on anime la bascule, pas le fichier. */
+  const skinOf = (src) => (/hylee_finale_/.test(src) ? 'final' : /hylee_soft/.test(src) ? 'young' : 'present');
+  let lastSkin = '', lastShown = null;
+  const checkHyleeSwap = (id, final) => {
+    if (!/^c1[789]_/.test(id || '')) return;
+    const j = shadowJeu(); if (!j) return;
+    const box = j.querySelector('.sprites'); if (!box) return;
+    j.toggleAttribute('data-sv-red', reduced());
+    const img = box.querySelector('img.sprite.hylee:not(.svGhost)');
+    if (!img) { if (final) lastShown = null; return; }
+    const src = String(img.getAttribute('src') || '');
+    if (img.dataset.svSeen) { if (lastShown) lastShown.t = Date.now(); return; }
+    img.dataset.svSeen = '1';
+    const skin = skinOf(src);
+    const changed = !!lastSkin && lastSkin !== skin;
+    const recent = !!lastShown;
+    if (changed) {
+      img.classList.add('svSwapIn'); setTimeout(() => img.classList.remove('svSwapIn'), 1100);
+      if (recent && lastShown.src !== src) {
+        const g = document.createElement('img');
+        g.className = lastShown.cls.replace(/parle/g, '') + ' svGhost'; g.src = lastShown.src; g.alt = '';
+        box.appendChild(g); setTimeout(() => g.remove(), 950);
+      }
+      const h = host(); const halo = h && h.querySelector('.svFxHalo');
+      if (halo) {
+        const a = img.getBoundingClientRect(), b = j.getBoundingClientRect();
+        const s = Math.max(120, Math.min(a.height, b.height) * 0.7);
+        halo.style.width = halo.style.height = s + 'px';
+        halo.style.left = Math.round(a.left - b.left + a.width / 2) + 'px';
+        halo.style.top = Math.round(a.top - b.top + a.height * 0.42) + 'px';
+        fire(halo, 1150, Date.now());
+      }
+    }
+    lastSkin = skin;
+    lastShown = { src, cls: String(img.className).replace(/svSwapIn/g, ''), t: Date.now() };
+  };
 
   const applyScene = () => {
     wrapMusic();
@@ -295,6 +405,9 @@
     const entering = lastId !== id;
     lastId = id;
     host();
+    { const hh = findHost(); if (hh) hh.toggleAttribute('data-sv-red', reduced()); }
+    runPending();
+    checkHyleeSwap(id);
 
     const wantsFinale = !!(sc.chars && sc.chars.some((c) => Array.isArray(c) && String(c[1] || '').startsWith('hylee_finale_')));
     if (wantsFinale) {
@@ -313,8 +426,6 @@
     else if (entering && /^c18_reflet/.test(id)) play('emotionalShock', { label: 'Elle se voit' });
     else if (entering && /^c18_conduit/.test(id)) play('arcaneSurge');
     else if (entering && /^c18_remerii_tombe/.test(id)) play('deathFade');
-    else if (entering && memoryIds.test(id)) play('memory');
-    else if (entering && sourceIds.test(id)) play('memory');
 
     if (entering && CUT_START[id] && sc.music && sc.music !== 'music_silence') {
       sc.mfade = sc.mfade || 'cut';
@@ -330,6 +441,13 @@
       else if (/^c18_conduit/.test(id)) amb = 'arcaneSurge';
       else amb = '';
     }
+    const wasMem = prevAmb === 'memory' || prevAmb === 'source';
+    const isMem = amb === 'memory' || amb === 'source';
+    if (entering) {
+      if (!wasMem && isMem) schedule(amb === 'source' ? 'sourceIn' : 'memoryIn');
+      else if (wasMem && !isMem) schedule('memoryOut');
+      prevAmb = amb;
+    }
     if (amb === 'source') setAmbiance('source');
     else setAmbiance(amb || '');
 
@@ -344,6 +462,9 @@
     const wrapped = function () {
       const r = prev.apply(this, arguments);
       try { applyScene(); } catch (e) { console.warn('[finale-atmos]', e); }
+      /* l’interface met à jour .jeu et les sprites ~30 ms après le moteur */
+      setTimeout(() => { try { applyScene(); } catch (_e) {} }, 90);
+      setTimeout(() => { try { checkHyleeSwap(state.scene, true); } catch (_e) {} }, 320);
       return r;
     };
     wrapped.__finaleAtmosApply = true;
@@ -371,8 +492,18 @@
       t = setTimeout(() => { try { applyScene(); } catch (_e) {} }, 40);
     }).observe(ecran, { childList: true, subtree: false });
   };
+  const observeShadow = () => {
+    const r = shadowRoot(); const ec = r && r.querySelector('#ecran');
+    if (!ec || ec.__svFxObs) return;
+    ec.__svFxObs = true;
+    let t = 0;
+    const re = () => { clearTimeout(t); t = setTimeout(() => { try { applyScene(); } catch (_e) {} }, 30); };
+    new MutationObserver(re).observe(ec, { childList: true });
+  };
   setTimeout(observe, 60);
   setTimeout(observe, 400);
+  [100, 600, 1500, 3500].forEach((ms) => setTimeout(observeShadow, ms));
+  setInterval(() => { if (!document.hidden) observeShadow(); }, 2500);
 
   window.SylviniaFinaleAtmos = { play, setAmbiance, clear, apply: applyScene };
 })();

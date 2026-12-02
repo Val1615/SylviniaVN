@@ -1,5 +1,16 @@
 # Journal · Final du Tome I
 
+## v0.444 (branche `feat/souvenirs-bhaal-v0444`)
+
+Entrée et sortie des souvenirs, tenues de Hylee, et duel de Bhaal en brisage du quatrième mur.
+
+- Cause des oublis des v0.441 et v0.442 : les calques d’ambiance et les effets de Bhaal étaient montés sur `#stage`, qui reste caché ; l’interface visible vit dans le shadow DOM de la Bibliothèque astrale. Calques, styles et effets sont maintenant montés dans ce shadow DOM (et sur `#stage` seulement pendant un QTE).
+- Souvenirs : iris sombre et anneau de lumière à l’entrée, flash et carton « Souvenir » / « Souvenir · La Source » ; à la sortie, iris chaud, anneau doré et carton « Retour au présent ». Expression corrigée : les scènes `c18_souvenirs` et `c18_souvenirs_fin` (au présent) ne sont plus traitées comme des souvenirs.
+- Hylee : fondu lumineux avec halo et sprite fantôme lors du changement de tenue. Sprites existants uniquement : `hylee_soft` (jeune Hylee, souvenir de la Source) ↔ `hylee2_determined`, et `hylee_finale_*` à la chute de Remerii. Le souvenir de Tia et Amanea n’a pas de sprite de Hylee : images clés seules.
+- Bhaal (S08) : pendant le duel, interface en haut à droite et nom du lieu masqués (un coin en haut à droite les révèle 3,4 s au toucher ou au survol ; Échap ouvre toujours le menu), tremblement continu du HUD, boîtes de combat et plaque de nom décalées. À chaque coup de Bhaal (QTE et attaques au tour) : zoom soudain de l’image clé, secousse brutale de toute l’interface, flash rouge, son d’impact. Le sceau de QTE ne bouge jamais.
+- Niveaux : « intense » complet, « doux » atténué (amplitudes réduites), « réduit » (`prefers-reduced-motion` ou réglage de l’interface) sans zoom ni secousse, seulement un flash doux. Tout est restauré après le duel, une défaite et « Réessayer ».
+- Animations en `translate` / `rotate` / `scale` / `opacity` uniquement (pas de reflow), compatibles avec les mouvements de caméra existants.
+
 ## v0.443 (branche `feat/tests-duels-v0443`)
 
 Passe de tests des routes finales, correction des anomalies reproductibles, et équilibrage des duels S04–S08.

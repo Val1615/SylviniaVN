@@ -264,7 +264,7 @@
   }
 
   const update = document.querySelector('.menuUpdateBubble');
-  if (update) update.textContent = 'Mise à jour · v0.443 · Duels et équilibrage';
+  if (update) update.textContent = 'Mise à jour · v0.444 · Souvenirs et Bhaal';
 
   window.SylviniaFinaleCinema = {
     src: SRC,

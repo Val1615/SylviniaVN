@@ -377,7 +377,28 @@
 .jeu.fd-qte .choix .ch{animation:fdPulse 1s ease-in-out infinite;box-shadow:0 0 0 2px rgba(255,190,120,.8),0 0 22px rgba(255,120,40,.55)}
 @keyframes fdShake{10%,90%{transform:translate3d(-2px,0,0)}20%,80%{transform:translate3d(4px,1px,0)}30%,50%,70%{transform:translate3d(-7px,-1px,0)}40%,60%{transform:translate3d(7px,1px,0)}}
 @keyframes fdFlash{0%{background:rgba(255,80,40,.35)}100%{}}
-@keyframes fdPulse{50%{transform:scale(1.03)}}`;
+@keyframes fdPulse{50%{transform:scale(1.03)}}
+/* ── Bhaal : brisage du 4e mur (translate/rotate/scale/opacity uniquement : pas de reflow) ── */
+.jeu.fdb .jeu-hud,.jeu.fdb .jeu-lieu{transition:opacity .45s ease}
+.jeu.fdb:not(.peek) .jeu-hud,.jeu.fdb:not(.peek) .jeu-lieu{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .45s ease,visibility 0s .45s}
+.jeu.fdb .dlg-outils,.jeu.fdb .dlg .orn,.jeu.fdb .dlg .prog{opacity:0;pointer-events:none}
+.jeu.fdb .combat-hud{animation:fdbT1 .67s linear infinite}
+.jeu.fdb .dlg-zone{animation:fdbT2 .91s linear infinite}
+.jeu.fdb .sprites{animation:fdbT3 1.3s linear infinite}
+.jeu.fdb[data-fdb-int=reduit] .combat-hud,.jeu.fdb[data-fdb-int=reduit] .dlg-zone,.jeu.fdb[data-fdb-int=reduit] .sprites,.jeu.fdb-paused .combat-hud,.jeu.fdb-paused .dlg-zone,.jeu.fdb-paused .sprites{animation:none}
+.jeu.fdb[data-fdb-int=doux] .combat-hud{animation-duration:1.1s}
+.jeu.fdb .combat-hud .combatBox:nth-child(1){translate:calc(var(--fdb-push,0) * -5px) calc(var(--fdb-push,0) * 2px);rotate:calc(var(--fdb-push,0) * -.9deg)}
+.jeu.fdb .combat-hud .combatBox:nth-child(2){translate:calc(var(--fdb-push,0) * 4px) calc(var(--fdb-push,0) * -4px);rotate:calc(var(--fdb-push,0) * .7deg)}
+.jeu.fdb .combat-hud .combatBox:nth-child(3){translate:calc(var(--fdb-push,0) * -2px) calc(var(--fdb-push,0) * 5px);rotate:calc(var(--fdb-push,0) * -.5deg)}
+.jeu.fdb .dlg-zone .plaque-nom{translate:calc(var(--fdb-push,0) * 6px) calc(var(--fdb-push,0) * -3px);rotate:calc(var(--fdb-push,0) * .8deg)}
+.jeu.fdb[data-fdb="2"]::after,.jeu.fdb[data-fdb="3"]::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:5;opacity:.6;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 450' preserveAspectRatio='none'%3E%3Cpath d='M520 0 L492 90 L534 150 L470 230 L512 310 L452 450' fill='none' stroke='%23e8dcc8' stroke-width='1.4' stroke-opacity='.65'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+.jeu .fdbCorner{position:absolute;top:0;right:0;width:104px;height:84px;z-index:60;pointer-events:auto}
+.jeu .fdbFlash{position:absolute;inset:0;z-index:9;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 45%,rgba(255,70,40,.0),rgba(150,10,10,.55) 100%)}
+.fdBhaalLine{position:absolute;left:50%;top:22%;transform:translate(-50%,-8px);opacity:0;z-index:14;pointer-events:none;max-width:70%;padding:10px 18px;border:1px solid rgba(232,220,200,.55);border-radius:6px;background:rgba(10,4,6,.7);color:#f1e6d4;font-style:italic;letter-spacing:.04em;text-align:center}
+.fdBhaalLine.on{opacity:1;transform:translate(-50%,0);transition:opacity .35s ease,transform .35s ease}
+@keyframes fdbT1{0%{translate:0 0}14%{translate:calc(var(--fdb-a,1px) * -1) calc(var(--fdb-a,1px) * .6)}29%{translate:calc(var(--fdb-a,1px) * .8) calc(var(--fdb-a,1px) * -.8)}43%{translate:calc(var(--fdb-a,1px) * -.5) calc(var(--fdb-a,1px) * -.4)}57%{translate:calc(var(--fdb-a,1px) * 1) calc(var(--fdb-a,1px) * .5)}71%{translate:calc(var(--fdb-a,1px) * -.7) calc(var(--fdb-a,1px) * .9)}86%{translate:calc(var(--fdb-a,1px) * .4) calc(var(--fdb-a,1px) * -.6)}100%{translate:0 0}}
+@keyframes fdbT2{0%{translate:0 0;rotate:0deg}20%{translate:calc(var(--fdb-a,1px) * .7) calc(var(--fdb-a,1px) * -.5);rotate:.12deg}40%{translate:calc(var(--fdb-a,1px) * -.9) calc(var(--fdb-a,1px) * .4);rotate:-.14deg}60%{translate:calc(var(--fdb-a,1px) * .5) calc(var(--fdb-a,1px) * .8);rotate:.1deg}80%{translate:calc(var(--fdb-a,1px) * -.4) calc(var(--fdb-a,1px) * -.7);rotate:-.08deg}100%{translate:0 0;rotate:0deg}}
+@keyframes fdbT3{0%{translate:0 0}25%{translate:calc(var(--fdb-a,1px) * .5) calc(var(--fdb-a,1px) * .3)}50%{translate:calc(var(--fdb-a,1px) * -.5) calc(var(--fdb-a,1px) * -.2)}75%{translate:calc(var(--fdb-a,1px) * .3) calc(var(--fdb-a,1px) * -.4)}100%{translate:0 0}}`;
   const LIGHT_CSS = `#stage.fdShake .bg{animation:fdShakeL .45s}@keyframes fdShakeL{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}`;
 
   const injectShadow = () => {
@@ -611,6 +632,7 @@
     const total = wait ? arm + windowMs + 400 : durationOf(sc);
     qte = { id, sc, total, left: total, delay: wait ? 400 : 700, t: 0, wait, arm, window: windowMs, inputAt: Date.now() + (wait ? 450 : 700), opened: false };
     mountQteLayer(sc, id);
+    if (!wait && /^s08$/.test(sc.fduel || '') && BLOW_MID_QTE.test(id)) setTimeout(() => { if (qte && qte.id === id && state.scene === id) { try { fdbBlow(0.8); } catch (_e) {} } }, 1500);
     let lastTick = Date.now();
     const tick = () => {
       if (!qte || state.scene !== id) { stopQte(); return; }
@@ -1566,7 +1588,102 @@
     if (/^c18_choix_hylee|^c18_reponse_hylee|^c18_souvenir_lien|^c18_bh_/.test(id)) return 3;
     return 0;
   };
+  /* ───── Bhaal : brisage du 4e mur ─────
+     La scène visible vit dans le shadow DOM de la Bibliothèque astrale (jeu()) ; #stage n’est visible que pendant un QTE (ba-passe).
+     Tout est en translate / rotate / scale / opacity (WAAPI) : pas de reflow, et le sceau du QTE n’est jamais déplacé. */
+  const BLOW_ON_ENTER = /^(c18_bh_blizzard_r|c18_bh_avant_tour_qte|c18_sceau|c18_sceau_3|c18_medig_qte|c18_dragon_5|c18_bh_dragon_r|c18_valurn_renvoi|c18_arcane_brule|c18_bh_gameover_(?:blizzard|bhaal|sync))$/;
+  const BLOW_MID_QTE = /^(c18_bh_blizzard_qte|c18_sceau_qte|c18_bh_charge_qte|c18_bh_dragon_qte)$/;
+  const FDB_AMP = { 1: 0.9, 2: 1.5, 3: 2.3, 4: 1.1, 5: 2.6 };
+  const FDB_PUSH = { 1: 0.3, 2: 0.8, 3: 1, 4: 0.4, 5: 1 };
+  let fdbAnims = [], fdbPeekT = 0, fdbBlowT = 0;
+  const fdbPhase = (id) => { const sc = (typeof S !== 'undefined' && S[id]) || {}; if (sc.fgameover) return 0; return bhaalPhase(id); };
+  const fdbCancel = () => { fdbAnims.forEach((a) => { try { a.cancel(); } catch (_e) {} }); fdbAnims = []; };
+  const fdbOff = (j) => {
+    j.classList.remove('fdb', 'peek', 'fdb-paused'); delete j.dataset.fdb; delete j.dataset.fdbInt;
+    j.style.removeProperty('--fdb-a'); j.style.removeProperty('--fdb-push');
+    const c = j.querySelector('.fdbCorner'); if (c) c.remove();
+    const f = j.querySelector('.fdbFlash'); if (f) f.remove();
+    clearTimeout(fdbPeekT); fdbCancel();
+  };
+  const fdbCorner = (j) => {
+    if (j.querySelector('.fdbCorner')) return;
+    const c = document.createElement('div'); c.className = 'fdbCorner'; c.setAttribute('aria-hidden', 'true');
+    const peek = () => { j.classList.add('peek'); clearTimeout(fdbPeekT); fdbPeekT = setTimeout(() => j.classList.remove('peek'), 3400); };
+    c.addEventListener('pointerenter', peek);
+    c.addEventListener('pointerdown', (ev) => { ev.stopPropagation(); peek(); });
+    c.addEventListener('click', (ev) => ev.stopPropagation());
+    j.appendChild(c);
+  };
+  const fdbSync = (id) => {
+    const j = jeu(); if (!j) return;
+    const ph = fdbPhase(id);
+    if (!ph) { if (j.classList.contains('fdb')) fdbOff(j); return; }
+    const it = intensity(); const k = it === 'intense' ? 1 : it === 'doux' ? 0.45 : 0;
+    j.classList.add('fdb'); j.dataset.fdb = String(ph); j.dataset.fdbInt = it;
+    j.style.setProperty('--fdb-a', ((FDB_AMP[ph] || 1) * k).toFixed(2) + 'px');
+    j.style.setProperty('--fdb-push', ((FDB_PUSH[ph] || 0) * (it === 'reduit' ? 0 : it === 'doux' ? 0.5 : 1)).toFixed(2));
+    fdbCorner(j);
+    const couche = BibliothequeAstrale.racine.querySelector('#couche');
+    j.classList.toggle('fdb-paused', !!(couche && couche.classList.contains('ouverte')));
+  };
+  /* L’interface reconstruit .jeu (et réécrit ses enfants) ~30 ms après le moteur : on resynchronise juste après. */
+  let fdbWatch = null;
+  const fdbLater = () => {
+    [90, 320].forEach((ms) => setTimeout(() => { try { fdbSync(state.scene); } catch (_e) {} }, ms));
+    try {
+      const ec = window.BibliothequeAstrale && BibliothequeAstrale.racine && BibliothequeAstrale.racine.querySelector('#ecran');
+      if (ec && ec !== fdbWatch) {
+        fdbWatch = ec;
+        new MutationObserver(() => { try { fdbSync(state.scene); } catch (_e) {} }).observe(ec, { childList: true });
+        const co = BibliothequeAstrale.racine.querySelector('#couche');
+        if (co) new MutationObserver(() => { try { fdbSync(state.scene); } catch (_e) {} }).observe(co, { attributes: true, attributeFilter: ['class'] });
+      }
+    } catch (_e) {}
+  };
+  const fdbBlow = (strength = 1) => {
+    const it = intensity();
+    sfx('impact'); setTimeout(() => sfx('hit'), 70);
+    const k = it === 'intense' ? 1 : it === 'doux' ? 0.4 : 0;
+    const passe = document.body.classList.contains('ba-passe');
+    const j = jeu(); let bg = null, movers = [];
+    if (passe || !j) {
+      const st = document.getElementById('stage'); if (!st) return;
+      bg = st.querySelector('.bg, #bg');
+      movers = [...st.children].filter((c) => c !== bg && c.id !== 'fdStageQteLayer' && c.id !== 'svFinaleFx' && !c.classList.contains('fdFx') && !c.classList.contains('bg'));
+    } else {
+      bg = j.querySelector('.jeu-bg');
+      movers = ['.combat-hud', '.dlg-zone', '.jeu-hud', '.jeu-lieu', '.sprites'].map((s) => j.querySelector(s)).filter(Boolean);
+    }
+    fdbCancel();
+    const add = (el, kf, opt) => { if (el && el.animate) { try { fdbAnims.push(el.animate(kf, opt)); } catch (_e) {} } };
+    const fl = j && !passe ? (j.querySelector('.fdbFlash') || (() => { const d = document.createElement('div'); d.className = 'fdbFlash'; j.appendChild(d); return d; })()) : null;
+    if (fl) add(fl, [{ opacity: 0 }, { opacity: it === 'reduit' ? 0.35 : 0.9, offset: 0.1 }, { opacity: 0 }], { duration: it === 'reduit' ? 700 : 520, easing: 'ease-out' });
+    if (!k) return;
+    const z = 1 + 0.26 * strength * k;
+    if (bg) {
+      bg.style.transformOrigin = '50% 40%';
+      add(bg, [{ scale: 1 }, { scale: z, offset: 0.12 }, { scale: 1 + (z - 1) * 0.5, offset: 0.34 }, { scale: 1 }], { duration: 540, easing: 'cubic-bezier(.16,.9,.3,1)' });
+    }
+    if (j && !passe) j.querySelectorAll('.sprites img[class*="bhaal"]').forEach((im) => add(im, [{ scale: 1 }, { scale: 1 + 0.2 * strength * k, offset: 0.12 }, { scale: 1 }], { duration: 540, easing: 'cubic-bezier(.16,.9,.3,1)' }));
+    movers.forEach((el, n) => {
+      const sg = n % 2 ? -1 : 1;
+      const dx = sg * (11 + (n * 3) % 7) * k * strength, dy = -sg * (6 + n * 2) * k * strength, r = sg * 0.9 * k * strength;
+      add(el, [
+        { translate: '0 0', rotate: '0deg' },
+        { translate: dx + 'px ' + dy + 'px', rotate: r + 'deg', offset: 0.1 },
+        { translate: (-dx * 0.8) + 'px ' + (-dy * 0.6) + 'px', rotate: (-r * 0.7) + 'deg', offset: 0.28 },
+        { translate: (dx * 0.4) + 'px ' + (dy * 0.5) + 'px', rotate: (r * 0.3) + 'deg', offset: 0.48 },
+        { translate: (-dx * 0.2) + 'px 0px', rotate: '0deg', offset: 0.7 },
+        { translate: '0 0', rotate: '0deg' },
+      ], { duration: 500, easing: 'ease-out' });
+    });
+    clearTimeout(fdbBlowT);
+    fdbBlowT = setTimeout(() => { if (bg) bg.style.transformOrigin = ''; }, 640);
+  };
+
   const applyBhaal = (id, entering) => {
+    try { fdbSync(id); } catch (_e) {}
+    if (entering && BLOW_ON_ENTER.test(id)) setTimeout(() => { if (state.scene === id) { try { fdbBlow(1); } catch (_e) {} } }, 280);
     const stg = document.getElementById('stage'); if (!stg) return;
     const ph = bhaalPhase(id);
     stg.dataset.fdBhaal = ph ? String(ph) : '';
@@ -1579,10 +1696,11 @@
     if (entering && ph === 3) {
       const sc = S[id] || {};
       const voice = (sc.voices || []).find((v) => /bhaal/i.test(String(v && v[1] || '')));
-      if (voice && voice[0] && !document.getElementById('fdBhaalLine')) {
+      const vHost = (!document.body.classList.contains('ba-passe') && jeu()) || stg;
+      if (voice && voice[0] && !vHost.querySelector('.fdBhaalLine')) {
         const line = document.createElement('div');
         line.id = 'fdBhaalLine'; line.className = 'fdBhaalLine'; line.textContent = String(voice[0]).replace(/<[^>]+>/g, '');
-        stg.appendChild(line);
+        vHost.appendChild(line);
         setTimeout(() => { if (line.parentNode) line.classList.add('on'); }, 200);
         setTimeout(() => { if (line.parentNode) line.remove(); }, 4200);
       }
@@ -1607,11 +1725,12 @@
       // Sortie vraie, ou parenthèse : on ne détruit la session que hors parenthèse et hors duel.
       if (sess && sess.paren && !sc.fgameover) {
         stage.classList.add('combatMode'); stage.classList.add('fdInterlude'); stage.classList.remove('fdActive');
-        applyBhaal(id, lastScene !== id);
+        applyBhaal(id, lastScene !== id); fdbLater();
         const st = document.getElementById('stats'); if (st) st.innerHTML = '';
         lastScene = id; return;
       }
       stage.classList.remove('fdActive', 'fdBhaal'); stage.dataset.fdBhaal = '';
+      try { fdbSync(id); fdbLater(); } catch (_e) {}
       last = { key: '', vals: null }; leaveFx();
       const it = sc && interludeOf(id, lastScene);
       stage.classList.toggle('fdInterlude', !!it);
@@ -1653,6 +1772,7 @@
     last = { key: id, vals: v };
     setFx(sc, id, entering, v);
     applyBhaal(id, entering);
+    fdbLater();
     lastScene = id;
     if (sc.fqte) startQte(sc, id);
   };
