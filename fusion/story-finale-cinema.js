@@ -264,7 +264,7 @@
   }
 
   const update = document.querySelector('.menuUpdateBubble');
-  if (update) update.textContent = 'Mise à jour · v0.444 · Souvenirs et Bhaal';
+  if (update) update.textContent = 'Mise à jour · v0.445 · Chargement et Bhaal';
 
   window.SylviniaFinaleCinema = {
     src: SRC,

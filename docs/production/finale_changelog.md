@@ -1,5 +1,13 @@
 # Journal · Final du Tome I
 
+## v0.445 (branche `feat/chargement-bhaal-v0445`)
+
+Transition de Hylee corrigée, destruction visible de l’interface par Bhaal, écran de chargement du final.
+
+- Hylee : la transition (fondu lumineux, halo, carton « Une autre Hylee ») ne concerne plus que son dernier sprite, aux cheveux blancs (`hylee_finale_*`), à sa première apparition (`c18_remerii_tombe`). Si un sprite de Hylee était affiché plus tôt dans le combat, il s’efface en fantôme vers le nouveau. La jeune Hylee des souvenirs (`hylee_soft`) et le retour au présent n’animent plus rien. Les souvenirs gardent leurs images clés et leurs sprites actuels, rien n’est ajouté.
+- Bhaal : à son arrivée (`c18_gardien`), l’interface reste visible 0,7 s puis éclate : fissures lumineuses, secousse, flash, son d’éclats synthétisé, puis les fragments (clones découpés en polygones) tombent en tournant. À la fin du duel, après une défaite et au retour, les éclats reviennent et l’interface se reconstitue. Intensité « doux » : moitié moins d’éclats ; « réduit » : simple fondu et flash doux. Animations en `translate` / `rotate` / `opacity`, sans reflow.
+- Écran de chargement (`fusion/story-finale-preload.js`) à l’entrée des Chapitres XVII, XVIII et de l’Épilogue, y compris à la reprise d’une sauvegarde : il apparaît seulement si le chargement dure (au-delà de 0,3 s), préfigure le livre qui s’ouvre, affiche une progression, charge et décode les fonds, sprites et la première musique des 8 premières scènes, avec un plafond de 10 s et 12 s par fichier. Bouton « Passer » et Échap. Le reste du chapitre est ensuite récupéré en arrière-plan à basse priorité (arrêté sur économie de données, réseau mobile ou lent). L’audio n’est pas touché. Désactivation : `?nopreload=1`.
+
 ## v0.444 (branche `feat/souvenirs-bhaal-v0444`)
 
 Entrée et sortie des souvenirs, tenues de Hylee, et duel de Bhaal en brisage du quatrième mur.
