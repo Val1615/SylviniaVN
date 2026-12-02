@@ -1,5 +1,15 @@
 # Journal · Final du Tome I
 
+## v0.452 (branche `perf/fluidite-d`) · Projet Fluidité, étape D
+
+Optimisation de la surcouche Bibliothèque astrale, même architecture (moteur → interface classique → adaptateur → Bibliothèque), même apparence. Détail et mesures : `docs/production/performance_optimization.md`.
+
+- Fin de la boucle qui relançait la synchronisation ≈ 33 fois par seconde sans changement : mutations classées par catégorie, observateur élargi aux jauges et aux textes réécrits sur place, contrôle léger par empreinte toutes les 400 ms (coût de la synchro 15 à 37 → moins de 1 ms par seconde).
+- Globales du moteur lues par des lecteurs compilés une fois, plus d'`eval` à chaque lecture.
+- Frappe de la Bibliothèque : seul le paragraphe en cours est modifié (mêmes vitesse, instantané, auto, choix, pagination, journal).
+- Frappe de l'interface classique masquée sans réécriture ni défilement à chaque tick ; texte des combats plus relancé pendant la frappe du moteur.
+- Bris de `c18_sceau_2` : ≈ 66 → 30 mises en page par seconde. Captures de la Bibliothèque identiques au pixel près ; bascule Classique / Bibliothèque vérifiée dans les deux sens.
+
 ## v0.451 (branche `perf/fluidite-c`) · Projet Fluidité, étape C
 
 Effets, rendu et QTE, sans changement de règles, de durées ni d’images. Détail et mesures : `docs/production/performance_optimization.md`.

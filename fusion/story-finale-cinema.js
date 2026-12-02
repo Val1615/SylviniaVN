@@ -275,7 +275,7 @@
   }
 
   const update = document.querySelector('.menuUpdateBubble');
-  if (update) update.textContent = 'Mise à jour · v0.451 · Projet Fluidité · effets, rendu et réflexes';
+  if (update) update.textContent = 'Mise à jour · v0.452 · Projet Fluidité · surcouche allégée';
 
   window.SylviniaFinaleCinema = {
     src: SRC,

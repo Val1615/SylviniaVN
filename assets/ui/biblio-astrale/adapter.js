@@ -24,8 +24,11 @@ const IMG = (f) => BASE + "img/" + f;
 const VID = { intro: "assets/video/intro/lv_0_20260814181240.mp4", ouverture: "assets/video/title_intro_banner.mp4", titre: "assets/video/video_title.mp4", ca: "chronique-alternative/assets/menu/chroniques-alternatives.mp4" };
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 // accès aux liaisons globales du moteur (déclarations de premier niveau partagées entre scripts classiques)
-const fn = (n) => { try { const f = (0, eval)(n); return typeof f === "function" ? f : null; } catch { return null; } };
-const val = (n, d) => { try { const v = (0, eval)(n); return v === undefined ? d : v; } catch { return d; } };
+// v0.452 : un lecteur compilé une fois par nom (portée globale, voit les let/const de premier niveau) remplace l’eval à chaque lecture
+const LECTEURS = new Map();
+const lecteur = (n) => { let g = LECTEURS.get(n); if (!g) { g = /^[A-Za-z_$][\w$]*$/.test(n) ? new Function(`return ${n};`) : () => (0, eval)(n); LECTEURS.set(n, g); } return g; };
+const fn = (n) => { try { const f = lecteur(n)(); return typeof f === "function" ? f : null; } catch { return null; } };
+const val = (n, d) => { try { const v = lecteur(n)(); return v === undefined ? d : v; } catch { return d; } };
 const ST = () => val("state", {}) || {};
 const setState = (o) => { window.__baNouvelEtat = o; (0, eval)("state = window.__baNouvelEtat"); delete window.__baNouvelEtat; };
 const setGlobal = (n, f) => { window.__baF = f; try { (0, eval)(`${n} = window.__baF`); } catch {} try { window[n] = f; } catch {} delete window.__baF; };
@@ -575,12 +578,14 @@ function moteurPasse() {
   if (mondeLibreActif()) return false; // géré à part via ba-monde
   const g = document.getElementById("game"); if (!g || g.classList.contains("hidden")) return false;
   // QTE réellement affiché (couche non vide) — ne pas se fier seul aux classes body qui peuvent rester collées
-  const couche = document.querySelector("#stage [class*='QteLayer']:not(.hidden), #gameCard [class*='QteLayer']:not(.hidden)");
+  // v0.452 : #stage est dans #gameCard : même résultat, mais la recherche reste dans la carte au lieu de parcourir tout le document
+  const carte = document.getElementById("gameCard");
+  const couche = carte ? carte.querySelector("[class*='QteLayer']:not(.hidden)") : document.querySelector("#stage [class*='QteLayer']:not(.hidden), #gameCard [class*='QteLayer']:not(.hidden)");
   if (couche && couche.childElementCount) return true;
   if (document.querySelector("#combatTransition.active")) return true;
   return false;
 }
-function syncCouches() {
+function syncCouches(depuisMaj) {
   if (!actif()) { document.body.classList.remove("ba-passe", "ba-monde"); return; }
   const monde = mondeLibreActif();
   const passe = !monde && moteurPasse();
@@ -594,7 +599,8 @@ function syncCouches() {
       document.getElementById("gameCard")?.classList.remove("x12iQteMode", "x12iQteModeV250");
     } finally { queueMicrotask(() => { syncCouches._cleanQte = false; }); }
   }
-  if (!monde && !passe && PB.dataset.ecran === "jeu") planifierMaj();
+  // v0.452 : appelé depuis majJeu, ne pas replanifier majJeu (c’était une boucle auto-entretenue d’environ 33 passes/s)
+  if (!depuisMaj && !monde && !passe && PB.dataset.ecran === "jeu") planifierMaj();
 }
 // Le moteur (typewriter « trailer ») vide puis réécrit #text caractère par caractère : relire son DOM en
 // cours de frappe donne un fragment (« Naïah tourne autour d ») et relance notre propre frappe en boucle.
@@ -689,21 +695,41 @@ function majHud(el, html) {
   el.innerHTML = html; el.dataset.hudKey = key;
 }
 let majT = 0;
-function planifierMaj() { if (!actif()) return; clearTimeout(majT); majT = setTimeout(() => { if (PB.dataset.ecran === "jeu") majJeu(); }, 30); }
+// v0.452 : regroupement : une passe au plus toutes les 30 ms ; une rafale de mutations n’en repousse plus l’exécution
+function planifierMaj() { if (!actif() || majT) return; majT = setTimeout(() => { majT = 0; if (PB.dataset.ecran === "jeu") majJeu(); }, 30); }
+const compter = (k) => { const P = window.SylviniaPerf; if (P && P.on) P.count(k); };
+// Empreinte légère de tout ce que lireMoteur() exploite : si elle n’a pas bougé, la scène affichée est déjà à jour.
+const IDENT = new WeakMap(); let identN = 0;
+const ident = (o) => { if (!o || (typeof o !== "object" && typeof o !== "function")) return 0; let k = IDENT.get(o); if (!k) { k = ++identN; IDENT.set(o, k); } return k; };
+function empreinte() {
+  const s0 = ST(), id = s0.scene || "", st = document.getElementById("stage"), bg = document.getElementById("bg"), tx = document.getElementById("text"), chx = document.getElementById("choices");
+  const combat = !!(st && st.classList.contains("combatMode")), inter = !!(st && st.classList.contains("fdInterlude"));
+  let e = id + "\u241f" + ident(S_()[id]) + "\u241f" + (s0.devMode ? 1 : 0) + "\u241f" + (document.getElementById("game")?.className || "") + "\u241f" + (bg ? bg.style.backgroundImage + "\u241e" + bg.className : "") + "\u241f" + (st ? st.className : "");
+  if (st) for (const v of st.getElementsByTagName("video")) e += "\u241fv" + ident(v) + (v.getAttribute("src") || "") + (v.currentSrc || "") + v.style.display + (v.getAttribute("aria-hidden") || "") + (v.closest(".hidden") ? 1 : 0);
+  for (const im of document.querySelectorAll("#chars img")) e += "\u241fc" + (im.getAttribute("src") || "") + "\u241e" + im.style.display + "\u241e" + im.className;
+  e += "\u241f" + (document.getElementById("speaker")?.textContent || "") + "\u241f" + (document.getElementById("sceneTitle")?.textContent || "") + "\u241f" + (document.getElementById("sceneSub")?.textContent || "");
+  e += "\u241f" + (tx ? tx.childElementCount + "\u241e" + tx.textContent : "") + "\u241f" + TXT.html.length;
+  if (chx) { e += "\u241fk" + chx.className + (chx.hidden ? 1 : 0); for (const b of chx.getElementsByTagName("button")) e += "\u241fb" + ident(b) + b.className + (b.disabled ? 1 : 0) + (b.hidden ? 1 : 0) + b.style.display + "\u241e" + b.textContent; }
+  if (combat || inter) e += "\u241fh" + (document.getElementById("stats")?.innerHTML || "");
+  return e;
+}
 /* v0.449 (Projet Fluidité) : la synchronisation est chronométrée et comptée quand le moniteur de performances est ouvert (coût nul sinon). */
 function majJeu(force) {
   const P = window.SylviniaPerf; if (!P || !P.on) return majJeuCoeur(force);
   const t0 = performance.now(); try { return majJeuCoeur(force); } finally { P.add("adapter.majJeu", performance.now() - t0); }
 }
 function majJeuCoeur(force) {
-  syncCouches(); if (document.body.classList.contains("ba-monde") || document.body.classList.contains("ba-passe")) return;
+  syncCouches(true); if (document.body.classList.contains("ba-monde") || document.body.classList.contains("ba-passe")) return;
   const g = document.getElementById("game"); if (g && g.classList.contains("hidden") && !force) return;
+  hookTexte();
+  const emp = empreinte();
+  if (J && J.emp === emp && !force && $(".jeu")) { compter("adapter.maj.inchangee"); return; }
   const M = lireMoteur(); const s = M.s; const ch = CHAP[CH_OF(M.id)] || D.chapters[0] || { label: "", title: "" };
   // clé de remontage : ni la jauge/chrono du HUD, ni les chiffres du texte (décompte) ne relancent la page
   const cle = M.id + "|" + (M.combat ? normTxt(M.text).replace(/\d+([.,]\d+)?\s*s?\b/g, "#").length : M.text.length) + "|" + M.choix.map((c) => c.label + (c.verrou ? "!" : "")).join("/") + "|" + (M.cont ? 1 : 0) + "|" + (M.combat ? 1 : 0);
   const intime = estIntime(M.id, s); PB.classList.toggle("intime", intime);
   if (J && J.cle === cle && !force && $(".jeu")) {
-    J.M = M; // boutons du moteur frais (le moteur peut re-rendre #choices sans changer les libellés)
+    J.M = M; J.emp = emp; compter("adapter.maj.legere"); // boutons du moteur frais (le moteur peut re-rendre #choices sans changer les libellés)
     const hudEl = $(".combat-hud"); if (hudEl && hudEl.innerHTML !== M.hud) { hudEl.hidden = !M.hud; majHud(hudEl, M.hud); }
     if (M.combat && J.plein && J.pages.join("\n") !== M.text) { J.pages = [M.text]; const el = $(".dlg-texte"); if (el) el.innerHTML = M.text.split("\n").map((l) => `<span class="para">${esc(l)}</span>`).join(""); }
     majSprites(M.chars, J.parleur || M.speaker); majDevScene(); return;
@@ -711,7 +737,7 @@ function majJeuCoeur(force) {
   const memeFond = J && $(".jeu") && J.M.bg === M.bg && J.M.video === M.video;
   // combat : une seule page défilante (pas de pagination qui coupe la consigne d’un tour chronométré)
   const pages = M.combat ? [M.text] : pagesDe(M.text);
-  const prev = J; J = { id: M.id, M, s, pages, p: 0, plein: false, auto: prev ? prev.auto : false, cle, chrono: M.combat && chronoActif(M.hud) };
+  const prev = J; J = { id: M.id, M, s, pages, p: 0, plein: false, auto: prev ? prev.auto : false, cle, emp, chrono: M.combat && chronoActif(M.hud) }; compter("adapter.maj.complete");
   if (!memeFond) {
     fond(); particules(intime ? 34 : 18);
     monter(`<section class="jeu ${M.zoom ? "zoom" : ""} ${M.combat ? "combat" : ""}">
@@ -766,9 +792,8 @@ function majDevScene() {
     badge.addEventListener("click", (ev) => { ev.stopPropagation(); actions["dev-copier"]?.(); });
     host.appendChild(badge);
   }
-  badge.hidden = false;
-  badge.dataset.sceneCode = id;
-  badge.innerHTML = `DEV · <b>${esc(id)}</b>`;
+  if (badge.hidden) badge.hidden = false;
+  if (badge.dataset.sceneCode !== id || !badge.firstChild) { badge.dataset.sceneCode = id; badge.innerHTML = `DEV · <b>${esc(id)}</b>`; }
 }
 const cleNom = (x) => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[\s·,(]+/)[0];
 function majSprites(chars, parleur) {
@@ -819,9 +844,13 @@ function afficherPage(direct) {
   if (direct || PB.classList.contains("reduit") || G.reg.vitesse >= 100) return fini();
   const total = txt.length; let n = 0; const cps = 18 + G.reg.vitesse * 1.4;
   el.innerHTML = html; const spans = $$(".para", el);
-  spans.forEach((sp) => (sp.textContent = ""));
-  typeT = setInterval(() => { n += Math.max(1, Math.round(cps / 30)); let reste = n;
-    spans.forEach((sp, i) => { const L = lignes[i].length; sp.textContent = lignes[i].slice(0, Math.max(0, Math.min(L, reste))); reste -= L; });
+  // v0.452 : même progression, mais seul le nœud texte du paragraphe en cours est modifié (les précédents sont déjà complets)
+  const noeuds = spans.map((sp) => { sp.textContent = ""; return sp.appendChild(document.createTextNode("")); });
+  let iCour = 0, avant = 0;
+  typeT = setInterval(() => { n += Math.max(1, Math.round(cps / 30));
+    while (iCour < noeuds.length) { const L = lignes[iCour].length, k = Math.max(0, Math.min(L, n - avant));
+      if (noeuds[iCour].length !== k) noeuds[iCour].data = lignes[iCour].slice(0, k);
+      if (k < L) break; avant += L; iCour++; }
     if (n >= total) { clearInterval(typeT); fini(); } }, 33);
 }
 // déclenche l’action exacte portée par le bouton du moteur (gestionnaire posé par le moteur et ses correctifs)
@@ -1245,10 +1274,35 @@ function brancher() {
   if (n && !n.__biblio) { const w = function (input, detail) { if (actif()) { const d = typeof input === "object" && input ? input : { title: input, desc: detail }; const t = String(d.title || ""); const ds = String(d.desc ?? d.detail ?? "");
         toast(`<b>${esc(t)}</b>${ds ? " — " + esc(ds.split(" · ").slice(0, 3).join(" · ")) : ""}`); return; } return n.apply(this, arguments); }; w.__biblio = true; setGlobal("sylviniaNotify", w); }
 }
+// catégorie d’une mutation de l’écran classique (v0.452)
+function categorie(r, carte) {
+  const t = r.target.nodeType === 1 ? r.target : r.target.parentElement; if (!t) return "interface";
+  if (t === carte) return r.type === "attributes" && r.attributeName === "style" ? "interface" : "scene";
+  if (t.closest("#stats")) return t.closest(".fdQte, [id$='Timer']") ? "chrono" : "jauges";
+  if (t.closest("#choices")) return "choix";
+  if (t.closest("#text, #speaker")) return "dialogue";
+  if (t.closest("#chars")) return "sprites";
+  if (t.id === "bg" || t.tagName === "VIDEO" || t.tagName === "SOURCE") return "decor";
+  if (t.closest("#sceneTitle, #sceneSub") || t.id === "stage") return "scene";
+  if (r.type === "attributes" && r.attributeName === "style") return "interface";
+  return "scene";
+}
 // observe l’écran de jeu classique : duels, minuteurs, séquences qui réécrivent la scène hors render()
 function observer() {
   const cible = document.getElementById("gameCard"); if (!cible) return;
-  new MutationObserver(() => { if (actif() && PB.dataset.ecran === "jeu") planifierMaj(); }).observe(cible, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "disabled"] });
+  // v0.452 : chaque mutation est classée (décor, sprites, dialogue, choix, jauges, chrono, scène, interface) ; seules les
+  // catégories qui alimentent la Bibliothèque planifient une passe, regroupée et filtrée par l’empreinte. Les largeurs de jauges
+  // (style) et les textes réécrits sur place (characterData) sont désormais observés : ils remplacent la synchro permanente.
+  new MutationObserver((liste) => { if (!actif() || PB.dataset.ecran !== "jeu") return; let utile = false;
+    // séquence rendue par le moteur (QTE) ou monde libre : seule la fin de séquence compte (structure et classes), comme avant
+    const cache = document.body.classList.contains("ba-passe") || document.body.classList.contains("ba-monde");
+    for (const r of liste) {
+      if (cache) { if (r.type === "childList" || (r.type === "attributes" && r.attributeName !== "style" && r.attributeName !== "src")) { utile = true; break; } continue; }
+      const c = categorie(r, cible); if (window.SylviniaPerf?.on) compter("adapter.cat." + c); if (c !== "interface") utile = true; }
+    if (utile) planifierMaj();
+  }).observe(cible, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["class", "disabled", "hidden", "style", "src"] });
+  // filet de sécurité léger : contrôle d’empreinte périodique (rien n’est relu si rien n’a changé)
+  setInterval(() => { if (!document.hidden && actif() && PB.dataset.ecran === "jeu" && !document.body.classList.contains("ba-passe") && !document.body.classList.contains("ba-monde")) planifierMaj(); }, 400);
   new MutationObserver(() => { if (!actif() || syncCouches._cleanQte) return; const avant = document.body.classList.contains("ba-monde"); syncCouches();
     if (avant && !document.body.classList.contains("ba-monde") && PB.dataset.ecran === "jeu") planifierMaj();
   }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
