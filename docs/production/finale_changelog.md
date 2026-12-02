@@ -1,5 +1,14 @@
 # Journal · Final du Tome I
 
+## v0.453 (branche `perf/fluidite-e`) · Projet Fluidité, étape E
+
+Consolidation et profils graphiques, mêmes règles, mêmes images, mêmes délais. Détail et mesures : `docs/production/performance_optimization.md`.
+
+- Passe commune de mise en page de l'interface classique : les dix correctifs gardent leurs règles et leurs délais, mais les demandes en double sont regroupées et rien ne tourne sous la Bibliothèque (≈ 230 à 390 → 28 à 75 exécutions par changement de scène). Captures classiques identiques.
+- Bus d'événements internes `SylviniaBus` (scène, interface, duel, QTE, réglages, cinématique), branché sur l'existant.
+- Profils graphiques Automatique (par défaut), Cinématique, Équilibré, Performance : résolution des canvas, particules, effets décoratifs, téléchargements simultanés, cache décodé ; jamais les sprites, le récit, les combats, les QTE ni les images clés. Animations réduites et « Effets doux » restent prioritaires.
+- Option « Performances » dans les Réglages de la Bibliothèque et dans les Options de l'écran titre classique.
+
 ## v0.452 (branche `perf/fluidite-d`) · Projet Fluidité, étape D
 
 Optimisation de la surcouche Bibliothèque astrale, même architecture (moteur → interface classique → adaptateur → Bibliothèque), même apparence. Détail et mesures : `docs/production/performance_optimization.md`.
