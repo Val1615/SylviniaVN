@@ -320,7 +320,13 @@ function sceneLib(id) { const s = S_()[id]; const ch = CHAP[CH_OF(id)] || D.chap
 function aSauvegarde() { const s = ST(); if (!(s.scene && S_()[s.scene])) return false; try { const r = JSON.parse(localStorage.getItem("sylvinia_vn_v82") || "null"); return !!(r && r.scene); } catch { return true; } }
 function versionJeu() { const m = /v\s?0?\.(\d{3,4})/i.exec(document.querySelector(".versionTag, #versionLabel, .versionBadge")?.textContent || ""); return m ? `v0.${m[1]}` : "v0.412"; }
 let titreVu = false;
+/* v0.454 (Projet Fluidité, étape F) : l'écouteur clavier de l'écran titre ne se retirait qu'à la touche suivante.
+   Sur téléphone (pas de clavier), chaque passage par le titre laissait un écouteur sur window qui retenait l'ancien écran
+   (≈ 109 nœuds et 18 écouteurs détachés par visite). Un seul écouteur à la fois, retiré quand un nouvel écran titre est construit. */
+let titreTouche = null;
+function poserToucheTitre(f) { if (titreTouche) window.removeEventListener("keydown", titreTouche); titreTouche = f || null; if (f) window.addEventListener("keydown", f); }
 function ecranTitre() {
+  poserToucheTitre(null);
   fond("video", VID.titre, IMG("titre-poster.jpg")); particules(0);
   const L = sceneLib(ST().scene); const nbImg = [...IMG_OK()].filter((k) => D.images[k]).length, totImg = Object.keys(D.images).length; const unl = unlockedCh();
   const livres = [
@@ -421,7 +427,7 @@ function ecranTitre() {
       if (sec.dataset.titreEtat === "intro") { clearTimeout(introT); demarrer(); }
       else if (sec.dataset.titreEtat === "press") { demarrer(); window.removeEventListener("keydown", onKey); }
     };
-    window.addEventListener("keydown", onKey);
+    poserToucheTitre(onKey);
   } else if (etat0 === "press") {
     sec.addEventListener("click", (ev) => {
       if (sec.dataset.titreEtat !== "press") return;
@@ -433,7 +439,7 @@ function ecranTitre() {
       if (ev.metaKey || ev.ctrlKey) return;
       if (["Enter", " ", "ArrowDown", "ArrowUp"].includes(ev.key)) { ev.preventDefault(); demarrer(); window.removeEventListener("keydown", onKey); }
     };
-    window.addEventListener("keydown", onKey);
+    poserToucheTitre(onKey);
   }
 }
 actions.reprendre = () => { if (!aSauvegarde()) return actions.nouvelle(); reprendre(); };
