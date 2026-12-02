@@ -18296,6 +18296,7 @@ function setMusicCandidate(key,index){
   return candidates[index];
 }
 function playMusic(key){
+  if(window.SylviniaMusicHold&&SylviniaMusicHold.intercept(key)) return;
   if(!state.musicOn) return;
   if(key==='music_menu'&&state.menuMusicOn===false)return;
   const candidates=getAudioCandidates(key);
@@ -54243,14 +54244,15 @@ Le choix d’attendre devient, lui aussi, une manière d’agir.`,
 <script src="fusion/story-finale-media.js?v=5"></script>
 <script src="fusion/story-finale-s02.js?v=11"></script>
 <script src="fusion/story-finale-s06.js?v=13"></script>
-<script src="fusion/story-finale-s09.js?v=19"></script>
-<script src="fusion/story-finale-duels.js?v=10"></script>
-<script src="fusion/story-finale-cinema.js?v=16"></script>
+<script src="fusion/story-finale-s09.js?v=20"></script>
+<script src="fusion/story-finale-duels.js?v=11"></script>
+<script src="fusion/story-finale-cinema.js?v=17"></script>
 <script src="fusion/story-finale-atmos.js?v=4"></script>
 <script src="fusion/story-chapter-preload.js?v=2"></script>
 <script src="fusion/story-generique-credits.js?v=12"></script>
 <script src="fusion/story-generique-chronique.js?v=3"></script>
-<script src="fusion/story-generique.js?v=18"></script>
+<script src="fusion/story-generique.js?v=19"></script>
+<script src="fusion/story-music-hold.js?v=1"></script>
 <script src="assets/ui/biblio-astrale/adapter.js?v=55"></script>
 <script src="assets/js/chapter14-silhouettes.js?v=2"></script>
 <!-- Sylvinia Studio : modifications publiées depuis l'éditeur (studio/). Fichier vide = jeu d'origine. -->

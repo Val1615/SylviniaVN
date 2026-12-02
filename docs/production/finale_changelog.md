@@ -1,5 +1,12 @@
 # Journal · Final du Tome I
 
+## v0.447 (branche `feat/cine-mute-musique-v0447`)
+
+Musique coupée pendant les cinématiques sonores, destruction de l’interface déplacée à c18_sceau_2 et corrigée.
+
+- Quand une vidéo avec du son démarre (métamorphose d’Amanea), la musique de fond baisse en fondu (~0,4 s) puis se met en pause. Elle reprend au même point à la fin, si on la passe, ou si la vidéo échoue. Les vidéos muettes (bannières, titre, générique, intro, CA) ne coupent rien.
+- La destruction de l’interface par Bhaal a lieu à `c18_sceau_2`, plus à `c18_gardien`. L’original est masqué au moment où les fragments apparaissent, ils tombent vraiment puis sont retirés du DOM (animation en `transform`, coordonnées locales, overflow le temps de la chute).
+
 ## v0.446 (branche `feat/chargement-tous-v0446`)
 
 Écran de chargement étendu à tous les chapitres du Mode Histoire, chargement intégral par défaut, libération mesurée de la mémoire.

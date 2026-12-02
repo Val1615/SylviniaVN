@@ -65,6 +65,11 @@
   };
 
   const cutGameMusic = (mine, then) => {
+    if (window.SylviniaMusicHold) {
+      try { SylviniaMusicHold.hold(); } catch (_e) { /* hold facultatif */ }
+      then && then();
+      return;
+    }
     const m = musicEl();
     if (!m || m.paused) { then && then(); return; }
     fadeTo(0, 420, () => {
@@ -80,6 +85,10 @@
   };
 
   const resumeGameMusic = () => {
+    if (window.SylviniaMusicHold) {
+      try { SylviniaMusicHold.release(); } catch (_e) { restoreMusicVolume(); }
+      return;
+    }
     const m = musicEl();
     restoreMusicVolume();
     if (!m || !musicWanted()) return;
@@ -183,6 +192,8 @@
       const st = game();
       if (st && st.flags) st.flags.c17MetamorphoseCinemaSeen = true;
       resumeGameMusic();
+    } else if (window.SylviniaMusicHold) {
+      try { SylviniaMusicHold.forceRelease(); } catch (_e) { restoreMusicVolume(); }
     } else {
       restoreMusicVolume();
     }
@@ -264,7 +275,7 @@
   }
 
   const update = document.querySelector('.menuUpdateBubble');
-  if (update) update.textContent = 'Mise à jour · v0.446 · Chargement des chapitres';
+  if (update) update.textContent = 'Mise à jour · v0.447 · Cinématiques et interface Bhaal';
 
   window.SylviniaFinaleCinema = {
     src: SRC,
