@@ -56,7 +56,7 @@
     cartons: {
       title: 'À l’origine des Chroniques',
       name: 'Le Chroniqueur Vagabond',
-      timing: { titleHold: 2.6, fadeIn: 0.8, hold: 2.5, fadeOut: 0.7, gap: 0.25, finalHold: 3.6, sansHold: 3.4, breath: 1.6 },
+      timing: { titleHold: 2.6, fadeIn: 1.2, hold: 2.5, fadeOut: 1.1, gap: 0.25, finalHold: 3.6, sansHold: 3.4, breath: 1.6 },
       // Les quatre premiers cartons restent sans adverbe ; ils apparaissent à mi-parcours, tous différents, en gradation.
       items: [
         { role: 'Création originale', side: 'gauche', bg: BG.champ },

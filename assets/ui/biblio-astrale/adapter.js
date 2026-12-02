@@ -671,6 +671,23 @@ function ecranJeu(_, q) {
   J = null; $("#ecran").innerHTML = ""; majJeu(true);
   apresJeu(q);
 }
+// v0.448 : le chrono d’un réflexe ne change que la barre et le temps du HUD : mise à jour sur place (réécrire tout le HUD
+// à chaque tick relançait ses animations, d’où des clignotements). Tout autre changement réécrit le HUD comme avant.
+const HUD_QTE_RE = /<div class="fdQte[^"]*"[\s\S]*?<\/b><\/div>/;
+function majHud(el, html) {
+  const key = String(html).replace(HUD_QTE_RE, "§"), cur = el.querySelector(".fdQte"), m = String(html).match(HUD_QTE_RE);
+  if (cur && m && el.dataset.hudKey === key) {
+    const t = document.createElement("template"); t.innerHTML = m[0]; const n = t.content.firstElementChild;
+    if (n) {
+      if (cur.className !== n.className) cur.className = n.className;
+      const a = cur.querySelector(".fdQteTrack i"), b = n.querySelector(".fdQteTrack i"); if (a && b && a.style.width !== b.style.width) a.style.width = b.style.width;
+      const x = cur.querySelector("b"), y = n.querySelector("b"); if (x && y && x.textContent !== y.textContent) x.textContent = y.textContent;
+      const l = cur.querySelector(".fdQteLab"), k = n.querySelector(".fdQteLab"); if (l && k && l.textContent !== k.textContent) l.textContent = k.textContent;
+      return;
+    }
+  }
+  el.innerHTML = html; el.dataset.hudKey = key;
+}
 let majT = 0;
 function planifierMaj() { if (!actif()) return; clearTimeout(majT); majT = setTimeout(() => { if (PB.dataset.ecran === "jeu") majJeu(); }, 30); }
 function majJeu(force) {
@@ -682,7 +699,7 @@ function majJeu(force) {
   const intime = estIntime(M.id, s); PB.classList.toggle("intime", intime);
   if (J && J.cle === cle && !force && $(".jeu")) {
     J.M = M; // boutons du moteur frais (le moteur peut re-rendre #choices sans changer les libellés)
-    const hudEl = $(".combat-hud"); if (hudEl && hudEl.innerHTML !== M.hud) { hudEl.hidden = !M.hud; hudEl.innerHTML = M.hud; }
+    const hudEl = $(".combat-hud"); if (hudEl && hudEl.innerHTML !== M.hud) { hudEl.hidden = !M.hud; majHud(hudEl, M.hud); }
     if (M.combat && J.plein && J.pages.join("\n") !== M.text) { J.pages = [M.text]; const el = $(".dlg-texte"); if (el) el.innerHTML = M.text.split("\n").map((l) => `<span class="para">${esc(l)}</span>`).join(""); }
     majSprites(M.chars, J.parleur || M.speaker); majDevScene(); return;
   }

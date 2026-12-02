@@ -54,25 +54,25 @@
 #${HOST_ID} .svFxRing.on,.svFinaleFx .svFxRing.on{animation:svWave 1.1s ease-out both}
 #${HOST_ID} .svFxHalo,.svFinaleFx .svFxHalo{position:absolute;border-radius:50%;opacity:0;background:radial-gradient(circle,rgba(220,240,255,.85),rgba(150,200,255,.28) 45%,transparent 70%);transform:translate(-50%,-50%) scale(.4)}
 #${HOST_ID} .svFxHalo.on,.svFinaleFx .svFxHalo.on{animation:svHalo 1.15s ease-out both}
-.sprites img.svSwapIn{animation:svSwapIn .95s ease-out backwards}
+.sprites img.svSwapIn{animation:svSwapIn 1.5s ease-out .1s both}
 .sprites img.svGhost{pointer-events:none;animation:svGhostOut .85s ease-in forwards}
 .jeu .jeu-bg{transition:filter .9s ease}
 @keyframes svIris{0%{opacity:1;transform:scale(.3)}60%{opacity:1;transform:scale(1.05)}100%{opacity:0;transform:scale(1.6)}}
 @keyframes svHalo{0%{opacity:.95;transform:translate(-50%,-50%) scale(.4)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.5)}}
-@keyframes svSwapIn{0%{opacity:0;filter:brightness(3) saturate(0) blur(8px)}55%{opacity:1;filter:brightness(1.8) saturate(.6) blur(2px)}100%{opacity:1;filter:none}}
+@keyframes svSwapIn{0%{opacity:0;filter:brightness(3.2) saturate(0) blur(10px)}45%{opacity:1;filter:brightness(2) saturate(.45) blur(3px)}100%{opacity:1}}
 @keyframes svGhostOut{0%{opacity:1;filter:brightness(1)}55%{opacity:.5;filter:brightness(2.4) blur(3px)}100%{opacity:0;filter:brightness(3) blur(9px)}}
 @keyframes svFlash{0%{opacity:.85}100%{opacity:0}}
 @keyframes svWave{0%{opacity:.9;transform:translate(-50%,-50%) scale(.2)}100%{opacity:0;transform:translate(-50%,-50%) scale(7)}}
 @keyframes svCarton{0%{opacity:0;transform:translate(-50%,-12px)}18%{opacity:1;transform:translate(-50%,0)}75%{opacity:1}100%{opacity:0}}
 @keyframes svDissolve{0%{opacity:.8;filter:none}100%{opacity:0}}
 [data-sv-red] .svFxIris.on,[data-sv-red] .svFxRing.on,[data-sv-red] .svFxHalo.on{animation:svSoft .9s ease-out both}
-[data-sv-red] .sprites img.svSwapIn{animation:svSoftIn .8s ease-out backwards}
+[data-sv-red] .sprites img.svSwapIn{animation:svSoftIn .9s ease-out .1s both}
 [data-sv-red] .sprites img.svGhost{animation:svSoftOut .6s ease-in forwards}
 @keyframes svSoft{0%{opacity:.55}100%{opacity:0}}
 @keyframes svSoftIn{0%{opacity:0}100%{opacity:1}}
 @keyframes svSoftOut{0%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){
-  .sprites img.svSwapIn{animation:svSoftIn .8s ease-out backwards}.sprites img.svGhost{animation:svSoftOut .6s ease-in forwards}
+  .sprites img.svSwapIn{animation:svSoftIn .9s ease-out .1s both}.sprites img.svGhost{animation:svSoftOut .6s ease-in forwards}
   #${HOST_ID} .svFxIris.on,#${HOST_ID} .svFxRing.on,#${HOST_ID} .svFxHalo.on{animation:svSoft .9s ease-out both}
   #${HOST_ID} .svFxFlash.on,#${HOST_ID} .svFxWave.on,.svFinaleFx .svFxFlash.on,.svFinaleFx .svFxWave.on{animation:none;opacity:0}
   #${HOST_ID} .svFxCarton.on,.svFinaleFx .svFxCarton.on{animation:none;opacity:1}
@@ -245,11 +245,9 @@
       if (ring) ring.classList.toggle('warm', warm);
       if (fl) fl.style.background = warm ? '#fff1d8' : (p.kind === 'sourceIn' ? '#cfe6ff' : '#dfe8ff');
       fire(iris, 1250, p.t0); fire(ring, 1100, p.t0); fire(fl, 700, p.t0);
-      const c = q('.svFxCarton');
-      if (c) { c.textContent = warm ? 'Retour au présent' : (p.kind === 'sourceIn' ? 'Souvenir · La Source' : 'Souvenir'); fire(c, 1800, p.t0); }
+      /* v0.448 : plus de carton « bulle flottante » (Souvenir, Retour au présent…) : les effets seuls portent la transition. */
     } else {
-      const c = q('.svFxCarton');
-      if (c && o.label) { c.textContent = o.label; fire(c, 1800, p.t0); }
+      /* v0.448 : les titres flottants (« Une faille dans l’espace », « Al’Gratal »…) sont supprimés ; `label` n’est plus affiché. */
       if (p.kind === 'locationShift') {
         const fl = q('.svFxFlash');
         if (fl) { fl.style.background = '#061018'; fire(fl, 700, p.t0); }
@@ -380,7 +378,11 @@
     const changed = skin === 'final' && lastSkin !== 'final' && (lastSkin === 'present' || /^c18_remerii_tombe$/.test(id));
     const recent = !!lastShown;
     if (changed) {
-      img.classList.add('svSwapIn'); setTimeout(() => img.classList.remove('svSwapIn'), 1100);
+      /* v0.448 : la classe reste en place (fill « both »). L’ancien retrait au bout de 1,1 s relançait l’animation d’entrée de base (spriteIn) :
+         le sprite disparaissait puis réapparaissait, d’où l’effet « buggé » sur Fold. On attend aussi que l’image soit décodée. */
+      const startSwap = () => { if (img.isConnected) img.classList.add('svSwapIn'); };
+      if (img.complete && img.naturalWidth) startSwap();
+      else { img.addEventListener('load', startSwap, { once: true }); setTimeout(startSwap, 1500); }
       if (recent && lastShown.src !== src) {
         const g = document.createElement('img');
         g.className = lastShown.cls.replace(/\bparle\b/g, '') + ' svGhost'; g.src = lastShown.src; g.alt = '';
