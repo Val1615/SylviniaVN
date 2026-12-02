@@ -57,7 +57,9 @@
 
   /* ---------- Cycle de vie ---------- */
   // Jeton de scène : une tâche différée créée pour une scène ne touche pas la suivante.
-  const sceneNow = () => { try { return (0, eval)('typeof state!=="undefined"&&state?state.scene:""') || ''; } catch (_e) { return ''; } };
+  // v0.452 : lecteur compilé une seule fois (portée globale) au lieu d’un eval à chaque appel
+  let lireScene = null;
+  const sceneNow = () => { try { if (!lireScene) lireScene = new Function('return typeof state!=="undefined"&&state?state.scene:""'); return lireScene() || ''; } catch (_e) { return ''; } };
   const later = (ms, fn) => { const sc = sceneNow(); return setTimeout(() => { if (sceneNow() === sc) fn(); }, ms); };
   const TASKS = new Map(); // nom -> { resume, pause, active }
   const task = (name, h) => { const t = Object.assign({ active: false }, h); TASKS.set(name, t); return t; };

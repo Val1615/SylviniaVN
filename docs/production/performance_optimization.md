@@ -7,7 +7,7 @@ Consigne de référence : « Projet Fluidité » (Valentin, audit de référence
 | A | v0.449 | Instrumentation et corrections immédiates | **livrée** |
 | B | v0.450 | Mémoire et préchargement | **livrée** |
 | C | v0.451 | Effets, rendu et QTE | **livrée** |
-| D | v0.452 | Optimisation de la surcouche (adaptateur) | à venir |
+| D | v0.452 | Optimisation de la surcouche (adaptateur) | **livrée** |
 | E | v0.453 | Consolidation et profils graphiques | à venir |
 | F | v0.454 | Validation et stabilisation | à venir |
 
@@ -444,3 +444,113 @@ Aucune constatée. Points d’attention :
 
 1. Étape D : fin de la resynchronisation permanente de la surcouche (machine à écrire, `#gameCard`), observateurs resserrés, recopie du HUD par mises à jour ciblées.
 2. Étape E : brancher les niveaux de qualité de SylviniaFX sur les profils graphiques.
+
+## Étape D · v0.452 · Optimisation de la surcouche
+
+### Méthode de mesure
+
+- Même poste que les étapes précédentes : Chrome 156 sans interface ni GPU, piloté par Playwright, son coupé, `?nopreload=1`. **Émulation des tailles du Fold (830×525, 1024×880, 880×1024), pas le vrai téléphone.**
+- `main` (v0.451, commit `119420c`) contre la branche, mêmes scènes dans le même ordre : récit en cours de frappe puis au repos (`s01`), Porte Noire (`c17_assaut`), Valurn / Amanea (`c17_m1` et son QTE), Iriana / Alamma (`c18_ip_maitrise`, QTE `c18_ip_flux`), Bhaal (`c18_bh_blizzard`, son QTE, `c18_sceau_2` pendant et après le bris), générique (`c19_bilan`).
+- Relevés : passes de synchronisation `majJeu` par seconde et leur coût (moniteur interne activé 2 s, même coût des deux côtés), temps de script, mises en page et recalculs de style (protocole Chrome), mutations du DOM (document et Bibliothèque), `innerHTML`, FPS et p95.
+- Identité visuelle : captures figées de la Bibliothèque (animations et vidéos arrêtées au même instant, même hasard déterministe, particules d'ambiance masquées des deux côtés) dans le récit, un choix, un duel, `c18_sceau`, `c19_serment_6` et après un aller-retour Classique → Bibliothèque, comparées pixel par pixel ; état lu dans les deux versions (scène, texte, locuteur, choix, HUD, interface visible).
+- Outils (`tools/perf/`) : `mesure_surcouche.py`, `surcouche_visuel.py` + `surcouche_comparer.py`, `frappe_surcouche.py`, `profil_surcouche.py`. Ils prennent le port en argument (base 8941, branche 8942 pendant cette étape).
+
+### Problèmes identifiés
+
+**Confirmés par la mesure**
+
+1. **`majJeu()` relancée ≈ 33 fois par seconde sans aucun changement.** Ce n'était pas le moteur : `majJeu` appelait `syncCouches()`, qui replanifiait `majJeu` 30 ms plus tard. Une boucle auto-entretenue, active sur tout l'écran de jeu, qui jouait aussi le rôle de « synchro permanente » (largeurs de jauges et textes réécrits sur place, que les observateurs ne voyaient pas). Coût : 15 à 37 ms de script par seconde. *Corrigé.*
+2. **`lireMoteur()` relisait tout à chaque passe** : boutons clonés pour leurs libellés, expressions régulières sur le texte, `offsetWidth` des vidéos (lecture de mise en page forcée), HUD complet. *Corrigé (empreinte légère avant la relecture).*
+3. **Globales du moteur lues par `eval`** à chaque accès (`state`, `S`, `A`, fonctions du moteur), y compris dans `SylviniaPerf.sceneNow`. *Corrigé.*
+4. **Frappe de la Bibliothèque** : à chaque tick (33 ms), le `textContent` de **tous** les paragraphes était réécrit. *Corrigé.*
+5. **Texte des combats relu pendant la frappe du moteur** : la première fois, le texte mémorisé était un fragment ; le texte qui grandissait changeait la clé et relançait la page entière ≈ 31 fois par seconde au début de `c18_sceau_2` (et d'autres scènes de combat), d'où un affichage plus tardif. *Corrigé.*
+6. **Machine à écrire de l'interface classique tournant alors qu'elle est masquée** (`#app` en `display:none` sous la Bibliothèque) : réécriture de tous les nœuds texte et défilement (`scrollHeight`, lecture de mise en page) toutes les 24 ms. *Corrigé.*
+7. **Recherche du calque de QTE** (`moteurPasse`) : un sélecteur `#stage [class*='QteLayer']` parcourait tout le document à chaque passe (≈ 0,2 ms). *Corrigé (même résultat, recherche limitée à `#gameCard`).*
+
+**Seulement suspectés, laissés pour la suite**
+
+- Les scripts de mise en page de l'interface classique (`syncCurrentVisualLayout`, `syncSceneReserve`, `syncV29Dialogue`, `syncV32`…) tournent encore à chaque `render()` et sur redimensionnement, même masqués. Ils ne tournent plus en continu (relevé au profileur : moins de 3 ms sur 5 s hors QTE) ; les couper à l'aveugle risquerait de fausser la mise en page des QTE rendus par le moteur, qui en dépendent. Non modifiés.
+- Le badge DEV de scène était réécrit à chaque passe : corrigé au passage, sans effet mesurable hors mode développeur.
+
+### Solutions apportées
+
+- **Boucle cassée** : `syncCouches(depuisMaj)` ne replanifie plus `majJeu` quand elle est appelée par `majJeu`. Les autres appels (bascule, observateurs, fin de monde libre) gardent leur comportement.
+- **Catégories de mise à jour** : chaque mutation de l'écran classique est classée (scène, décor, sprites, dialogue, choix, jauges, chrono, interface). Les écritures de mise en page sur `#gameCard` lui-même (variables CSS de l'interface classique) sont « interface » et ne réveillent plus la Bibliothèque. Les catégories sont comptées dans le moniteur (`adapter.cat.*`) seulement quand il est ouvert.
+- **Rattrapage de la synchro permanente** : l'observateur de `#gameCard` regarde désormais aussi `style`, `hidden`, `src` et les textes réécrits sur place (`characterData`) ; c'est ce qui couvrait jusque-là la boucle (largeurs des jauges, décomptes). En plus, un **contrôle léger par empreinte toutes les 400 ms** sert de filet de sécurité.
+- **Empreinte** : scène, définition de scène, mode DEV, décor, classes de la scène, vidéos, sprites, locuteur, titres, texte, boutons (avec leur identité, pour garder des boutons du moteur frais), HUD en combat. Si elle n'a pas bougé, rien n'est relu ni réécrit. Sinon : chemin léger d'avant (HUD sur place, sprites, texte du combat) si la clé de la page est la même, reconstruction complète sinon (inchangée).
+- **Regroupement** : une passe au plus toutes les 30 ms ; une rafale de mutations ne la repousse plus indéfiniment. Pendant un QTE rendu par le moteur ou le monde libre, seules la structure et les classes réveillent l'adaptateur, comme avant.
+- **Globales** : un lecteur compilé une fois par nom (`new Function`, portée globale, voit les `let`/`const`) remplace l'`eval` à chaque lecture ; les rares écritures gardent l'ancien mécanisme.
+- **Frappe de la Bibliothèque** : même vitesse, même progression, même pas de 33 ms ; seul le nœud texte du paragraphe en cours change. Affichage instantané (vitesse 100, mode réduit, chronos de duel), auto, choix en fin de page, locuteur, pagination et journal passent par le même code qu'avant.
+- **Frappe de l'interface classique masquée** : même cadence et même fin de frappe (lecture auto du mode bande-annonce inchangée), mais le texte complet est posé une fois et la boîte n'est plus défilée tant que la Bibliothèque la recouvre. Dès qu'elle redevient visible (QTE, bascule en Classique), la frappe reprend là où elle en est. Hors Bibliothèque, seuls les nœuds qui changent sont réécrits (même texte affiché).
+- **Texte du combat** : le crochet qui mémorise le texte complet du moteur est posé dès la première passe, avant que la frappe ne commence.
+
+### Fichiers modifiés
+
+- `assets/ui/biblio-astrale/adapter.js` (cache `?v=58`)
+- `index.html` (machine à écrire classique, caches incrémentés)
+- `fusion/story-perf-core.js` (`sceneNow` sans `eval`, cache `?v=2`)
+- `fusion/story-generique.js` (`GAME_VERSION` v0.452, bulle), `fusion/story-finale-cinema.js`, `tools/finale-gen/extra_c19.js` et `fusion/story-finale-s09.js` régénéré (bulle)
+- `tools/perf/` (cinq scripts), ce document, `docs/production/finale_changelog.md`
+- Aucun fichier d'image, de son ou de vidéo touché. `tools/finale-gen/duels.js` et `fusion/story-finale-duels.js` restent identiques (non modifiés).
+
+### Mesures avant / après (Chrome sans GPU, v0.451 → v0.452)
+
+**830×525**
+
+| Scène | `majJeu` / s | coût `majJeu` ms/s | script ms/s | mises en page / s | mutations / s | FPS |
+|---|---|---|---|---|---|---|
+| Récit, frappe | **32,5 → 2,5** | **20,0 → 0,4** | 36,5 → 14,7 | **79 → 41** | 160 → 140 | 59,5 → 59,5 |
+| Récit, repos | **32,5 → 2,5** | **22,9 → 0,3** | 28,6 → 3,5 | 0 → 0 | 1,7 → 1,7 | 60 → 59,7 |
+| Porte Noire | **33 → 2,5** | 15,9 → 0,2 | 32,4 → 6,5 | **33,2 → 13,8** | 36,6 → 14,6 | 59,8 → 60 |
+| Valurn / Amanea | 32,5 → 2,5 | 21,7 → 0,5 | 29,7 → 8,2 | 0,2 → 0,2 | 2,6 → 2,6 | 59,8 → 60 |
+| Valurn / Amanea, QTE | 12,3 → 11,5 | 10,9 → 1,9 | 20,6 → 13,1 | 15,4 → 15,4 | 47,7 → 47,7 | 59,2 → 60 |
+| Iriana / Alamma | 32,5 → 2,5 | 29,0 → 0,5 | 29,4 → 7,7 | 1,0 → 1,2 | 2,2 → 2,2 | 58,6 → 60 |
+| Iriana / Alamma, QTE | 0 → 0 | 0 → 0 | 8,9 → 10,0 | 64,6 → 62,3 | 31,5 → 30,8 | 60 → 59,2 |
+| Bhaal, blizzard | 33 → 2,5 | 17,3 → 0,5 | 27,5 → 9,0 | 0,2 → 0,2 | 0,2 → 0,2 | 60 → 58,2 |
+| Bhaal, QTE | 0 → 0 | 0 → 0 | 9,3 → 10,7 | 21,5 → 20,8 | 26,2 → 25,4 | 59,2 → 60 |
+| Bhaal, bris (`c18_sceau_2`) | **34 → 2,5** | **28,3 → 0,4** | 33,2 → 12,6 | **67,6 → 30,4** | **87,6 → 34,8** | 60 → 59,6 |
+| Bhaal, après le bris | 32,5 → 2,5 | 21,9 → 0,6 | 31,6 → 10,3 | 9,0 → 9,0 | 32,3 → 9,3 | 60 → 60 |
+| Générique | 0 → 0 | 0 → 0 | 6,2 → 6,3 | 0,7 → 0,7 | 52 → 56 | 22 → 24 |
+
+**1024×880 et 880×1024** (mêmes tendances) : `majJeu` 30,5 à 33 → 2,5 par seconde partout hors QTE, son coût 15 à 37 → 0,2 à 0,75 ms/s ; temps de script hors QTE ÷ 2,5 à 5 (ex. Bhaal après le bris 63,0 → 11,7 ms/s en 1024×880) ; bris de `c18_sceau_2` 64 à 67 → 30 à 31 mises en page par seconde et ≈ 80 → 35 mutations ; récit en frappe 79 → 41 mises en page par seconde.
+
+Lecture honnête :
+- Les 2,5 passes par seconde restantes sont le contrôle d'empreinte (rien n'est relu si rien n'a changé) ; la passe coûte ≈ 0,15 ms.
+- Les ≈ 30 mises en page par seconde qui restent pendant le bris et la frappe viennent de la frappe elle-même (une lettre à l'écran = une mise en page), le minimum pour garder la même animation.
+- Pendant les QTE, rien ne change dans les chiffres : c'est l'interface classique qui est affichée, et l'adaptateur y était déjà presque au repos. Le temps de script des fenêtres QTE de 1,3 s varie de ± 5 ms/s d'une passe à l'autre ; au profileur, aucune fonction de l'adaptateur n'y dépasse 1 ms.
+- Le générique reste limité par le décodage vidéo logiciel de ce poste sans GPU ; non touché.
+- C'est le travail retiré qui compte sur le Fold ; l'effet réel est à confirmer sur l'appareil.
+
+**Identité visuelle et comportement**
+
+| Vérification | Résultat |
+|---|---|
+| Captures figées de la Bibliothèque, récit, duel, `c18_sceau`, `c19_serment_6`, retour de bascule, 3 tailles | **0 pixel différent** |
+| Choix de combat (`c18_choix_arcane`) | 0 pixel en 880×1024 ; en 830×525 et 1024×880 seul un bandeau « Codex mis à jour » encore visible dans la v0.452, parce que le texte y est complet ≈ 0,5 s plus tôt (779 ms contre 1 262 ms, la page n'est plus relancée pendant la frappe du moteur) ; 7 s plus tard, **0 pixel différent** |
+| État lu (scène, texte, locuteur, choix, HUD, interfaces visibles) dans les 5 scènes et pendant les bascules | identique aux 3 tailles |
+| Bascule Bibliothèque → Classique → Bibliothèque (récit et duel) | même scène, même texte classique, même texte et HUD dans la Bibliothèque au retour |
+| Frappe (`c19_serment_6`) | même progression lettre par lettre (3, 6, 9… 24), mêmes mutations, page complète, affichage instantané à vitesse 100 identique |
+| Clic sur la page complète puis « Passer » | même enchaînement (`c19_bilan` puis `c19_fin`) ; la Bibliothèque affiche la scène suivante en moins de 60 ms au lieu de plusieurs centaines |
+
+Captures côte à côte base / v0.452 : produites par `tools/perf/surcouche_visuel.py` (dossiers de base et de branche) puis comparées par `surcouche_comparer.py`.
+
+### Résultats des tests
+
+- Parcours complet des duels du final, épilogue et générique (`walk`, port et dossier adaptés) : **identique à la v0.451** (seules différences : le texte de la bulle de version et l'arrondi d'un temps restant de QTE en pause, 1 679,9 → 1 680 ms), mêmes QTE, même échec S04 attendu, QTE inversé, sauvegarde reprise en plein duel de Bhaal, ancienne sauvegarde, calque du réflexe aux tailles du Fold, aucune erreur JavaScript.
+- Duels historiques (`tools/finale-gen/old_duels_smoke.py`) : sortie identique à la v0.451, aucune erreur.
+- Aucune erreur JavaScript dans les mesures et les captures.
+
+### Régressions
+
+- Aucune constatée.
+
+### Limitations restantes
+
+- Mesures dans Chrome sur ordinateur, pas sur le Fold.
+- Une modification de style seule sur un élément non observé (hors `#gameCard`) serait rattrapée par le contrôle d'empreinte en 400 ms au plus, au lieu de ≈ 30 ms avec l'ancienne boucle. Aucun cas de ce genre trouvé dans le parcours.
+- Si l'on repasse en Classique pendant une frappe, le texte classique reprend à la position courante (il était complet sous la Bibliothèque) : un retour en arrière d'une fraction de seconde, invisible auparavant puisque masqué.
+
+### Prochaines optimisations pertinentes
+
+1. Étape E : profils graphiques (niveaux de qualité de SylviniaFX) et consolidation.
+2. Scripts de mise en page de l'interface classique : les regrouper en une passe quand l'interface est visible, sans changer leurs règles.
