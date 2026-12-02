@@ -9,7 +9,7 @@
   const C = window.SylviniaChronique;
   if (!D || !C) return;
 
-  const GAME_VERSION = 'v0.453';
+  const GAME_VERSION = 'v0.454';
   try { window.SylviniaGameVersion = GAME_VERSION; } catch (_e) {}
   const STATE_KEY = 'tome1Chronicle';                     // capture versionnée, rangée à côté des flags (jamais dedans)
   const MIRROR_KEY = 'sylvinia_vn_chronique_tome1_v1';     // copie de la dernière chronique terminée (relectures de chapitre, Ma Chronique)
@@ -1222,6 +1222,7 @@
       orient: orientation(), clock: 0, offset: 0, phase: opts.prelude ? 'prelude' : 'opening', preStart: 0, covered: !opts.prelude && !opts.onCovered, paused: false, started: false, gain: 0, bgIdx: 0, bgToken: 0, bgSince: -99, bgSrc: undefined, bgPending: undefined, blockSince: {}, devSpeed: 1, userSpeed: 1,
       prevMusicKey: (musicEl() && musicEl().dataset.currentKey) || '', prevMusicPaused: !musicEl() || musicEl().paused,
     };
+    try { window.SylviniaBus && SylviniaBus.emit('cinematic:start', { scene: 'generique', mode }); } catch (_e) { /* ignore */ }  // v0.454 : signal seul, aucun écouteur ne change le générique
     P.openEnd = T.openingIn + T.openingHold + (mode === 'chronique' ? -1.5 : 0);
     courseInit(P);
     scoreInit(P);
@@ -1398,6 +1399,7 @@
     p.root.classList.add('out');
     const done = () => {
       teardown(p, reason);
+      try { window.SylviniaBus && SylviniaBus.emit('cinematic:end', { scene: 'generique', mode: p.mode, reason: reason || '' }); } catch (_e) { /* ignore */ }  // v0.454
       const m = musicEl();
       if (m) try { m.volume = sliderVolume(); } catch (_e) { /* ignore */ }
       if (p.mode === 'chronique' || p.opts.replay) {
@@ -1569,7 +1571,7 @@
   }
 
   const update = document.querySelector('.menuUpdateBubble');
-  if (update) update.textContent = 'Mise à jour · ' + GAME_VERSION + ' · Projet Fluidité · profils graphiques';
+  if (update) update.textContent = 'Mise à jour · ' + GAME_VERSION + ' · Projet Fluidité · validation et stabilité';
 
   window.SylviniaGenerique = {
     version: GAME_VERSION,

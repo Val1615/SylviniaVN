@@ -277,7 +277,7 @@
   }
 
   const update = document.querySelector('.menuUpdateBubble');
-  if (update) update.textContent = 'Mise à jour · v0.453 · Projet Fluidité · profils graphiques';
+  if (update) update.textContent = 'Mise à jour · v0.454 · Projet Fluidité · validation et stabilité';
 
   window.SylviniaFinaleCinema = {
     src: SRC,
