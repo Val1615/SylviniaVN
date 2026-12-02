@@ -385,7 +385,7 @@
 .jeu.fdb.fdb-broken:not(.peek) .dlg-outils,.jeu.fdb.fdb-broken:not(.peek) .dlg .orn,.jeu.fdb.fdb-broken:not(.peek) .dlg .prog{opacity:0;pointer-events:none;transition:opacity .4s ease}
 .jeu.fdb-rebuild .jeu-hud,.jeu.fdb-rebuild .jeu-lieu{opacity:0!important;visibility:hidden!important;transition:none!important}
 .fdbShards{position:absolute;inset:0;z-index:80;pointer-events:none;overflow:visible}
-.fdbShard{position:absolute;pointer-events:none;will-change:transform,opacity;transform-origin:var(--ox,50%) var(--oy,50%)}
+.fdbShard{position:absolute;pointer-events:none;will-change:transform,opacity;contain:layout;transform-origin:var(--ox,50%) var(--oy,50%)}
 .fdbShard.fdb-fly{animation-name:fdbFly;animation-duration:var(--dur,900ms);animation-timing-function:cubic-bezier(.45,0,.9,.55);animation-delay:var(--del,0ms);animation-fill-mode:both}
 .fdbShard.fdb-back{animation-name:fdbBack;animation-duration:var(--dur,640ms);animation-timing-function:cubic-bezier(.2,.8,.25,1);animation-delay:var(--del,0ms);animation-fill-mode:both}
 @keyframes fdbFly{from{transform:translate(0,0) rotate(0deg);opacity:1}to{transform:translate(var(--dx,0px),var(--dy,400px)) rotate(var(--rot,0deg));opacity:0}}
@@ -544,16 +544,16 @@
   };
   const QTE_SCALE = 0.5, QTE_MIN = 1700, QTE_MAX = 2400;
   const durationOf = (sc) => { const q = sc.fqte; const ms = typeof q.ms === 'function' ? q.ms() : q.ms; return Math.round(Math.max(QTE_MIN, Math.min(QTE_MAX, (ms || 4200) * QTE_SCALE))); };
-  const waitPhase = () => {
+  const waitPhase = (left) => {
     if (!qte || !qte.wait) return 'arm';
-    const elapsed = qte.total - qte.left;
+    const elapsed = qte.total - (left == null ? qte.left : left);
     if (elapsed < qte.arm) return 'arm';
     if (elapsed < qte.arm + qte.window) return 'open';
     return 'late';
   };
-  const resolveWait = (how) => {
+  const resolveWait = (how, ph0) => {
     if (!qte || !qte.wait) return false;
-    const { id, sc } = qte; const phase = waitPhase(); stopQte();
+    const { id, sc } = qte; const phase = ph0 || waitPhase(); stopQte();
     if (state.scene !== id) return false;
     if (how === 'click' && phase === 'open') {
       if (sc.fqte.okFlags) state.flags = { ...(state.flags || {}), ...sc.fqte.okFlags };
@@ -579,22 +579,30 @@
     let h = 0; for (let i = 0; i < String(id || '').length; i++) h = (h * 33 + id.charCodeAt(i)) >>> 0;
     return { x: 44 + (h % 15), y: 32 + ((h >> 5) % 14) };
   };
-  const onQtePress = () => {
+  /* v0.451 : l'action est jugée à son horodatage réel (ev.timeStamp, même horloge que performance.now()), et non au dernier
+     tick de 80 ms : temps restant = dernier relevé − temps écoulé depuis, si le chrono tournait. Durées, fenêtres et règles inchangées. */
+  const qteNow = (ev) => { const t = ev && typeof ev.timeStamp === 'number' && ev.timeStamp > 0 ? ev.timeStamp : 0; const n = performance.now(); return t && t <= n + 5 ? t : n; };
+  const leftAt = (t) => (qte.counting ? qte.left - Math.max(0, t - qte.last) : qte.left);
+  const setHtml = (el, h) => { if (el && el.__fdH !== h) { el.__fdH = h; el.innerHTML = h; } };
+  const onQtePress = (ev) => {
     if (!qte) return;
-    if (Date.now() < (qte.inputAt || 0)) return;
+    const t = qteNow(ev);
+    if (t < (qte.inputAt || 0)) return;
     const { id, sc } = qte;
+    const L = leftAt(t);
     if (qte.wait) {
-      const ph = waitPhase();
+      const ph = waitPhase(L);
       if (ph !== 'open') {
         if (ph === 'late') { expire(); return; }
         const hint = document.getElementById('fdStageQteHint');
-        if (hint) { hint.classList.add('early'); hint.innerHTML = '<b>Pas encore.</b> Laisse-la venir à toi.'; }
+        if (hint) { hint.classList.add('early'); setHtml(hint, '<b>Pas encore.</b> Laisse-la venir à toi.'); }
         sfx('tick');
         return;
       }
-      resolveWait('click');
+      resolveWait('click', ph);
       return;
     }
+    if (L <= 0) { expire(); return; }   // le temps était écoulé au moment réel de l'appui
     stopQte();
     if (state.scene !== id) return;
     if (sc.fqte && sc.fqte.okFlags) state.flags = { ...(state.flags || {}), ...sc.fqte.okFlags };
@@ -619,16 +627,26 @@
       <button type="button" class="fdStageQteBtn" id="fdStageQteBtn" style="left:${pos.x}%;top:${pos.y}%"></button>
       <div class="fdStageQteBar"><i id="fdStageQteFill"></i><b id="fdStageQteTime"></b></div>`;
     const btn = layer.querySelector('#fdStageQteBtn');
-    if (btn) btn.addEventListener('pointerup', (ev) => { ev.preventDefault(); ev.stopPropagation(); onQtePress(); });
+    if (btn) btn.addEventListener('pointerup', (ev) => { ev.preventDefault(); ev.stopPropagation(); onQtePress(ev); });
     updateQteLayer();
+  };
+  /* v0.451 : références du calque gardées en cache ; on n'écrit dans le DOM que ce qui change. La barre se vide par
+     transform (scaleX, origine à gauche, déjà prévue par la feuille) au lieu de width : même rendu, sans recalcul de mise en page. */
+  const tog = (el, c, on) => { if (el && el.classList.contains(c) !== !!on) el.classList.toggle(c, !!on); };
+  const txt = (el, v) => { if (el && el.__fdT !== v) { el.__fdT = v; el.textContent = v; } };
+  const bar = (el, pct) => { if (!el) return; const v = 'scaleX(' + (Math.max(0, Math.min(100, pct)) / 100).toFixed(4) + ')'; if (el.__fdS !== v) { el.__fdS = v; el.style.transform = v; } };
+  const layerRefs = () => {
+    let r = qte.lay;
+    if (!r || !r.layer.isConnected) {
+      const layer = document.getElementById(QTE_LAYER_ID); if (!layer) return null;
+      r = qte.lay = { layer, hint: document.getElementById('fdStageQteHint'), btn: document.getElementById('fdStageQteBtn'), fill: document.getElementById('fdStageQteFill'), time: document.getElementById('fdStageQteTime') };
+    }
+    return r;
   };
   const updateQteLayer = () => {
     if (!qte) return;
-    const hint = document.getElementById('fdStageQteHint');
-    const btn = document.getElementById('fdStageQteBtn');
-    const fill = document.getElementById('fdStageQteFill');
-    const time = document.getElementById('fdStageQteTime');
-    const layer = document.getElementById(QTE_LAYER_ID);
+    const R = layerRefs(); if (!R) return;
+    const { hint, btn, fill, time, layer } = R;
     const sc = qte.sc;
     if (qte.wait) {
       const ph = waitPhase();
@@ -638,31 +656,61 @@
       const pct = inWin ? Math.max(0, 100 - ((elapsed - qte.arm) / qte.window) * 100) : Math.min(100, (elapsed / qte.arm) * 100);
       if (hint) {
         if (inWin) {
-          hint.classList.remove('early');
-          hint.innerHTML = '<b>Maintenant.</b> Appuie sur le sceau au centre de l’image.';
+          tog(hint, 'early', false);
+          setHtml(hint, '<b>Maintenant.</b> Appuie sur le sceau au centre de l’image.');
         } else if (!hint.classList.contains('early')) {
-          hint.innerHTML = '<b>Attends la fenêtre.</b> Laisse l’Arcane venir à toi, puis appuie.';
+          setHtml(hint, '<b>Attends la fenêtre.</b> Laisse l’Arcane venir à toi, puis appuie.');
         }
       }
       if (btn) {
-        btn.textContent = inWin ? 'Laisse-la venir' : '…';
-        btn.classList.toggle('is-open', inWin);
-        btn.classList.toggle('is-wait', !inWin);
-        btn.disabled = !inWin;
+        txt(btn, inWin ? 'Laisse-la venir' : '…');
+        tog(btn, 'is-open', inWin);
+        tog(btn, 'is-wait', !inWin);
+        if (btn.disabled !== !inWin) btn.disabled = !inWin;
       }
-      if (layer) layer.classList.toggle('is-open', inWin);
-      if (fill) fill.style.width = pct + '%';
-      if (time) time.textContent = left.toFixed(1) + ' s';
+      tog(layer, 'is-open', inWin);
+      bar(fill, pct);
+      txt(time, left.toFixed(1) + ' s');
       return;
     }
     const left = Math.max(0, qte.left / 1000);
     const pct = Math.max(0, qte.left / qte.total * 100);
     const lab = String((sc.fqte && sc.fqte.label) || 'Agis').replace(/^⚡\s*/, '');
-    if (hint) hint.innerHTML = '<b>Appuie sur le sceau.</b> ' + lab + '.';
-    if (btn) { btn.textContent = lab; btn.classList.add('is-open'); btn.disabled = Date.now() < (qte.inputAt || 0); }
-    if (fill) fill.style.width = pct + '%';
-    if (time) time.textContent = left.toFixed(1) + ' s';
-    if (layer) layer.classList.toggle('is-late', left < 1.0);
+    setHtml(hint, '<b>Appuie sur le sceau.</b> ' + lab + '.');
+    if (btn) { txt(btn, lab); tog(btn, 'is-open', true); const dis = performance.now() < (qte.inputAt || 0); if (btn.disabled !== dis) btn.disabled = dis; }
+    bar(fill, pct);
+    txt(time, left.toFixed(1) + ' s');
+    tog(layer, 'is-late', left < 1.0);
+  };
+  /* v0.451 : HUD du réflexe construit une fois ; ensuite seuls le chrono, la barre, l'étiquette et l'urgence changent,
+     via des références en cache (plus de génération HTML toutes les 80 ms). Toute autre modification reconstruit le HUD. */
+  const qteHud = (sc, id, q) => {
+    const st = document.getElementById('stats'); if (!st || !qte) return;
+    const key = intensity() + '|' + moodOf(sc, id);
+    let u = qte.ui;
+    let html = null;
+    if (u && ++u.n % 6 === 0) {   // contrôle de sûreté (~0,5 s) : si le reste du HUD a changé, on le reconstruit comme avant
+      html = hudHtml(sc, id, { static: true, qte: q }).html;
+      if (String(html).replace(QTE_RE, '§') !== st.dataset.fdHudKey) u = null;
+    }
+    if (!u || u.key !== key || u.st !== st || !u.box.isConnected || !st.contains(u.box)) {
+      if (html == null) html = hudHtml(sc, id, { static: true, qte: q }).html;
+      writeHud(st, html);
+      const box = st.querySelector('.fdQte');
+      if (!box) { qte.ui = null; return; }
+      const fi = box.querySelector('.fdQteTrack i');
+      u = qte.ui = { st, key, box, n: 0, fill: fi, time: box.querySelector('b'), lab: box.querySelector('.fdQteLab'), last: box.classList.contains('fdQteLast'), w: q.pct + '%', t: q.left.toFixed(1) + ' s', rl: q.label };
+      if (PF) PF.count('duels.qte.hudBuild');
+      return;
+    }
+    const last = q.left < 1.0; if (last !== u.last) { u.last = last; u.box.classList.toggle('fdQteLast', last); }
+    const w = q.pct + '%'; if (w !== u.w) { u.w = w; if (u.fill) u.fill.style.width = w; }
+    const t = q.left.toFixed(1) + ' s'; if (t !== u.t) { u.t = t; if (u.time) u.time.textContent = t; }
+    if (q.label !== u.rl) {   // l'étiquette est du HTML dans le gabarit : on la décode comme le faisait l'ancien différentiel
+      u.rl = q.label;
+      const tp = document.createElement('template'); tp.innerHTML = '<span>⚡ ' + q.label + '</span>';
+      const v = tp.content.textContent; if (u.lab && u.lab.textContent !== v) u.lab.textContent = v;
+    }
   };
 
   const startQte = (sc, id) => {
@@ -672,40 +720,36 @@
     const arm = wait ? Math.round((typeof sc.fqte.arm === 'function' ? sc.fqte.arm() : (sc.fqte.arm || 2600)) * 0.8) : 0;
     const windowMs = wait ? Math.min(1800, typeof sc.fqte.window === 'function' ? sc.fqte.window() : (sc.fqte.window || 2200)) : 0;
     const total = wait ? arm + windowMs + 400 : durationOf(sc);
-    qte = { id, sc, total, left: total, delay: wait ? 350 : 450, t: 0, wait, arm, window: windowMs, inputAt: Date.now() + (wait ? 400 : 450), opened: false };
+    qte = { id, sc, total, left: total, delay: wait ? 350 : 450, t: 0, wait, arm, window: windowMs, inputAt: performance.now() + (wait ? 400 : 450), opened: false, last: performance.now(), counting: false, ui: null, lay: null };
     mountQteLayer(sc, id);
     if (!wait && /^s08$/.test(sc.fduel || '') && BLOW_MID_QTE.test(id)) setTimeout(() => { if (qte && qte.id === id && state.scene === id) { try { fdbBlow(0.8); } catch (_e) {} } }, 1500);
-    let lastTick = Date.now();
+    /* v0.451 : horloge monotone (performance.now) ; le tick de 80 ms ne sert plus qu'à l'affichage et à l'expiration */
+    let lastTick = performance.now();
     const tick = () => {
       if (!qte || state.scene !== id) { stopQte(); return; }
-      const now = Date.now(); const dt = now - lastTick; lastTick = now;
-      if (paused()) return;
-      if (Date.now() < cutUntil) { qte.delay -= dt; return; }
-      if (qte.delay > 0) { qte.delay -= dt; return; }
-      const before = Math.ceil(qte.left / 1000);
+      const now = performance.now(); const dt = now - lastTick; lastTick = now; qte.last = now;
+      if (paused()) { qte.counting = false; return; }
+      if (Date.now() < cutUntil) { qte.counting = false; qte.delay -= dt; return; }
+      if (qte.delay > 0) { qte.counting = false; qte.delay -= dt; return; }
+      qte.counting = true;
       qte.left -= dt;
       if (qte.wait) {
         const ph = waitPhase();
         if (ph === 'open' && !qte.opened) { qte.opened = true; sfx('glyphe'); }
         if (ph === 'late') { expire(); return; }
-        const st = document.getElementById('stats');
         const elapsed = qte.total - qte.left;
         const inWin = ph === 'open';
         const pct = inWin ? Math.max(0, 100 - ((elapsed - qte.arm) / qte.window) * 100) : Math.min(100, (elapsed / qte.arm) * 100);
         const label = inWin ? (sc.fqte.openLabel || 'Maintenant · laisse-la venir') : (sc.fqte.label || 'Attends la fenêtre');
-        const { html } = hudHtml(sc, id, { static: true, qte: { label, pct, left: Math.max(0, (inWin ? (qte.arm + qte.window - elapsed) : (qte.arm - elapsed)) / 1000) } });
-        writeHud(st, html);
-        const j = jeu(); if (j) j.classList.toggle('fd-qte', inWin);
-        j && j.classList.toggle('fd-qte-wait', !inWin);
+        qteHud(sc, id, { label, pct, left: Math.max(0, (inWin ? (qte.arm + qte.window - elapsed) : (qte.arm - elapsed)) / 1000) });
+        const j = jeu(); tog(j, 'fd-qte', inWin); tog(j, 'fd-qte-wait', !inWin);
         updateQteLayer();
         return;
       }
       if (qte.left <= 0) { expire(); return; }
       if (Math.ceil(qte.left / 500) < Math.ceil((qte.left + dt) / 500) && qte.left < 2500) sfx('tick');
       const hh = fxHost(); if (hh && !hh.dataset.fdQte && fxState) { hh.dataset.fdQte = '1'; }
-      const st = document.getElementById('stats');
-      const { html } = hudHtml(sc, id, { static: true, qte: { label: sc.fqte.label, pct: Math.max(0, qte.left / qte.total * 100), left: qte.left / 1000 } });
-      writeHud(st, html);
+      qteHud(sc, id, { label: sc.fqte.label, pct: Math.max(0, qte.left / qte.total * 100), left: qte.left / 1000 });
       const j = jeu(); if (j && !j.classList.contains('fd-qte')) j.classList.add('fd-qte');
       updateQteLayer();
     };
@@ -717,14 +761,14 @@
     const btn = path.find((n) => n && n.id === 'fdStageQteBtn' || (n && n.classList && n.classList.contains('fdStageQteBtn')));
     if (!btn) return;
     e.preventDefault(); e.stopImmediatePropagation();
-    onQtePress();
+    onQtePress(e);
   }, true);
   document.addEventListener('keydown', (e) => {
     if (!qte) return;
     if (e.key !== ' ' && e.key !== 'Enter') return;
     if (document.querySelector('.fdRgGo, [data-fdgo]')) return;
     e.preventDefault();
-    onQtePress();
+    onQtePress(e);
   });
 
   // ───── Voile d’entrée (native #combatTransition) ─────
@@ -939,10 +983,23 @@
 
   // Particules légères (canvas) : braises, cendres, poussière, éclats d’arcane, neige.
   let parts = [], raf = 0, cv = null, cx = null, lastT = 0, partKey = '';
-  const spawn = (W, H, init) => {
+  /* v0.451 (Projet Fluidité, étape C) : une seule boucle d'images pour tous les effets (SylviniaFX), particules réutilisées
+     (aucun objet ni chaîne de couleur créés à chaque image), styles du canvas posés seulement quand ils changent.
+     Le dessin est strictement le même (même tirage aléatoire, mêmes couleurs, même halo). */
+  const FXE = window.SylviniaFX || null;
+  const RGBA = new Map();   // couleur -> chaînes « rgba(c,0.xyz) » déjà construites (identiques à l'ancien toFixed(3))
+  const rgbaOf = (c, a) => {
+    let t = RGBA.get(c); if (!t) { t = []; RGBA.set(c, t); }
+    const k = Math.max(0, Math.min(1000, Math.round(a * 1000)));
+    return t[k] || (t[k] = 'rgba(' + c + ',' + (k / 1000).toFixed(3) + ')');
+  };
+  const nextFrame = (fn) => (FXE ? FXE.raf('duels', fn) : requestAnimationFrame(fn));
+  const stopFrame = () => { if (FXE) FXE.cancel('duels'); else if (raf) cancelAnimationFrame(raf); };
+  const spawn = (W, H, init, re) => {
     const th = fxState.theme, m = fxState.mood, T = THEMES[th];
     const r = Math.random;
-    const p = { x: r() * W, y: init ? r() * H : 0, s: 1 + r() * 2.2, a: .25 + r() * .55, ph: r() * 6.28 };
+    const p = re || {};
+    p.x = r() * W; p.y = init ? r() * H : 0; p.s = 1 + r() * 2.2; p.a = .25 + r() * .55; p.ph = r() * 6.28; p.glow = 0; p.wob = 0;
     const calm = m === 'desespoir' || m === 'gameover' || m === 'apaisement';
     if (th === 'flammes') {
       if (calm) { p.vx = (r() - .5) * .25; p.vy = .25 + r() * .35; p.c = T.cold; p.y = init ? p.y : -6; }
@@ -957,6 +1014,7 @@
       if (calm) { p.vx = -.2 - r() * .3; p.vy = .45 + r() * .5; p.c = T.cold; p.y = init ? p.y : -6; }
       else { p.vx = -1.4 - r() * 1.6; p.vy = 2 + r() * 2; p.c = T.hot; p.x = init ? p.x : r() * W * 1.4; p.y = init ? p.y : -6; }
     }
+    if (p.cc !== p.c) { p.cc = p.c; p.shc = 'rgba(' + p.c + ',.9)'; }   // couleur du halo calculée une fois
     return p;
   };
   const countFor = (W, H, it0) => {
@@ -968,7 +1026,7 @@
   const frame = (t) => {
     raf = 0;
     if (!fxState || document.hidden) { if (cx && cv) cx.clearRect(0, 0, cv.width, cv.height); if (PF) { PF.gauge('particules.duels', 0); PF.setActive('duels.fx', false); } return; }
-    if (PF && PF.muted('duels')) { if (cx && cv) cx.clearRect(0, 0, cv.width, cv.height); PF.gauge('particules.duels', 0); raf = requestAnimationFrame(frame); return; }
+    if (PF && PF.muted('duels')) { if (cx && cv) cx.clearRect(0, 0, cv.width, cv.height); PF.gauge('particules.duels', 0); raf = nextFrame(frame); return; }
     const t0 = PF && PF.on ? performance.now() : 0;
     /* v0.448 : la resynchronisation complète (nettoyage des hôtes, attributs) n’est plus rejouée à chaque image */
     let L = null;
@@ -978,46 +1036,49 @@
     /* v0.449 : dimensions en cache (ResizeObserver), plus de lecture de layout à chaque image */
     const sz = PF ? PF.size(L) : null;
     const W = sz ? sz.cw : L.clientWidth, H = sz ? sz.ch : L.clientHeight;
-    if (!W || !H) { raf = requestAnimationFrame(frame); return; }
+    if (!W || !H) { raf = nextFrame(frame); return; }   // calque masqué (taille nulle) : rien n'est dessiné
     const dpr = Math.min(1.5, window.devicePixelRatio || 1);
     if (c !== cv || c.width !== Math.round(W * dpr)) { cv = c; cx = c.getContext('2d'); c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); parts = []; }
     const itNow = intensity();
     const key = fxState.theme + fxState.mood + itNow;
-    const n = countFor(W, H, itNow);
+    const n = FXE ? FXE.budget('duels', countFor(W, H, itNow)) : countFor(W, H, itNow);
     if (key !== partKey) { partKey = key; parts = []; }
     while (parts.length < n) parts.push(spawn(W, H, true));
     if (parts.length > n) parts.length = n;
     const dt = Math.min(3, lastT ? (t - lastT) / 16.7 : 1); lastT = t;
     cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H);
+    /* mêmes couleurs rgba qu'avant (opacité au millième), mais tirées d'un cache : aucune chaîne créée par image ; couleur et halo posés seulement s'ils changent */
+    let fs = '', sc = '', sb = -1;
     for (let i = 0; i < parts.length; i++) {
       const p = parts[i];
       p.ph += .03 * dt; p.x += (p.vx + (p.wob ? Math.sin(p.ph) * .6 : 0)) * dt; p.y += p.vy * dt;
-      if (p.y < -10 || p.y > H + 10 || p.x < -20 || p.x > W + 20) { parts[i] = spawn(W, H, false); continue; }
-      const a = p.a * (.75 + .25 * Math.sin(p.ph * 2));
-      cx.fillStyle = `rgba(${p.c},${a.toFixed(3)})`;
-      if (p.glow) { cx.shadowColor = `rgba(${p.c},.9)`; cx.shadowBlur = 6; } else cx.shadowBlur = 0;
+      if (p.y < -10 || p.y > H + 10 || p.x < -20 || p.x > W + 20) { spawn(W, H, false, p); continue; }
+      const col = rgbaOf(p.c, p.a * (.75 + .25 * Math.sin(p.ph * 2)));
+      if (fs !== col) { fs = col; cx.fillStyle = col; }
+      if (p.glow) { if (sc !== p.shc) { sc = p.shc; cx.shadowColor = sc; } if (sb !== 6) { sb = 6; cx.shadowBlur = 6; } } else if (sb !== 0) { sb = 0; cx.shadowBlur = 0; }
       cx.beginPath(); cx.arc(p.x, p.y, p.s, 0, 6.283); cx.fill();
     }
+    if (sb) cx.shadowBlur = 0;
     if (PF) { PF.gauge('particules.duels', parts.length); PF.setActive('duels.fx', true); if (t0) PF.add('duels.fx', performance.now() - t0); }
-    raf = requestAnimationFrame(frame);
+    raf = nextFrame(frame);
   };
-  const loop = () => { if (!raf) raf = requestAnimationFrame(frame); };
+  const loop = () => { if (!raf) raf = nextFrame(frame); };
   /* v0.449 : au retour au premier plan, la boucle repart d’elle-même (elle s’arrêtait jusqu’à la scène suivante). */
-  if (PF) PF.task('duels.fx', { pause: () => { if (raf) { cancelAnimationFrame(raf); raf = 0; } lastT = 0; PF.setActive('duels.fx', false); }, resume: () => { lastT = 0; if (fxState) loop(); } });
+  if (PF) PF.task('duels.fx', { pause: () => { if (raf) { stopFrame(); raf = 0; } lastT = 0; PF.setActive('duels.fx', false); }, resume: () => { lastT = 0; if (fxState) loop(); } });
 
   // Musique : retrait dans le désespoir, coupure puis montée à la bascule (volume relatif au réglage du joueur).
   let volRaf = 0, volMult = 1;
   const baseVol = () => { const v = parseFloat((document.getElementById('volume') || {}).value); return isFinite(v) ? v : .65; };
   const rampMusic = (to, ms, from) => {
     const a = document.getElementById('music'); if (!a) return;
-    cancelAnimationFrame(volRaf);
+    if (FXE) FXE.cancel('duels.vol'); else cancelAnimationFrame(volRaf);   // v0.451 : fondu de volume dans la boucle partagée
     const start = performance.now(); const m0 = from != null ? from : volMult;
     const step = (now) => {
       const k = Math.min(1, (now - start) / ms); volMult = m0 + (to - m0) * (k * k * (3 - 2 * k));
       try { a.volume = Math.max(0, Math.min(1, baseVol() * volMult)); } catch {}
-      if (k < 1) volRaf = requestAnimationFrame(step);
+      if (k < 1) volRaf = FXE ? FXE.raf('duels.vol', step) : requestAnimationFrame(step);
     };
-    volRaf = requestAnimationFrame(step);
+    volRaf = FXE ? FXE.raf('duels.vol', step) : requestAnimationFrame(step);
   };
   const moodVol = (m) => (m === 'desespoir' ? .62 : m === 'gameover' ? .85 : 1);
 
@@ -1759,22 +1820,24 @@
     if (el.offsetWidth < 4 || el.offsetHeight < 4 || cs.visibility === 'hidden' || cs.display === 'none' || +cs.opacity < 0.1) return null;
     return { node: el.cloneNode(true), x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight };
   }).filter(Boolean);
+  /* v0.451 : un seul écouteur délégué sur le conteneur (plus d'écouteur par éclat) ; le conteneur et ses éclats sont retirés
+     à la fin de l'animation (ou au plus tard par le minuteur de secours), si bien qu'aucun clone du HUD ne survit. */
   const fdbRunAnims = (box, shards, klass, then) => {
     let left = shards.length, finished = false;
-    const done = () => { if (finished) return; left -= 1; if (left > 0) return; finished = true; then && then(); };
+    const done = () => { if (finished) return; left -= 1; if (left > 0) return; finished = true; box.removeEventListener('animationend', onEnd); then && then(); };
+    const onEnd = (ev) => {
+      const t = ev.target;
+      if (!t || t.parentNode !== box || !t.classList || !t.classList.contains('fdbShard')) return;
+      const n = ev.animationName || '';
+      if (n && n !== 'fdbFly' && n !== 'fdbBack') return;
+      done();
+    };
     void box.offsetWidth;
-    shards.forEach((sh) => {
-      sh.el.addEventListener('animationend', (ev) => {
-        if (ev.target !== sh.el) return;
-        const n = ev.animationName || '';
-        if (n && n !== 'fdbFly' && n !== 'fdbBack') return;
-        done();
-      });
-      sh.el.classList.add(klass);
-    });
+    box.addEventListener('animationend', onEnd);
+    shards.forEach((sh) => { sh.el.classList.add(klass); });
     if (!shards.length) { then && then(); return; }
     const max = shards.reduce((n, sh) => Math.max(n, (sh.delay || 0) + (sh.dur || 800)), 800) + 250;
-    setTimeout(() => { if (!finished) { finished = true; then && then(); } }, max);
+    setTimeout(() => { if (!finished) { finished = true; box.removeEventListener('animationend', onEnd); then && then(); } }, max);
   };
   const fdbDestroy = (j, pre) => {
     const it = intensity();
@@ -1863,12 +1926,17 @@
       return;
     }
     const it = intensity(); const k = it === 'intense' ? 1 : it === 'doux' ? 0.45 : 0;
-    j.classList.add('fdb'); j.dataset.fdb = String(ph); j.dataset.fdbInt = it;
-    j.style.setProperty('--fdb-a', ((FDB_AMP[ph] || 1) * k).toFixed(2) + 'px');
-    j.style.setProperty('--fdb-push', ((FDB_PUSH[ph] || 0) * (it === 'reduit' ? 0 : it === 'doux' ? 0.5 : 1)).toFixed(2));
+    /* v0.451 : écritures seulement si la valeur change (une écriture identique crée quand même une mutation et un recalcul) */
+    if (!j.classList.contains('fdb')) j.classList.add('fdb');
+    if (j.dataset.fdb !== String(ph)) j.dataset.fdb = String(ph);
+    if (j.dataset.fdbInt !== it) j.dataset.fdbInt = it;
+    const fa = ((FDB_AMP[ph] || 1) * k).toFixed(2) + 'px', fp = ((FDB_PUSH[ph] || 0) * (it === 'reduit' ? 0 : it === 'doux' ? 0.5 : 1)).toFixed(2);
+    if (j.style.getPropertyValue('--fdb-a') !== fa) j.style.setProperty('--fdb-a', fa);
+    if (j.style.getPropertyValue('--fdb-push') !== fp) j.style.setProperty('--fdb-push', fp);
     fdbCorner(j);
     const couche = BibliothequeAstrale.racine.querySelector('#couche');
-    j.classList.toggle('fdb-paused', !!(couche && couche.classList.contains('ouverte')));
+    const pz = !!(couche && couche.classList.contains('ouverte'));
+    if (j.classList.contains('fdb-paused') !== pz) j.classList.toggle('fdb-paused', pz);
     if (fdbState === 'off') {
       fdbState = 'arming'; j.dataset.brk = '1'; clearTimeout(fdbArmT);
       const tryBreak = (n) => {
@@ -1880,23 +1948,28 @@
         fdbState = 'broken'; fdbDestroy(jj, keep);
       };
       fdbArmT = setTimeout(() => tryBreak(0), 120);
-    } else if (fdbState === 'arming') j.dataset.brk = '1';
+    } else if (fdbState === 'arming') { if (j.dataset.brk !== '1') j.dataset.brk = '1'; }
     else {
-      j.classList.add('fdb-broken');
-      delete j.dataset.brk;
+      if (!j.classList.contains('fdb-broken')) j.classList.add('fdb-broken');
+      if ('brk' in j.dataset) delete j.dataset.brk;
     }
   };
   /* L’interface reconstruit .jeu (et réécrit ses enfants) ~30 ms après le moteur : on resynchronise juste après. */
-  let fdbWatch = null;
+  /* v0.451 : les observateurs ne vivent que pendant le duel contre Bhaal (et sa reconstitution) ; ils sont débranchés ensuite,
+     et jamais créés en double (l'ancien restait branché quand #ecran changeait). */
+  let fdbWatch = null, fdbObs = [];
+  const fdbUnwatch = () => { fdbObs.forEach((o) => { try { o.disconnect(); } catch (_e) {} }); fdbObs = []; fdbWatch = null; };
+  const fdbNeeded = () => !!(bhaalPhase(state.scene) || fdbState !== 'off');
   const fdbLater = () => {
-    [90, 320].forEach((ms) => setTimeout(() => { try { fdbSync(state.scene); } catch (_e) {} }, ms));
+    [90, 320].forEach((ms) => setTimeout(() => { try { fdbSync(state.scene); if (ms === 320 && !fdbNeeded()) fdbUnwatch(); } catch (_e) {} }, ms));
     try {
+      if (!fdbNeeded()) return;
       const ec = window.BibliothequeAstrale && BibliothequeAstrale.racine && BibliothequeAstrale.racine.querySelector('#ecran');
       if (ec && ec !== fdbWatch) {
-        fdbWatch = ec;
-        new MutationObserver(() => { try { fdbSync(state.scene); } catch (_e) {} }).observe(ec, { childList: true });
+        fdbUnwatch(); fdbWatch = ec;
+        const o1 = new MutationObserver(() => { try { fdbSync(state.scene); } catch (_e) {} }); o1.observe(ec, { childList: true }); fdbObs.push(o1);
         const co = BibliothequeAstrale.racine.querySelector('#couche');
-        if (co) new MutationObserver(() => { try { fdbSync(state.scene); } catch (_e) {} }).observe(co, { attributes: true, attributeFilter: ['class'] });
+        if (co) { const o2 = new MutationObserver(() => { try { fdbSync(state.scene); } catch (_e) {} }); o2.observe(co, { attributes: true, attributeFilter: ['class'] }); fdbObs.push(o2); }
       }
     } catch (_e) {}
   };
@@ -2066,7 +2139,7 @@
 .fdStageQteBtn.is-wait{opacity:.45;box-shadow:none;border-color:rgba(255,244,194,.35);transform:translate(-50%,-50%) scale(.78);cursor:default}
 .fdStageQteBtn:active{transform:translate(-50%,-50%) scale(.94)}
 .fdStageQteBar{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);z-index:31;width:min(460px,76%);height:12px;border-radius:99px;background:rgba(0,0,0,.55);border:1px solid rgba(255,226,156,.35);overflow:hidden;pointer-events:none}
-.fdStageQteBar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ffd27a,#ff3d00);transform-origin:left;transition:width .09s linear}
+.fdStageQteBar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ffd27a,#ff3d00);transform-origin:left;transition:transform .09s linear}
 .fdStageQteBar b{position:absolute;right:8px;top:-24px;color:#fff3ca;font:800 16px/1 sans-serif;text-shadow:0 1px 4px #000;font-variant-numeric:tabular-nums}
 .fdStageQteLayer.is-late .fdStageQteBar i{background:linear-gradient(90deg,#ff7a3d,#ff1a1a)}
 .fdStageQteLayer.is-late .fdStageQteBar{animation:fdQteHot .32s ease-in-out infinite alternate}

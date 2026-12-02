@@ -1,5 +1,16 @@
 # Journal · Final du Tome I
 
+## v0.451 (branche `perf/fluidite-c`) · Projet Fluidité, étape C
+
+Effets, rendu et QTE, sans changement de règles, de durées ni d’images. Détail et mesures : `docs/production/performance_optimization.md`.
+
+- SylviniaFX (`fusion/story-fx-engine.js`) : une seule boucle d’animation pour les effets, suspension en arrière-plan, budget de particules commun et niveaux de qualité (« haute » par défaut = quantités d’origine).
+- Bhaal : neige du duel et blizzard narratif dans la même image (≈ 120 → 60 rappels d’animation par seconde).
+- Particules réutilisées, couleurs en cache, halos posés seulement quand ils changent (≈ 1 300 à 2 770 → 60 par seconde) ; rendu identique à l’octet près.
+- HUD des QTE construit une fois puis mis à jour sur place (20 → 0,8 `innerHTML` par seconde, mises en page ÷ 3 pendant le QTE de Valurn / Amanea) ; barre du réflexe en `transform`.
+- Horloge des QTE monotone, appui jugé à son horodatage réel ; durées, fenêtres, pénalités et pauses inchangées.
+- Bris du HUD de Bhaal : un écouteur délégué au lieu d’un par éclat, observateurs limités au duel, écritures seulement si elles changent ; image identique au pixel près.
+
 ## v0.450 (branche `perf/fluidite-b`) · Projet Fluidité, étape B
 
 Mémoire et préchargement, sans changement de règles ni d’images. Détail et mesures : `docs/production/performance_optimization.md`.

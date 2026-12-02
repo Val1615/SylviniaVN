@@ -121,6 +121,10 @@
   };
 
   let ambiance = '', transTimer = 0, partRaf = 0, particles = [], partLast = 0, canvasSize = '';
+  /* v0.451 (Projet Fluidité, étape C) : boucle partagée avec la neige des duels (SylviniaFX) ; sur Bhaal, blizzard narratif
+     et neige du duel sont dessinés dans la même image et comptés dans le même budget. Dessin inchangé. */
+  const FXE = window.SylviniaFX || null;
+  const nextFrame = (fn) => (FXE ? FXE.raf('atmos', fn) : requestAnimationFrame(fn));
 
   const canvas = () => { const h = findHost(); return h && h.querySelector('canvas'); };
   const dpr = () => Math.min(1.5, window.devicePixelRatio || 1);
@@ -136,7 +140,7 @@
   };
 
   const stopParts = () => {
-    if (partRaf) cancelAnimationFrame(partRaf);
+    if (partRaf) { if (FXE) FXE.cancel('atmos'); else cancelAnimationFrame(partRaf); }
     partRaf = 0; particles = []; partLast = 0;
     if (PF) { PF.setActive('atmos.parts', false); PF.gauge('particules.atmos', 0); }
     const c = canvas(); if (c) { const x = c.getContext('2d'); if (x) x.clearRect(0, 0, c.width, c.height); }
@@ -160,28 +164,31 @@
     if (++hostTick >= 15) { hostTick = 0; hostC = null; }
     const hEl = (hostC && hostC.isConnected) ? hostC : (hostC = findHost());
     const vis = hEl ? (PF ? PF.size(hEl).vis : hEl.getClientRects().length > 0) : false;
-    if (!hEl || !vis) { partRaf = requestAnimationFrame(loopParts); return; }
+    if (!hEl || !vis) { partRaf = nextFrame(loopParts); return; }
     const c = (canC && canC.isConnected && canC.parentNode === hEl) ? canC : (canC = canvas(), ctxC = null, canC); if (!c) { partRaf = 0; return; }
     const { w, h, d } = resizeCanvas(c);
     const ctx = ctxC || (ctxC = c.getContext('2d')); if (!ctx) { partRaf = 0; return; }
-    if (PF && PF.muted('atmos')) { ctx.clearRect(0, 0, w, h); PF.gauge('particules.atmos', 0); partRaf = requestAnimationFrame(loopParts); return; }
+    if (PF && PF.muted('atmos')) { ctx.clearRect(0, 0, w, h); PF.gauge('particules.atmos', 0); partRaf = nextFrame(loopParts); return; }
     const dt = Math.min(0.05, (now - (partLast || now)) / 1000); partLast = now;
     ctx.clearRect(0, 0, w, h);
-    const cap = reduced() ? 16 : (w * h > 1.2e6 ? 28 : 36);
+    const cap0 = reduced() ? 16 : (w * h > 1.2e6 ? 28 : 36);
+    const cap = FXE ? FXE.budget('atmos', cap0) : cap0;
     if (particles.length > cap) particles.length = cap;
+    let fs = '';
     for (const p of particles) {
       p.x += p.vx * dt * d; p.y += p.vy * dt * d;
       if (p.y > h) { p.y = -2; p.x = Math.random() * w; }
       if (p.x > w) p.x = 0; if (p.x < 0) p.x = w;
       ctx.globalAlpha = p.a;
-      ctx.fillStyle = p.k === 'spark' ? '#b8e6ff' : p.k === 'ash' ? '#c4b8a0' : '#e8f4ff';
+      const col = p.k === 'spark' ? '#b8e6ff' : p.k === 'ash' ? '#c4b8a0' : '#e8f4ff';
+      if (col !== fs) { fs = col; ctx.fillStyle = col; }   // couleur posée seulement si elle change
       ctx.beginPath(); ctx.arc(p.x, p.y, p.r * d, 0, 6.28); ctx.fill();
     }
     ctx.globalAlpha = 1;
     if (ambiance === 'blizzard' && particles.length < cap) spawn('blizzard', 1);
     if (ambiance === 'battlefield' && particles.length < cap * 0.7) spawn('battlefield', 1);
     if (PF) { PF.gauge('particules.atmos', particles.length); PF.setActive('atmos.parts', true); if (t0) PF.add('atmos.parts', performance.now() - t0); }
-    partRaf = requestAnimationFrame(loopParts);
+    partRaf = nextFrame(loopParts);
   };
 
   const AMB_CLASSES = ['memory', 'vision', 'source', 'intrusion', 'domination', 'arcane', 'dissolve'];
@@ -209,13 +216,13 @@
       if (name === 'arcane' || name === 'arcaneSurge') {
         if (reduced()) return;
         particles = []; spawn('arcaneSurge', 12);
-        partLast = 0; if (!partRaf) partRaf = requestAnimationFrame(loopParts);
+        partLast = 0; if (!partRaf) partRaf = nextFrame(loopParts);
       } else stopParts();
     } else if (name === 'blizzard' || name === 'battlefield' || name === 'arcaneSurge') {
       if (root) root.classList.add(name === 'blizzard' ? 'sv-blizzard' : name === 'battlefield' ? 'sv-battle' : 'sv-source');
       if (reduced()) { stopParts(); return; }
       particles = []; spawn(name === 'arcaneSurge' ? 'arcaneSurge' : name, name === 'blizzard' ? 22 : 14);
-      partLast = 0; if (!partRaf) partRaf = requestAnimationFrame(loopParts);
+      partLast = 0; if (!partRaf) partRaf = nextFrame(loopParts);
     } else {
       stopParts();
     }
@@ -496,7 +503,7 @@
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stopParts();
     else if (ambiance && (ambiance === 'blizzard' || ambiance === 'battlefield' || ambiance === 'arcaneSurge') && !partRaf)
-      partRaf = requestAnimationFrame(loopParts);
+      partRaf = nextFrame(loopParts);
   });
 
   const observe = () => {
