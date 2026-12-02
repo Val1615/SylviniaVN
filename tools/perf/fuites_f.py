@@ -47,7 +47,7 @@ with sync_playwright() as p:
                 pg.evaluate("()=>{load();setScreen('game');go(state.scene)}"); pg.wait_for_timeout(1200)
             elif nm=='generique':
                 pg.evaluate("()=>go('c19_bilan')"); pg.wait_for_timeout(5000); pg.evaluate("()=>{try{SylviniaGenerique.passer()}catch(e){}}"); pg.wait_for_timeout(3000)
-                pg.evaluate("()=>{try{const b=[...document.querySelectorAll('button'),...BibliothequeAstrale.racine.querySelectorAll('button')].find(x=>/menu/i.test(x.textContent)&&x.offsetParent);if(b)b.click()}catch(e){}}"); pg.wait_for_timeout(4000)
+                pg.evaluate("()=>{try{const b=[...document.querySelectorAll('button'),...BibliothequeAstrale.racine.querySelectorAll('button')].find(x=>/Retour au menu principal/i.test(x.textContent)&&x.offsetParent);if(b)b.click()}catch(e){}}"); pg.wait_for_timeout(4000)
                 pg.evaluate(BOOT); pg.evaluate("()=>go('s01')"); pg.wait_for_timeout(1500)
         un(0); pg.evaluate("()=>go('s01')"); pg.wait_for_timeout(1200); m0=mesure(pg,cdp)
         for i in range(n): un(i)
