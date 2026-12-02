@@ -493,7 +493,9 @@
 
   // ───── QTE ─────
   let qte = null;
-  const stopQte = () => { if (qte) { clearInterval(qte.t); qte = null; try { const hh = fxHost(); if (hh) delete hh.dataset.fdQte; } catch (_e) { /* ignore */ } } const j = jeu(); if (j) j.classList.remove('fd-qte', 'fd-qte-wait'); clearQteLayer(); };
+  // v0.453 : annonces sur le bus interne (aucun effet si personne n'écoute)
+  const BUS = (n, d) => { const B = window.SylviniaBus; if (B) B.emit(n, d); };
+  const stopQte = () => { if (qte) { const fin = { id: qte.id, left: Math.max(0, qte.left) }; clearInterval(qte.t); qte = null; BUS('qte:end', fin); try { const hh = fxHost(); if (hh) delete hh.dataset.fdQte; } catch (_e) { /* ignore */ } } const j = jeu(); if (j) j.classList.remove('fd-qte', 'fd-qte-wait'); clearQteLayer(); };
   const paused = () => {
     if (document.hidden) return true;
     const g = document.getElementById('game'); if (g && g.classList.contains('hidden')) return true;
@@ -750,10 +752,12 @@
       if (Math.ceil(qte.left / 500) < Math.ceil((qte.left + dt) / 500) && qte.left < 2500) sfx('tick');
       const hh = fxHost(); if (hh && !hh.dataset.fdQte && fxState) { hh.dataset.fdQte = '1'; }
       qteHud(sc, id, { label: sc.fqte.label, pct: Math.max(0, qte.left / qte.total * 100), left: qte.left / 1000 });
+      if (window.SylviniaBus && SylviniaBus.listeners('qte:tick')) BUS('qte:tick', { id, left: qte.left, total: qte.total });
       const j = jeu(); if (j && !j.classList.contains('fd-qte')) j.classList.add('fd-qte');
       updateQteLayer();
     };
     qte.t = setInterval(PF ? () => PF.time('duels.qte', tick) : tick, 80);
+    BUS('qte:start', { id, total, wait: !!wait });
   };
   document.addEventListener('click', (e) => {
     if (!qte) return;
@@ -1037,7 +1041,7 @@
     const sz = PF ? PF.size(L) : null;
     const W = sz ? sz.cw : L.clientWidth, H = sz ? sz.ch : L.clientHeight;
     if (!W || !H) { raf = nextFrame(frame); return; }   // calque masqué (taille nulle) : rien n'est dessiné
-    const dpr = Math.min(1.5, window.devicePixelRatio || 1);
+    const dpr = FXE && FXE.dpr ? FXE.dpr(1.5) : Math.min(1.5, window.devicePixelRatio || 1);   // v0.453 : plafond du profil de performances
     if (c !== cv || c.width !== Math.round(W * dpr)) { cv = c; cx = c.getContext('2d'); c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); parts = []; }
     const itNow = intensity();
     const key = fxState.theme + fxState.mood + itNow;
@@ -1126,8 +1130,9 @@
     const f = FX[sc.fduel]; const d = DUELS[sc.fduel];
     const mood = moodOf(sc, id);
     const crit = d.gauges.some((g) => g.bad === 'down' ? (g.from == null || (sc.fstep || 0) >= g.from) && v[g.k] <= 2 && g.k !== 'flux' : g.bad === 'up' && g.k !== 'amanea' && v[g.k] >= 8);
-    const prevMood = fxState && fxState.mood;
+    const prevMood = fxState && fxState.mood, prevDuel = fxState && fxState.duel;
     fxState = { id, duel: sc.fduel, mood, theme: f ? f.theme : 'flammes', crit };
+    BUS(prevDuel === sc.fduel ? 'duel:update' : 'duel:start', { id, duel: sc.fduel, mood, crit });
     syncFx(); loop();
     requestAnimationFrame(syncFx); setTimeout(syncFx, 160); setTimeout(syncFx, 600);
     if (!entering) return;
@@ -1140,7 +1145,8 @@
   };
   const leaveFx = () => {
     if (!fxState) return;
-    fxState = null; cutUntil = 0; liveBurst = null; syncFx(); if (volMult !== 1) rampMusic(1, 900);
+    const fini = { id: fxState.id, duel: fxState.duel };
+    fxState = null; BUS('duel:end', fini); cutUntil = 0; liveBurst = null; syncFx(); if (volMult !== 1) rampMusic(1, 900);
   };
 
   // Bouton « Effets » du HUD (délégué : le HUD est recopié dans l’interface Bibliothèque).

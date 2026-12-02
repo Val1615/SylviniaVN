@@ -96,4 +96,87 @@
     resetStats() { MOD.clear(); ['adapter.majJeu.n', 'moteur.render.n'].forEach((k) => GAUGE.delete(k)); },
   };
   window.SylviniaPerf = P;
+
+  /* ---------- v0.453 (étape E) · bus d'événements internes ----------
+     Branché sur l'existant sans le remplacer : les modules continuent de s'appeler comme avant, ils annoncent en plus
+     ce qui se passe. Aucun coût quand personne n'écoute (une recherche dans une Map).
+     scene:enter / scene:exit / scene:rendered, ui:ready / ui:changed, duel:start / duel:update / duel:end,
+     qte:start / qte:tick / qte:end, settings:changed, cinematic:start / cinematic:end, perf:profile. */
+  const EVENTS = ['scene:enter', 'scene:exit', 'scene:rendered', 'ui:ready', 'ui:changed', 'duel:start', 'duel:update', 'duel:end',
+    'qte:start', 'qte:tick', 'qte:end', 'settings:changed', 'cinematic:start', 'cinematic:end', 'perf:profile', 'app:hidden', 'app:visible'];
+  const HIST = [];
+  const busEmit = (n, d) => { if (P.on) { HIST.push({ n, t: Math.round(now()) }); if (HIST.length > 60) HIST.shift(); P.count('bus.' + n); } emit(n, d); };
+  window.SylviniaBus = {
+    on: onEv,
+    off: (n, f) => { const s = L.get(n); if (s) s.delete(f); },
+    once: (n, f) => { const off = onEv(n, (d) => { off(); f(d); }); return off; },
+    emit: busEmit,
+    events: () => EVENTS.slice(),
+    listeners: (n) => (L.get(n) ? L.get(n).size : 0),
+    history: () => HIST.slice(),
+  };
+
+  /* ---------- v0.453 (étape E) · passe de mise en page de l'interface classique ----------
+     Une dizaine de correctifs historiques recalculent la mise en page de l'écran classique (réserve de scène, colonnes,
+     boîte de dialogue, HUD des valeurs) après chaque rendu, chacun avec ses propres minuteurs (3 à 5 par rendu et par
+     correctif). Ils passent désormais par ce planificateur : mêmes fonctions, mêmes délais, mais
+     - une demande déjà en attente au même moment n'est pas doublée (plusieurs rendus rapprochés = une passe) ;
+     - les correctifs dus à la même échéance tournent dans une seule passe, dans leur ordre d'installation ;
+     - tant que la Bibliothèque astrale recouvre l'interface classique (qui est alors en display:none), rien n'est
+       calculé ; tout est recalculé dès qu'elle redevient visible (QTE du moteur, bascule en Classique). */
+  const CL = (() => {
+    const ORDER = new Map(); let seq = 0;            // fonction -> rang d'installation
+    const due = new Map();                           // fonction -> échéances en attente (ms, horloge performance)
+    const dirty = new Set(); let raf = 0, timer = 0, timerAt = 0;
+    const stats = { demandes: 0, executions: 0, fusionnees: 0, differees: 0 };
+    const hidden = () => { const b = document.body; return !!(b && b.classList.contains('ui-biblio') && !b.classList.contains('ba-passe')); };
+    const rank = (f) => { if (!ORDER.has(f)) ORDER.set(f, ++seq); return ORDER.get(f); };
+    const runList = (list) => {
+      if (hidden()) { list.forEach((f) => dirty.add(f)); stats.differees += list.length; return; }
+      list.sort((a, b) => rank(a) - rank(b));
+      for (const f of list) { stats.executions++; try { f(); } catch (e) { try { console.warn('[SylviniaClassicLayout]', e); } catch (_e) {} } }
+    };
+    const arm = () => {
+      let next = Infinity; due.forEach((arr) => arr.forEach((t) => { if (t < next) next = t; }));
+      if (next === Infinity) { if (timer) { clearTimeout(timer); timer = 0; } return; }
+      if (timer && timerAt <= next) return;
+      if (timer) clearTimeout(timer);
+      timerAt = next; timer = setTimeout(fire, Math.max(0, next - now()));
+    };
+    const fire = () => {
+      timer = 0; const t = now() + 2, list = [];
+      due.forEach((arr, f) => { const rest = arr.filter((x) => x > t); if (rest.length !== arr.length) list.push(f); if (rest.length) due.set(f, rest); else due.delete(f); });
+      if (list.length) runList(list);
+      arm();
+    };
+    const frameList = new Set();
+    const onFrame = () => { raf = 0; const list = Array.from(frameList); frameList.clear(); runList(list); };
+    /* plan(fn, [0 = image suivante, puis délais en ms]) */
+    const plan = (f, delays) => {
+      if (typeof f !== 'function') return;
+      rank(f); stats.demandes++;
+      const t0 = now(); let arr = due.get(f) || [];
+      (delays || [0]).forEach((d) => {
+        if (!d) { if (frameList.has(f)) stats.fusionnees++; frameList.add(f); if (!raf) raf = requestAnimationFrame(onFrame); return; }
+        const at = t0 + d;
+        // même correctif déjà attendu à moins de 12 ms près : une seule exécution
+        if (arr.some((x) => Math.abs(x - at) < 12)) { stats.fusionnees++; return; }
+        arr.push(at);
+      });
+      if (arr.length) due.set(f, arr);
+      arm();
+    };
+    // l'interface classique redevient visible : on rattrape tout ce qui a été différé, avec les mêmes délais qu'après un rendu
+    let wasHidden = null;
+    const watch = () => {
+      const b = document.body; if (!b) return setTimeout(watch, 50);
+      wasHidden = hidden();
+      new MutationObserver(() => { const h = hidden(); if (h === wasHidden) return; wasHidden = h;
+        if (!h && dirty.size) { const list = Array.from(dirty); dirty.clear(); list.forEach((f) => plan(f, [0, 60, 240])); } })
+        .observe(b, { attributes: true, attributeFilter: ['class'] });
+    };
+    watch();
+    return { plan, hidden, stats: () => Object.assign({ enAttente: due.size + frameList.size, differesEnAttente: dirty.size, correctifs: ORDER.size }, stats) };
+  })();
+  window.SylviniaClassicLayout = CL;
 })();

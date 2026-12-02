@@ -127,7 +127,7 @@
   const nextFrame = (fn) => (FXE ? FXE.raf('atmos', fn) : requestAnimationFrame(fn));
 
   const canvas = () => { const h = findHost(); return h && h.querySelector('canvas'); };
-  const dpr = () => Math.min(1.5, window.devicePixelRatio || 1);
+  const dpr = () => (FXE && FXE.dpr ? FXE.dpr(1.5) : Math.min(1.5, window.devicePixelRatio || 1));   // v0.453 : plafond du profil de performances
 
   const resizeCanvas = (c) => {
     /* v0.449 : taille lue dans le cache (ResizeObserver + resize/orientation/pliage), plus de getBoundingClientRect à chaque image */

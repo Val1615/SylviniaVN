@@ -114,8 +114,11 @@
   const mq = (q) => { try { const P = window.SylviniaPerf; if (P && P.media) return !!P.media(q); return !!(window.matchMedia && window.matchMedia(q).matches); } catch (_e) { return false; } };
   const devMem = () => { try { return +navigator.deviceMemory || 0; } catch (_e) { return 0; } };
   const small = () => mq('(pointer: coarse)') || (devMem() && devMem() <= 4) || lite();
-  const conc = () => ({ load: small() ? 3 : 4, play: 2, low: 1 });
-  const budget = () => ((devMem() && devMem() <= 4) || !!conn().saveData ? 96 : 128) * 1048576;
+  /* v0.453 (étape E) : le profil de performances (SylviniaFX) peut seulement abaisser ces limites ; « Cinématique » = valeurs d'origine */
+  const profil = () => { try { const F = window.SylviniaFX; return (F && F.limites && F.limites()) || {}; } catch (_e) { return {}; } };
+  const conc = () => { const c = { load: small() ? 3 : 4, play: 2, low: 1 }, p = profil().conc;
+    if (p) { c.load = Math.min(c.load, p.load); c.play = Math.min(c.play, p.play); c.low = Math.min(c.low, p.low); } return c; };
+  const budget = () => { const mo = ((devMem() && devMem() <= 4) || !!conn().saveData ? 96 : 128), p = profil().cacheMo; return Math.min(mo, p || mo) * 1048576; };
   /* moments où rien de non essentiel ne doit partir : QTE, combat critique, cinématique, générique, transition de combat */
   const busy = () => {
     try { const D = window.SylviniaFinaleDuels; if (D && D.qteActive && D.qteActive()) return 'qte'; } catch (_e) {}

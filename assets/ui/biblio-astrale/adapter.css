@@ -102,3 +102,21 @@ select.rg-in{flex:0 1 calc(200 * var(--c))}
 @media (max-height:600px){.chronique-fen .mc-actions{padding-top:6px}.mc-bloc .mc-t{font-size:calc(18 * var(--t))}}
 .mc-bloc .nm-lab,.mc-bloc .cx-texte{display:block;float:none;width:auto;max-width:none;margin:0;text-align:left}
 .mc-bloc .mc-choix{font-size:calc(21 * var(--t))}
+
+/* v0.453 · Réglages › Performances : quatre fiches de bibliothèque, discrètes et semi-transparentes, lisibles au doigt */
+.rg-perf{grid-template-columns:1fr}
+.rg-perf-fiches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:calc(10 * var(--c));margin-top:calc(6 * var(--c))}
+.rg-fiche{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:calc(4 * var(--c));min-height:max(56px,calc(68 * var(--c)));padding:calc(10 * var(--c)) calc(14 * var(--c)) calc(10 * var(--c)) calc(18 * var(--c));
+  border:1px solid rgba(216,189,120,.22);border-radius:calc(6 * var(--c)) calc(12 * var(--c)) calc(12 * var(--c)) calc(6 * var(--c));background:linear-gradient(180deg,rgba(20,24,44,.42),rgba(10,12,24,.30));
+  color:var(--or-pale);text-align:left;cursor:pointer;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);transition:border-color .2s,background .2s,box-shadow .2s}
+.rg-fiche::before{content:"";position:absolute;left:calc(6 * var(--c));top:18%;bottom:18%;width:2px;border-radius:2px;background:rgba(216,189,120,.28)}
+.rg-fiche b{font:600 calc(15 * var(--t))/1.15 var(--display);letter-spacing:.04em;color:var(--or-pale)}
+.rg-fiche small{font:italic 500 calc(14 * var(--t))/1.25 var(--serif);color:var(--texte-2,rgba(243,228,181,.72))}
+.rg-fiche:hover,.rg-fiche:focus-visible{border-color:rgba(216,189,120,.5);outline:none}
+.rg-fiche.actif{border-color:rgba(255,217,138,.72);background:linear-gradient(180deg,rgba(64,48,18,.46),rgba(24,18,8,.34));box-shadow:0 0 0 1px rgba(255,217,138,.18),0 0 18px rgba(255,200,110,.14) inset}
+.rg-fiche.actif::before{background:linear-gradient(180deg,#fff6dc,var(--or) 45%,#a8823d)}
+.rg-fiche.actif b{color:var(--or-vif)}
+.rg-perf-etat{margin:calc(8 * var(--c)) 0 0;font:500 calc(15 * var(--t))/1.3 var(--serif);color:var(--texte-2,rgba(243,228,181,.75))}
+.rg-perf-etat b{color:var(--or-vif);font-weight:700}
+.rg-perf-note{margin:calc(2 * var(--c)) 0 0;font:italic 500 calc(13 * var(--t))/1.3 var(--serif);color:rgba(243,228,181,.55)}
+@media (max-width:900px){.rg-perf-fiches{grid-template-columns:repeat(2,minmax(0,1fr))}}

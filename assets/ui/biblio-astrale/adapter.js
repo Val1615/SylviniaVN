@@ -11,7 +11,7 @@
 "use strict";
 if (window.__bibliothequeAstrale) return; window.__bibliothequeAstrale = true;
 const BASE = (document.currentScript && document.currentScript.src || "").replace(/adapter\.js.*$/, "") || "assets/ui/biblio-astrale/";
-const VER = "51";
+const VER = "52";
 const SKIN_KEY = "sylvinia_ui_biblio_v1";
 const KEY = "sylvinia_biblio_astrale_v2";           // réglages d’interface + signets + journal de lecture
 const ROM = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI", "XVII", "XVIII", "XIX", "XX"];
@@ -108,7 +108,7 @@ const UI = [["complete", "Complète"], ["epuree", "Épurée"], ["cine", "Cinéma
 function appliquerUI() { const u = UI.some((x) => x[0] === G.reg.ui) ? G.reg.ui : "complete"; PB.classList.toggle("ui-epuree", u === "epuree"); PB.classList.toggle("ui-cine", u === "cine");
   $$(".btn-ui").forEach((b) => { b.dataset.ui = u; b.setAttribute("aria-label", `Interface : ${UI.find((x) => x[0] === u)[1]} — changer (touche H)`); }); }
 function changerUI(u) { const i = UI.findIndex((x) => x[0] === G.reg.ui); G.reg.ui = u || UI[(i + 1) % UI.length][0]; sauver(); appliquerUI(); $$("[data-act=ui-set]").forEach((b) => b.classList.toggle("actif", b.dataset.ui === G.reg.ui));
-  toast(`<span class="toast-ui"><i aria-hidden="true">◐</i> Interface <b>${UI.find((x) => x[0] === G.reg.ui)[1]}</b> <kbd>H</kbd></span>`, "ui"); }
+  toast(`<span class="toast-ui"><i aria-hidden="true">◐</i> Interface <b>${UI.find((x) => x[0] === G.reg.ui)[1]}</b> <kbd>H</kbd></span>`, "ui"); annoncerUI("interface"); }
 function appliquerEchelles() {
   const s = PB.style, r = G.reg;
   s.setProperty("--echelle", r.cases / 100); s.setProperty("--txt", r.texte / 100); s.setProperty("--sprite", r.sprite / 100);
@@ -190,7 +190,9 @@ function fond(type, src, poster) {
     f.innerHTML = `<div class="fond-img biblio" style="background-image:url(${src})"></div><div class="fond-voile biblio"></div>`;
   } else f.innerHTML = "";
 }
-function particules(n) {
+function particules(n0) {
+  // v0.453 : part décorative réglée par le profil de performances (Cinématique = toutes, comme avant)
+  particules.n0 = n0; const k = window.SylviniaFX?.deco ? window.SylviniaFX.deco() : 1; const n = Math.round(n0 * k);
   const p = $("#particules"); if (p.childElementCount === n) return; p.innerHTML = "";
   let s = 7; const r = () => (s = (s * 16807) % 2147483647, (s - 1) / 2147483646);
   for (let i = 0; i < n; i++) { const e = document.createElement("i"); const z = r() < .8 ? 2 + r() * 4 : 6 + r() * 10;
@@ -1161,13 +1163,14 @@ function maChronique(sel) {
 function ecranReglages([onglet = "affichage"]) {
   fond("biblio", IMG("bibliotheque.webp")); particules(14);
   const s = ST(); const a = audioEl(); const vol = Math.round(((a && a.volume) ?? 0.65) * 100);
-  const tabs = [["lecture", "Lecture"], ["affichage", "Affichage"], ["audio", "Audio"], ["systeme", "Système"]];
+  const tabs = [["lecture", "Lecture"], ["affichage", "Affichage"], ["audio", "Audio"], ["performances", "Performances"], ["systeme", "Système"]];
   const inter = (k, t, d, v) => `<label class="reglage bascule"><span class="rg-t"><b>${t}</b><small>${d}</small></span><input type="checkbox" data-reg="${k}" ${(v ?? G.reg[k]) ? "checked" : ""}><span class="interrupteur" aria-hidden="true"></span></label>`;
   const curs = (k, t, d, min, max, pas = 5, suf = " %", v) => `<label class="reglage curseur"><span class="rg-t"><b>${t}</b><small>${d}</small></span><output data-out="${k}">${v ?? G.reg[k]}${suf}</output><input type="range" min="${min}" max="${max}" step="${pas}" value="${v ?? G.reg[k]}" data-reg="${k}" data-suf="${suf}"></label>`;
   const corps = {
     lecture: (() => { const ok = Boolean(window.SylviniaGenerique?.debloque?.());
       return `<div class="reglage rg-generique ${ok ? "" : "verrou"}"><span class="rg-t"><b>Générique de fin du Tome I</b><small>${ok ? "Revoir le générique et votre chronique" : "Se débloque en terminant le Tome I"}</small></span>${ok ? `<button class="btn petit" data-act="revoir-generique">Revoir le générique</button>` : `<span class="btn petit verrou" aria-disabled="true">🔒&#xFE0E; Verrouillé</span>`}</div>`; })() + curs("vitesse", "Vitesse du texte", "Machine à écrire (100 = instantané)", 10, 100, 5, "") + curs("auto", "Délai de lecture auto", "Secondes entre deux pages", 1, 8, .5, " s") + inter("facile", "Mode facile", "Affiche les effets des choix sur les valeurs") + inter("reduit", "Animations réduites", "Coupe transitions, particules et vidéos"),
     affichage: `<div class="reglage rg-ui"><span class="rg-t"><b>Interface en jeu</b><small>Complète, épurée ou cinématique (touche H, ou bouton ◐ en scène)</small></span><span class="rg-choix">${UI.map(([k, l]) => `<button class="puce ${G.reg.ui === k ? "actif" : ""}" data-act="ui-set" data-ui="${k}">${l}</button>`).join("")}</span></div><p class="rg-intro">Mêmes 7 curseurs que la Chronique Alternative — appliqués en direct, mémorisés.</p><div class="grille-curseurs">${ECH.map((e) => curs(e[0], e[1], e[2], e[3], e[4])).join("")}</div><button class="btn" data-act="reinit"><span>Réinitialiser à 100 %</span></button>`,
+    performances: htmlPerf(),
     audio: inter("musique", "Musique", "Thèmes du jeu (menu, scènes)", musiqueOn()) + curs("volume", "Volume de la musique", "", 0, 100, 5, " %", vol) + inter("sons", "Sons d’interface", "Page qui tourne, carillon de choix"),
     systeme: `<div class="reglage rg-ui rg-skin"><span class="rg-t"><b>Apparence</b><small>Bibliothèque astrale ou interface Classique d’origine</small></span><span class="rg-choix"><button class="puce actif" data-act="skin" data-skin="biblio">Bibliothèque</button><button class="puce" data-act="skin" data-skin="classique">Classique</button></span></div>` +
       /* Mode mobile : masqué en Bibliothèque (n’affecte que body.mobileUI / Classique) — état conservé */
@@ -1189,6 +1192,27 @@ function ecranReglages([onglet = "affichage"]) {
     if (k === "classique") { if (v) basculer("classique"); return; }
     G.reg[k] = v; appliquerEchelles(); sauver(); }));
 }
+/* ---------- v0.453 · Performances (profils SylviniaFX, mêmes choix que l’interface Classique) ---------- */
+const PROFILS_UI = [
+  ["auto", "Automatique", "S’adapte à l’appareil, sans à-coups"],
+  ["cinematique", "Cinématique", "Tous les effets, à pleine résolution"],
+  ["equilibre", "Équilibré", "Ambiances un peu allégées"],
+  ["performance", "Performance", "Fluidité d’abord, effets sobres"],
+];
+const NOM_PROFIL = Object.fromEntries(PROFILS_UI.map((p) => [p[0], p[1]]));
+function htmlPerf() {
+  const F = window.SylviniaFX; const pr = F && F.profil ? F.profil() : { choix: "auto", actif: "cinematique", auto: true, raison: "" };
+  const etat = pr.auto ? `Automatique · en ce moment : <b>${esc(NOM_PROFIL[pr.actif] || pr.actif)}</b>` : `Profil choisi : <b>${esc(NOM_PROFIL[pr.choix] || pr.choix)}</b>`;
+  return `<div class="reglage rg-perf"><span class="rg-t"><b>Profil graphique</b><small>Agit sur les ambiances, les particules et le chargement, jamais sur le récit, les sprites, les images clés, les cinématiques ni les règles des combats et des QTE.</small></span>
+    <div class="rg-perf-fiches" role="radiogroup" aria-label="Profil graphique">${PROFILS_UI.map(([k, t, d]) => `<button type="button" class="rg-fiche ${pr.choix === k ? "actif" : ""}" role="radio" aria-checked="${pr.choix === k}" data-act="perf-set" data-profil="${k}"><b>${t}</b><small>${d}</small></button>`).join("")}</div>
+    <p class="rg-perf-etat" aria-live="polite">${etat}</p>
+    <p class="rg-perf-note">Les animations réduites et le réglage « Effets doux » des duels restent prioritaires.</p></div>`;
+}
+actions["perf-set"] = (b) => { const F = window.SylviniaFX; if (!F || !F.setProfil) { toast("Profils indisponibles"); return; } F.setProfil(b.dataset.profil);
+  if (PB.dataset.ecran === "reglages") { const z = $(".rg-perf"); if (z) z.outerHTML = htmlPerf(); }
+  toast(`<b>Performances</b> — ${esc(NOM_PROFIL[b.dataset.profil] || "")}`); };
+// un changement de profil (automatique ou depuis l’autre interface) met à jour les particules décoratives et l’écran ouvert
+try { window.SylviniaBus?.on("perf:profile", () => { if (particules.n0 != null) particules(particules.n0); const z = PB.dataset.ecran === "reglages" && $(".rg-perf"); if (z) z.outerHTML = htmlPerf(); }); } catch {}
 /* ---------- Outils développeur (mêmes fonctions que Classique : recherche de scène v0.215, réglage des valeurs, Codex DEV) ---------- */
 const DEV_STATS = [["audace", "Audace"], ["sangfroid", "Sang-froid"], ["lucidite", "Lucidité"], ["resonance", "Résonance"], ["lien", "Lien Remerii"]];
 let devStatSel = "lucidite";
@@ -1265,10 +1289,19 @@ function surSetScreen(nom) {
   if (e === "ouverture" && cur === "intro") { aller(h); return; }
   aller(h);
 }
+// v0.453 : annonces du bus interne (scene:exit / scene:enter / scene:rendered) depuis le rendu du moteur, dans les deux interfaces
+let sceneAnnoncee = "";
+// scene:exit / scene:enter avant le rendu (la scène est déjà posée dans state), scene:rendered après
+function annoncerScene() {
+  const B = window.SylviniaBus; if (!B) return; const id = String(ST().scene || "");
+  if (id !== sceneAnnoncee) { if (sceneAnnoncee) B.emit("scene:exit", { id: sceneAnnoncee, vers: id }); const de = sceneAnnoncee; sceneAnnoncee = id; B.emit("scene:enter", { id, de }); }
+}
+function annoncerRendu() { const B = window.SylviniaBus; if (B) B.emit("scene:rendered", { id: String(ST().scene || "") }); }
+const annoncerUI = (quoi) => { try { window.SylviniaBus?.emit("ui:changed", { skin: actif() ? "biblio" : "classique", ui: G.reg.ui, quoi }); } catch {} };
 function brancher() {
-  const wrap = (name, after) => { const f = fn(name); if (!f || f.__biblio) return; const w = function () { const r = f.apply(this, arguments); try { after.apply(this, arguments); } catch (e) { console.warn("[biblio]", name, e); } return r; }; w.__biblio = true; setGlobal(name, w); };
+  const wrap = (name, after, before) => { const f = fn(name); if (!f || f.__biblio) return; const w = function () { if (before) { try { before(); } catch {} } const r = f.apply(this, arguments); try { after.apply(this, arguments); } catch (e) { console.warn("[biblio]", name, e); } return r; }; w.__biblio = true; setGlobal(name, w); };
   wrap("setScreen", (nom) => surSetScreen(nom));
-  wrap("render", () => { if (actif() && PB.dataset.ecran === "jeu") planifierMaj(); });
+  wrap("render", () => { annoncerRendu(); if (actif() && PB.dataset.ecran === "jeu") planifierMaj(); }, annoncerScene);
   wrap("save", () => { autoDate = Date.now(); });
   const n = fn("sylviniaNotify");
   if (n && !n.__biblio) { const w = function (input, detail) { if (actif()) { const d = typeof input === "object" && input ? input : { title: input, desc: detail }; const t = String(d.title || ""); const ds = String(d.desc ?? d.detail ?? "");
@@ -1319,7 +1352,7 @@ function basculer(skin) {
   document.body.classList.remove("ba-passe");
   if (on) { H = HASH_DE[ecranMoteurVisible()] || "#/titre"; appliquerEchelles(); route(); toast("<b>Bibliothèque astrale</b> — Mir’Aldas"); }
   else { fermerCouche(); clearInterval(typeT); clearTimeout(autoT); const vis = ecranMoteurVisible(); const ss = fn("setScreen"); pilote = true; try { ss && ss(vis); if (vis === "game") fn("render")?.(); } catch {} finally { pilote = false; } }
-  ajouterBoutonClassique(); majBoutonClassique();
+  ajouterBoutonClassique(); majBoutonClassique(); annoncerUI("skin");
 }
 // en Classique : une pastille discrète (écran titre uniquement) pour revenir à la Bibliothèque
 function ajouterBoutonClassique() {
@@ -1346,6 +1379,6 @@ function demarrer() {
 // API (tests, captures, débogage)
 window.BibliothequeAstrale = { aller: (h) => naviguer(h), setUI: (u) => { G.reg.ui = u; sauver(); appliquerUI(); }, route: (h) => { H = h; route(); }, basculer, racine: R, changerUI, majJeu: () => majJeu(true), reg: G.reg,
   etat: () => ({ ecran: PB.dataset.ecran, H, passe: document.body.classList.contains("ba-passe"), J: J && { id: J.id, p: J.p, pages: J.pages.length, choix: J.M.choix.length, cont: !!J.M.cont, plein: J.plein } }) };
-const pret = () => { demarrer(); setTimeout(brancher, 1500); setTimeout(brancher, 4000); };
+const pret = () => { demarrer(); try { window.SylviniaBus?.emit("ui:ready", { skin: actif() ? "biblio" : "classique" }); } catch {} setTimeout(brancher, 1500); setTimeout(brancher, 4000); };
 if (document.readyState === "complete") setTimeout(pret, 0); else window.addEventListener("load", () => setTimeout(pret, 60));
 })();
