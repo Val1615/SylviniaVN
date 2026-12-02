@@ -690,7 +690,12 @@ function majHud(el, html) {
 }
 let majT = 0;
 function planifierMaj() { if (!actif()) return; clearTimeout(majT); majT = setTimeout(() => { if (PB.dataset.ecran === "jeu") majJeu(); }, 30); }
+/* v0.449 (Projet Fluidité) : la synchronisation est chronométrée et comptée quand le moniteur de performances est ouvert (coût nul sinon). */
 function majJeu(force) {
+  const P = window.SylviniaPerf; if (!P || !P.on) return majJeuCoeur(force);
+  const t0 = performance.now(); try { return majJeuCoeur(force); } finally { P.add("adapter.majJeu", performance.now() - t0); }
+}
+function majJeuCoeur(force) {
   syncCouches(); if (document.body.classList.contains("ba-monde") || document.body.classList.contains("ba-passe")) return;
   const g = document.getElementById("game"); if (g && g.classList.contains("hidden") && !force) return;
   const M = lireMoteur(); const s = M.s; const ch = CHAP[CH_OF(M.id)] || D.chapters[0] || { label: "", title: "" };
@@ -1174,6 +1179,8 @@ function htmlDev(s) {
         <button class="btn-or petit" data-act="dev-val"><span>Définir</span></button></div></div>
       <div class="dev-card"><div class="dev-head"><b>DEV · Codex complet</b><small>Révèle tout le Codex sans modifier les vrais déblocages</small></div>
         <div class="dev-row"><button class="btn petit ${s.devCodexForceAccess ? "actif" : ""}" data-act="dev-codex"><span>${s.devCodexForceAccess ? "Codex normal" : "Tout révéler"}</span></button></div></div>
+      <div class="dev-card"><div class="dev-head"><b>DEV · Sylvinia Performance Monitor</b><small>FPS, temps de frame, coût des modules, mémoire estimée, export du diagnostic</small></div>
+        <div class="dev-row"><button class="btn petit" data-act="dev-perf"><span>${window.SylviniaPerfMonitor && SylviniaPerfMonitor.isOpen() ? "Fermer le moniteur" : "Ouvrir le moniteur"}</span></button></div></div>
       <div class="dev-card"><div class="dev-head"><b>Sylvinia Studio</b><small>Éditeur des chapitres du Mode Histoire · s'ouvre dans un nouvel onglet, la partie en cours reste ouverte</small></div>
         <div class="dev-row"><a class="btn-or petit" id="baDevStudio" href="studio/" target="_blank" rel="noopener"><span>Ouvrir Sylvinia Studio</span></a></div></div>
     </div>`;
@@ -1203,6 +1210,7 @@ actions["dev-val"] = () => {
   toast(`${(DEV_STATS.find((x) => x[0] === k) || [k, k])[1]} = <b>${v}</b>`);
 };
 actions["dev-codex"] = () => { const s = ST(); if (!s.devMode) return; s.devCodexForceAccess = !s.devCodexForceAccess; fn("save")?.(); route(); toast(s.devCodexForceAccess ? "Codex DEV révélé" : "Codex normal restauré"); };
+actions["dev-perf"] = () => { const m = window.SylviniaPerfMonitor; if (!m) { toast("Moniteur indisponible"); return; } m.toggle(); setTimeout(() => { if (PB.dataset.ecran === "reglages") route(); }, 60); };
 actions["dev-copier"] = () => { const id = ST().scene || ""; try { navigator.clipboard?.writeText(id); } catch {} toast(`Code de scène : <b>${esc(id)}</b>`); };
 R.addEventListener("change", (e) => { if (e.target && e.target.id === "baDevStat") { devStatSel = e.target.value; const v = $("#baDevVal"); if (v) v.value = String((ST().stats || {})[devStatSel] || 0); } });
 actions.skin = (b) => basculer(b.dataset.skin);
@@ -1269,7 +1277,7 @@ function ajouterBoutonClassique() {
   document.body.appendChild(b);
 }
 function majBoutonClassique() { const b = document.getElementById("baRetourBiblio"); if (!b) return; const t = document.getElementById("title"); b.style.display = !actif() && t && !t.classList.contains("hidden") ? "" : "none"; }
-setInterval(majBoutonClassique, 800);
+setInterval(() => { if (!document.hidden) majBoutonClassique(); }, 800);
 
 /* ---------- Démarrage ---------- */
 function demarrer() {

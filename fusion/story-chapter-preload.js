@@ -365,6 +365,9 @@
     skip: () => { if (run && run.skip) run.skip(); },
     reset: () => { lastKey = ''; lastScene = ''; },
     chapterKey, chapters, chapterAssets, held: () => Array.from(HELD.keys()),
+    /* v0.449 : lecture seule pour le moniteur de performances (dimensions des images gardées décodées) */
+    heldInfo: () => Array.from(HELD.entries()).map(([u, im]) => ({ url: u, w: im.naturalWidth || 0, h: im.naturalHeight || 0 })),
+    limits: () => ({ fgConc: FG_CONC, bgConc: BG_CONC, keepMax: KEEP_MAX }),
   };
   window.SylviniaChapterPreload = api;
   window.SylviniaFinalePreload = api; // ancien nom (compatibilité des tests)

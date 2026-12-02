@@ -709,7 +709,7 @@
       const j = jeu(); if (j && !j.classList.contains('fd-qte')) j.classList.add('fd-qte');
       updateQteLayer();
     };
-    qte.t = setInterval(tick, 80);
+    qte.t = setInterval(PF ? () => PF.time('duels.qte', tick) : tick, 80);
   };
   document.addEventListener('click', (e) => {
     if (!qte) return;
@@ -789,11 +789,14 @@
     return f.moods[id] || f.base;
   };
   const FXKEY = 'sylvinia_fd_fx';
+  /* v0.449 (Projet Fluidité) : réglages lus depuis un cache (SylviniaPerf) et non plus dans localStorage/matchMedia à chaque image. */
+  const PF = window.SylviniaPerf || null;
   const reduced = () => {
-    try { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return true; } catch {}
+    try { if (PF ? PF.media('(prefers-reduced-motion: reduce)') : matchMedia('(prefers-reduced-motion: reduce)').matches) return true; } catch {}
     try { return !!(window.BibliothequeAstrale && BibliothequeAstrale.reg && BibliothequeAstrale.reg.reduit); } catch { return false; }
   };
-  const intensity = () => { if (reduced()) return 'reduit'; try { return localStorage.getItem(FXKEY) === 'doux' ? 'doux' : 'intense'; } catch { return 'intense'; } };
+  const fxPref = () => { try { return (PF ? PF.pref.get(FXKEY) : localStorage.getItem(FXKEY)) === 'doux' ? 'doux' : 'intense'; } catch { return 'intense'; } };
+  const intensity = () => (reduced() ? 'reduit' : fxPref());
   const fxLabel = () => ({ intense: 'Effets : intenses', doux: 'Effets : doux', reduit: 'Effets : réduits' })[intensity()];
 
   const FX_CSS = `.fdFx{position:absolute;inset:0;pointer-events:none;overflow:hidden;contain:strict}
@@ -956,26 +959,31 @@
     }
     return p;
   };
-  const countFor = (W, H) => {
-    const it = intensity(); if (it === 'reduit' || !fxState) return 0;
+  const countFor = (W, H, it0) => {
+    const it = it0 || intensity(); if (it === 'reduit' || !fxState) return 0;
     const m = fxState.mood; const base = m === 'urgence' ? 46 : m === 'apaisement' ? 22 : 34;
     const area = Math.max(.5, Math.min(1.3, (W * H) / (1024 * 880)));
     return Math.round(base * area * (it === 'doux' ? .6 : 1) * (fxState.theme === 'givre' && m === 'urgence' ? 1.6 : 1));
   };
   const frame = (t) => {
     raf = 0;
-    if (!fxState || document.hidden) { if (cx && cv) cx.clearRect(0, 0, cv.width, cv.height); return; }
+    if (!fxState || document.hidden) { if (cx && cv) cx.clearRect(0, 0, cv.width, cv.height); if (PF) { PF.gauge('particules.duels', 0); PF.setActive('duels.fx', false); } return; }
+    if (PF && PF.muted('duels')) { if (cx && cv) cx.clearRect(0, 0, cv.width, cv.height); PF.gauge('particules.duels', 0); raf = requestAnimationFrame(frame); return; }
+    const t0 = PF && PF.on ? performance.now() : 0;
     /* v0.448 : la resynchronisation complète (nettoyage des hôtes, attributs) n’est plus rejouée à chaque image */
     let L = null;
     { const hh = fxHost(); const cur = hh && hh.querySelector(':scope > .fdFx'); L = (cur && cur === (cv && cv.parentNode)) ? cur : syncFx(); }
     if (!L) return;
-    const c = L.querySelector('canvas');
-    const W = L.clientWidth, H = L.clientHeight;
+    const c = (cv && cv.parentNode === L) ? cv : L.querySelector('canvas');
+    /* v0.449 : dimensions en cache (ResizeObserver), plus de lecture de layout à chaque image */
+    const sz = PF ? PF.size(L) : null;
+    const W = sz ? sz.cw : L.clientWidth, H = sz ? sz.ch : L.clientHeight;
     if (!W || !H) { raf = requestAnimationFrame(frame); return; }
     const dpr = Math.min(1.5, window.devicePixelRatio || 1);
     if (c !== cv || c.width !== Math.round(W * dpr)) { cv = c; cx = c.getContext('2d'); c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); parts = []; }
-    const key = fxState.theme + fxState.mood + intensity();
-    const n = countFor(W, H);
+    const itNow = intensity();
+    const key = fxState.theme + fxState.mood + itNow;
+    const n = countFor(W, H, itNow);
     if (key !== partKey) { partKey = key; parts = []; }
     while (parts.length < n) parts.push(spawn(W, H, true));
     if (parts.length > n) parts.length = n;
@@ -990,9 +998,12 @@
       if (p.glow) { cx.shadowColor = `rgba(${p.c},.9)`; cx.shadowBlur = 6; } else cx.shadowBlur = 0;
       cx.beginPath(); cx.arc(p.x, p.y, p.s, 0, 6.283); cx.fill();
     }
+    if (PF) { PF.gauge('particules.duels', parts.length); PF.setActive('duels.fx', true); if (t0) PF.add('duels.fx', performance.now() - t0); }
     raf = requestAnimationFrame(frame);
   };
   const loop = () => { if (!raf) raf = requestAnimationFrame(frame); };
+  /* v0.449 : au retour au premier plan, la boucle repart d’elle-même (elle s’arrêtait jusqu’à la scène suivante). */
+  if (PF) PF.task('duels.fx', { pause: () => { if (raf) { cancelAnimationFrame(raf); raf = 0; } lastT = 0; PF.setActive('duels.fx', false); }, resume: () => { lastT = 0; if (fxState) loop(); } });
 
   // Musique : retrait dans le désespoir, coupure puis montée à la bascule (volume relatif au réglage du joueur).
   let volRaf = 0, volMult = 1;
@@ -1062,7 +1073,7 @@
     const b = f && f.bursts[id];
     if (b) setTimeout(() => whenStable(() => { if (state.scene === id) burst(b); }), sc.fintro ? 1100 : 0);
     const st = d.stamps && d.stamps[id] && d.stamps[id](flags(), v);
-    if (st && !b) setTimeout(() => stamp(st, BAD_STAMPS.includes(st)), 320);
+    if (st && !b) setTimeout(() => { if (state.scene === id) stamp(st, BAD_STAMPS.includes(st)); }, 320);
     else if (mood !== prevMood) rampMusic(moodVol(mood), mood === 'desespoir' ? 2600 : 900);
     if ((mood === 'desespoir' || mood === 'gameover') && mood !== prevMood) { setTimeout(() => sfx('coeur'), 380); setTimeout(() => sfx('coeur'), 1650); }
   };
@@ -1078,7 +1089,7 @@
     if (!b) return;
     e.stopPropagation(); e.preventDefault();
     if (reduced()) return;
-    try { localStorage.setItem(FXKEY, intensity() === 'intense' ? 'doux' : 'intense'); } catch {}
+    { const nv = intensity() === 'intense' ? 'doux' : 'intense'; try { if (PF) PF.pref.set(FXKEY, nv); else localStorage.setItem(FXKEY, nv); } catch {} }
     const lab = fxLabel();
     const R = window.BibliothequeAstrale && BibliothequeAstrale.racine;
     [document, R].forEach((root) => root && root.querySelectorAll && root.querySelectorAll('[data-fdfx]').forEach((x) => { x.textContent = '✦ ' + lab; }));
@@ -1230,7 +1241,7 @@
   const rulesBtn = '<button type="button" class="fdRulesBtn" data-fdrules="1" title="Objectif et règles du duel" aria-label="Règles du duel">?</button>';
   // ───── HUD discret (v0.426) : barre fine en haut (jauges + ? + ▾), consigne sur une ligne, détails repliables ─────
   const MOREKEY = 'sylvinia_fd_hud_details';
-  const detailsOuverts = () => { try { return localStorage.getItem(MOREKEY) === '1'; } catch { return false; } };
+  const detailsOuverts = () => { try { return (PF ? PF.pref.get(MOREKEY) : localStorage.getItem(MOREKEY)) === '1'; } catch { return false; } };
   const moreBtn = (open, has) => `<button type="button" class="fdMoreBtn" data-fdmore="1" aria-expanded="${open}" title="${open ? 'Replier les détails' : 'Déplier les détails' + (has ? ' (carte, liens, seuils)' : ' (seuils, effets)')}" aria-label="Détails du duel">${open ? '▴' : '▾'}</button>`;
   const wrapHud = (duel, bar, ligne, plus, qte, hasPanel, pause) => {
     const open = detailsOuverts();
@@ -1242,7 +1253,7 @@
     const w = path.find((n) => n && n.classList && n.classList.contains('fdWrap')); if (!w || !w.querySelector('.fdPlus')) return;
     e.stopPropagation(); e.preventDefault();
     const open = !detailsOuverts();
-    try { localStorage.setItem(MOREKEY, open ? '1' : '0'); } catch {}
+    try { if (PF) PF.pref.set(MOREKEY, open ? '1' : '0'); else localStorage.setItem(MOREKEY, open ? '1' : '0'); } catch {}
     const R = window.BibliothequeAstrale && BibliothequeAstrale.racine;
     [document, R].forEach((root) => root && root.querySelectorAll && root.querySelectorAll('.fdWrap').forEach((x) => {
       x.classList.toggle('fdOuvert', open);
