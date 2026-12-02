@@ -9,7 +9,7 @@
   const C = window.SylviniaChronique;
   if (!D || !C) return;
 
-  const GAME_VERSION = 'v0.449';
+  const GAME_VERSION = 'v0.450';
   try { window.SylviniaGameVersion = GAME_VERSION; } catch (_e) {}
   const STATE_KEY = 'tome1Chronicle';                     // capture versionnée, rangée à côté des flags (jamais dedans)
   const MIRROR_KEY = 'sylvinia_vn_chronique_tome1_v1';     // copie de la dernière chronique terminée (relectures de chapitre, Ma Chronique)
@@ -535,8 +535,8 @@
     if (!P) { then && then(); return; }
     stopFade();
     const from = P.gain, steps = Math.max(1, Math.round(ms / 40)); let i = 0;
-    P.fadeT = setInterval(() => {
-      if (!P) return;
+    const t = P.fadeT = setInterval(() => {
+      if (!P) { clearInterval(t); return; }   // v0.450 : jamais de minuteur orphelin si la projection s'arrête
       i += 1; P.gain = from + (target - from) * (i / steps); applyGain();
       if (i >= steps) { stopFade(); then && then(); }
     }, 40);
@@ -1339,8 +1339,8 @@
     stopMenuFade();
     const from = p.menuGain || 0;
     const steps = Math.max(1, Math.round(ms / 40)); let i = 0;
-    p.menuFadeT = setInterval(() => {
-      if (!P) return;
+    const t = p.menuFadeT = setInterval(() => {
+      if (!P) { clearInterval(t); return; }   // v0.450 : jamais de minuteur orphelin si la projection s'arrête
       i += 1; p.menuGain = from + (target - from) * (i / steps); applyGain();
       if (i >= steps) { stopMenuFade(); then && then(); }
     }, 40);
@@ -1569,7 +1569,7 @@
   }
 
   const update = document.querySelector('.menuUpdateBubble');
-  if (update) update.textContent = 'Mise à jour · ' + GAME_VERSION + ' · Projet Fluidité · moniteur de performances';
+  if (update) update.textContent = 'Mise à jour · ' + GAME_VERSION + ' · Projet Fluidité · préchargement et mémoire';
 
   window.SylviniaGenerique = {
     version: GAME_VERSION,

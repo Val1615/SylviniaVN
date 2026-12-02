@@ -5,7 +5,7 @@ Consigne de référence : « Projet Fluidité » (Valentin, audit de référence
 | Étape | Version | Objet | État |
 |---|---|---|---|
 | A | v0.449 | Instrumentation et corrections immédiates | **livrée** |
-| B | v0.450 | Mémoire et préchargement | à venir |
+| B | v0.450 | Mémoire et préchargement | **livrée** |
 | C | v0.451 | Effets, rendu et QTE | à venir |
 | D | v0.452 | Optimisation de la surcouche (adaptateur) | à venir |
 | E | v0.453 | Consolidation et profils graphiques | à venir |
@@ -157,3 +157,136 @@ Aucune constatée. Point d’attention : les préférences d’effets sont déso
 1. Étape B : préchargement par priorités, concurrence adaptée (2-3 au chargement, 1-2 en lecture, pause pendant les QTE), budget de cache décodé en poids, progression régulée, vidéos invisibles en pause.
 2. Étape C : HUD des QTE construit une fois puis mis à jour sur place, horloge des QTE indépendante de l’affichage, coordination des deux systèmes de neige de Bhaal, fragments du HUD allégés.
 3. Étape D : supprimer la resynchronisation permanente de la surcouche au profit de mises à jour ciblées (chrono, jauges, dialogue, sprites), observateurs resserrés, suspension des scripts de mise en page de l’interface classique quand elle est masquée.
+
+---
+
+## Étape B · v0.450 · Mémoire et préchargement
+
+### Méthode de mesure
+
+- Même poste que l’étape A : Chrome 156 sans interface ni GPU, piloté par Playwright. **Émulation des tailles du Fold, pas le vrai téléphone.** Préchargement **actif** (sans `?nopreload`), son coupé, réseau bridé par le protocole Chrome à **40 Mbit/s, 40 ms de latence** (« 4G correcte ») pour que les files d’attente existent ; sans bridage, un chapitre entier se charge en moins d’une seconde depuis le serveur local et rien n’est mesurable.
+- Comparaison `main` (v0.449, commit `5b62ce5`) contre la branche, mêmes scénarios, plusieurs passes :
+  - **premier écran jouable** : partie reprise sur la première scène du Chapitre XVI (30 fichiers, ≈ 43 Mo), « Commencer tout de suite » touché dès que l’écran apparaît ; on mesure le moment où le fond, les sprites affichés et la musique de la scène sont arrivés (Resource Timing) ;
+  - **chapitre complet** : même chapitre, sans toucher au bouton, jusqu’au retrait de l’écran ;
+  - **pics de téléchargements** : `fetch` du préchargeur enveloppé, compteur de requêtes simultanées (les images chargées par le jeu lui-même ne sont pas comptées) ;
+  - **progression** : mutations du DOM de l’écran de chargement par seconde (MutationObserver) ;
+  - **changement de chapitre pendant un chargement** : Chapitre XVI puis Chapitre IX 0,6 s plus tard ;
+  - **suspension** : un QTE actif simulé (`SylviniaFinaleDuels.qteActive` renvoie un QTE) pendant 6 s de lecture ;
+  - **mémoire** : 8 changements de chapitre (Introduction → I → V → IX → X-G → XII_G → XIV → XVII → XVIII), 6 s par chapitre, ramasse-miettes forcé avant chaque relevé (tas JS, nœuds DOM, poids décodé estimé, vidéos lues invisibles).
+- Outils : `tools/perf/mesure_prechargement.py PORT ÉTIQUETTE jouable|complet|course|qte|memoire`, `tools/perf/fold_prechargement.py` (écran de chargement et reprise de sauvegarde aux trois tailles), `tools/perf/economie_donnees.py` (proposition « Charger le chapitre » en économie de données).
+
+### Problèmes identifiés
+
+**Confirmés par la mesure**
+
+1. **Progression recalculée à chaque paquet reçu** : `update()` reparcourait toute la liste du chapitre (fichiers finis, octets, estimation) et réécrivait la barre et le texte à chaque morceau de flux : **≈ 2 650 à 2 720 mutations du DOM par seconde** pendant le chargement du Chapitre XVI. *Corrigé.*
+2. **Concurrence fixe** : 6 téléchargements simultanés à l’écran de chargement, et **encore 6 après « Commencer tout de suite »** (les 6 en cours continuaient, la file d’arrière-plan s’y ajoutait) : la musique de la scène arrivait en ≈ 4,4 s, en concurrence avec des fichiers de scènes lointaines. *Corrigé.*
+3. **Pas de suspension pendant les QTE** : 4 nouveaux téléchargements lancés pendant 6 s de QTE simulé. *Corrigé.*
+4. **Changement de chapitre pendant un chargement** : l’ancienne session continuait de lancer des fichiers propres à l’ancien chapitre (3 mesurés), **jusqu’à 12 téléchargements simultanés** et **5 décodages d’images simultanés**. Par lecture du code : les minuteurs de l’ancienne session (affichage à 320 ms, plafond de 180 s, surveillance des 25 s sans progrès) n’étaient pas annulés et pouvaient retirer l’écran de la nouvelle session ou relancer l’ancien chapitre en arrière-plan. *Corrigé.*
+5. **Cache décodé limité en nombre (16 images) et non en poids** : jusqu’à **182,6 Mo** d’images décodées estimées (12 images) gardés pendant le parcours des 8 chapitres. *Corrigé : budget de 128 Mo.*
+6. **Deux vidéos d’ambiance lues alors qu’elles sont masquées** : le fond du menu classique (`splashVideo`) et la vidéo de l’écran titre (`titleVideo`) tournaient en boucle pendant toute la partie, dans les deux interfaces (non relevé à l’étape A, dont les mesures se faisaient sans préchargement ni parcours de chapitres). *Corrigé.*
+7. Journal du dernier changement faux : `stats.last.from` valait le nouveau chapitre (« Chapitre IX → Chapitre IX »). *Corrigé.*
+
+**Vérifiés sans problème**
+
+- `AudioContext` : tous partagés et créés une seule fois (sons d’interface, duels, adaptateur, deux modules de `index.html`) ; le seul contexte temporaire (grondement des ambiances du final) est fermé 800 ms après usage.
+- Fondus de musique (`story-finale-cinema.js`, `story-finale-atmos.js`, `story-music-hold.js`, fondus croisés du générique) : chaque nouveau fondu annule le précédent et se termine seul. Seuls les deux fondus de gain du générique pouvaient, en théorie, survivre à une projection arrêtée sans passer par la fermeture normale (le minuteur continuait sans rien faire) : ils s’arrêtent désormais d’eux-mêmes. Aucune différence audible.
+- Vidéos du générique, de la cinématique et de l’introduction : déjà mises en pause et vidées à la fermeture (`teardown`), non touchées.
+- Tas JS stable sur les 8 changements de chapitre dans les deux versions ; nœuds DOM stables (≈ 31 600).
+
+**Seulement suspectés**
+
+- Vidéos d’ambiance : la mise en pause libère le décodeur côté page, mais l’occupation réelle de mémoire vidéo et GPU n’est pas visible depuis la page ; à observer sur le Fold.
+- Le graphe des scènes ne connaît que `next` et `choices` : les scènes atteintes par du code (certains duels, embranchements scriptés) tombent en P4 alors qu’elles peuvent être jouées. Elles restent chargées en arrière-plan (sauf économie de données), seulement plus tard.
+
+### Solutions apportées
+
+- **Une seule file à quatre priorités** (`fusion/story-chapter-preload.js`), recalculée à chaque scène depuis la scène courante, en suivant d’abord les suites directes puis les choix :
+  - **P1** : fond, images clés, sprites et musique de la scène courante ;
+  - **P2** : les 12 scènes suivantes sur le chemin suivi (les 8 premières sont aussi gardées décodées) ;
+  - **P3** : le reste du chapitre atteignable depuis la scène courante ;
+  - **P4** : branches non prises, scènes déjà passées, scènes non reliées.
+  Un fichier n’est jamais en double : déjà chargé, déjà en route (sa priorité est seulement relevée) ou déjà en file.
+- **Concurrence adaptative** : écran de chargement 3 (écran tactile, mémoire ≤ 4 Go ou économie de données) ou 4 ; en lecture 2 au plus, dont **1 seul** pour P3/P4 ; **pendant un QTE, un combat critique, la cinématique, le générique ou une transition de combat : seulement P1, un à la fois**, la file reprend d’elle-même ensuite.
+- **« Commencer tout de suite »** : la concurrence tombe immédiatement à 2 ; les téléchargements P3/P4 en trop sont annulés puis remis en file (sans être comptés en échec) ; P3/P4 reprennent après 1,5 s ; P1 et P2 partent d’abord. L’option « charger tout le chapitre » reste le comportement par défaut ; l’économie de données garde sa proposition « Charger le chapitre (≈ N Mo) » / « Non merci », la scène courante et les prochaines se chargent en attendant la réponse.
+- **Progression** : compteurs incrémentaux (réussis, en échec, octets reçus, estimation corrigée à l’arrivée de chaque fichier) ; affichage rafraîchi **8 fois par seconde** au plus, et seulement si le texte ou la barre changent. Le texte dit la vérité : « 28 / 30 fichiers · 2 en échec · … » quand des fichiers manquent.
+- **Sessions** : chaque changement de chapitre ouvre une nouvelle session ; tous les minuteurs de l’ancienne sont annulés, ses rappels n’ont plus d’effet (jeton de session), l’écran retiré en différé est celui de sa propre session. Les téléchargements devenus inutiles sont annulés par `AbortController`, ceux du nouveau chapitre continuent ; les fichiers partagés restent chargés et décodés. Un fichier annulé volontairement est retenté s’il resert ; un fichier en échec est retenté une fois après 30 s.
+- **Cache décodé** (§ 9) : budget en poids estimé (largeur × hauteur × 4) de **128 Mo** (96 Mo si la mémoire annoncée est ≤ 4 Go ou en économie de données) ; éviction des images les moins prioritaires d’abord (hors chapitre, P4, P3, puis P2 la plus lointaine), les plus anciennes à priorité égale ; la scène courante n’est jamais évincée ; une image évincée n’est redécodée que si sa priorité s’améliore ; **2 décodages simultanés au plus** (1 pendant une suspension).
+  - Ce que recouvre chaque mémoire : le **cache HTTP** du navigateur garde les fichiers téléchargés (le préchargeur ne fait que le remplir, `cache: force-cache`) ; les **références JS** sont les objets `Image` gardés par le préchargeur ; l’**image décodée** est le bitmap que le navigateur garde tant qu’une référence existe (c’est lui que vise le budget, estimé à 4 octets par pixel) ; la **texture GPU** est créée par le compositeur à l’affichage et n’est ni visible ni pilotable depuis la page.
+- **Vidéos d’ambiance** (`fusion/story-video-veille.js`, nouveau) : une vidéo en boucle qui joue sans être affichée est mise en pause ; elle repart dès qu’elle redevient visible (≈ 0,5 s mesuré au retour à l’écran titre), uniquement si c’est cette veille qui l’avait arrêtée, et jamais contre un choix de l’interface (animations réduites de la Bibliothèque, couvertures lues au survol sur ordinateur). Les vidéos sans boucle (introduction, cinématique, générique) ne sont pas touchées ; aucune source n’est retirée.
+- API du préchargeur conservée (`stats`, `active`, `skip`, `reset`, `chapterKey`, `chapters`, `chapterAssets`, `held`, `heldInfo`, `limits`) ; `stats()` ajoute le mode, la suspension en cours, les annulations, les nouvelles tentatives, le pic de concurrence, les évictions ; `queueInfo()` donne la file par priorité. Le moniteur de l’étape A les lit sans changement.
+
+### Fichiers modifiés
+
+- `fusion/story-chapter-preload.js` (file à priorités, concurrence, sessions, progression, cache décodé)
+- `fusion/story-video-veille.js` (nouveau)
+- `fusion/story-generique.js` (`GAME_VERSION` v0.450, fondus de gain auto-arrêtés, texte de la bulle), `fusion/story-finale-cinema.js`, `tools/finale-gen/extra_c19.js` et `fusion/story-finale-s09.js` régénéré (texte de la bulle)
+- `index.html` (script ajouté, caches incrémentés), `tools/perf/` (trois scripts), ce document, `docs/production/finale_changelog.md`
+- Aucun fichier d’image, de son ou de vidéo touché.
+
+### Mesures avant / après (Chrome sans GPU, 830×525, réseau bridé à 40 Mbit/s)
+
+| Mesure | v0.449 | v0.450 |
+|---|---|---|
+| Premier écran jouable, Chapitre XVI, bouton touché dès l’apparition (fond + sprites + musique de la scène, 3 passes) | 4 414 / 4 399 / 4 391 ms | 2 902 / 2 873 / 2 873 ms |
+| dont fond de la scène (chargé par le jeu lui-même) | ≈ 0,38 s | ≈ 0,32 s |
+| Chapitre complet (écran laissé jusqu’au bout, 2 passes) | 9 357 / 9 342 ms | 9 358 / 9 364 ms |
+| Téléchargements simultanés au plus, écran de chargement | 6 | 4 (3 avec écran tactile, test aux tailles du Fold) |
+| Téléchargements simultanés au plus, après « Commencer tout de suite » | 6 | 2 |
+| Mutations de l’écran de chargement par seconde | 2 653 / 2 723 | 7,2 / 7,4 |
+| Changement de chapitre pendant le chargement : fichiers de l’ancien chapitre lancés après le changement | 3 | 0 |
+| … téléchargements simultanés au plus | 12 | 4 |
+| … décodages d’images simultanés au plus | 5 | 2 |
+| Nouveaux téléchargements pendant 6 s de QTE (simulé) | 4 | 0 (4 dans les 3 s qui suivent) |
+
+**Mémoire sur 8 changements de chapitre** (sans bridage, ramasse-miettes forcé) :
+
+| Mesure | v0.449 | v0.450 |
+|---|---|---|
+| Tas JS, Introduction → après le 8ᵉ changement | 7,7 → 8,5 Mo | 7,8 → 9,0 Mo |
+| Poids décodé estimé gardé (plus haut relevé) | 182,6 Mo | 127,4 Mo (budget 128) |
+| Images gardées décodées (plage) | 7 à 12 | 8 à 12 |
+| Vidéos lues alors que masquées (à chaque relevé) | 2 | 0 |
+| Nœuds DOM | ≈ 31 620 à 31 960 | ≈ 31 620 à 31 950 |
+
+Lecture honnête :
+- Le temps jusqu’au premier écran **réellement complet** (musique comprise) baisse d’environ 1,5 s sur ce chapitre, parce que la scène courante passe en tête et que les fichiers lointains ne lui disputent plus la bande passante. Le fond, lui, arrivait déjà vite dans les deux versions.
+- Charger tout le chapitre prend le même temps : la limite est le débit, pas le nombre de requêtes.
+- Le tas JS monte d’environ 0,5 Mo de plus sur 8 chapitres (tables de priorités et cache des fichiers par scène) ; il reste stable d’un chapitre à l’autre, sans fuite visible.
+- La suspension pendant un QTE a été vérifiée par simulation de l’état QTE ; les vrais QTE ont été rejoués par le parcours complet des duels (sans préchargement) et le parcours aux tailles du Fold (avec préchargement), sans erreur.
+
+### Résultats des tests
+
+- Écran de chargement aux trois tailles (830×525, 1024×880, 880×1024, tactile) après **reprise d’une sauvegarde** `sylvinia_vn_v82` au Chapitre XVIII : écran affiché, progression honnête (« 3 / 129 fichiers · 9,4 / ≈ 139 Mo · 7 % »), bouton accessible au doigt, lecture immédiate au toucher, puis 12 scènes enchaînées sans erreur ; moniteur à jour (2 en cours, file, 9 images ≈ 64 Mo, 0 vidéo active sur 4).
+- Économie de données (simulée) : proposition affichée ; « Non merci » ne charge que P1 et P2 ; « Charger le chapitre » ouvre l’écran et met tout le chapitre en file.
+- Parcours complet des duels du final, épilogue et générique (`walk`) : identique à la v0.449 (mêmes résultats, même échec S04 attendu, mêmes QTE, sauvegarde et pause), aucune erreur JavaScript.
+- Duels historiques (`tools/finale-gen/old_duels_smoke.py`) : aucune erreur.
+- Interface classique : la vidéo de l’écran titre est en pause pendant la partie et repart au retour à l’écran titre.
+- `tools/finale-gen/duels.js` et `fusion/story-finale-duels.js` toujours identiques.
+
+### Régressions éventuelles
+
+Aucune constatée. Points d’attention :
+- Au retour à l’écran titre, sa vidéo reprend là où elle s’était arrêtée (et non à la position qu’elle aurait atteinte en tournant en fond) ; c’est une boucle d’ambiance, sans conséquence visible.
+- Avec un écran tactile, l’écran de chargement télécharge 3 fichiers à la fois au lieu de 6 ; sur une connexion très rapide à forte latence, le chargement complet pourrait être un peu plus long. À observer sur le Fold.
+
+### Limitations restantes
+
+- Aucune mesure sur le vrai Fold : réseau, décodage et mémoire GPU réels restent à confirmer (procédure ci-dessous).
+- Le poids décodé est une estimation ; le navigateur peut décoder ou jeter des bitmaps de son côté.
+- Les images chargées directement par le jeu (balises et fonds CSS) ne passent pas par la file et ne sont pas comptées par le moniteur.
+- Les scènes atteintes uniquement par du code sont classées P4 (voir plus haut).
+
+### Validation sur le Fold (5 minutes)
+
+1. Ouvrir https://val1615.github.io/SylviniaVN/ dans Chrome, recharger une fois, activer le mode développeur et ouvrir le moniteur (« ⏱ Perf »).
+2. Reprendre une partie : l’écran de chargement doit afficher fichiers, Mo et pourcentage sans saccade ; toucher « Commencer tout de suite » : le moniteur doit montrer au plus 2 téléchargements en cours.
+3. Pendant un QTE (par exemple `c17_m1`), la ligne « Téléchargements en cours / file » doit rester à 0 ou 1.
+4. Jouer quelques chapitres : « Images gardées » doit rester sous ≈ 128 Mo, « Vidéos actives » ne doit compter que des vidéos visibles.
+5. Exporter le JSON du moniteur à l’écran de chargement et en lecture, puis le transmettre.
+
+### Prochaines optimisations pertinentes
+
+1. Étape C : HUD des QTE mis à jour sur place, horloge des QTE indépendante de l’affichage, coordination des deux neiges de Bhaal, fragments du HUD allégés.
+2. Étape D : fin de la resynchronisation permanente de la surcouche, observateurs resserrés, scripts de mise en page de l’interface classique suspendus quand elle est masquée.
+3. Plus tard, si le Fold le montre utile : déclarer dans les données les suites scriptées (duels, embranchements) pour que le préchargeur les voie en P2.
