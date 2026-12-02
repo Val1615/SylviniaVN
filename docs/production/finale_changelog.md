@@ -1,5 +1,14 @@
 # Journal · Final du Tome I
 
+## v0.454 (branche `perf/fluidite-f`) · Projet Fluidité, étape F
+
+Validation et stabilisation, sans nouvelle fonctionnalité. Détail, synthèse des critères et procédure Fold : `docs/production/performance_optimization.md`.
+
+- Scènes de référence du §22 comparées à la v0.448 (3 tailles du Fold, émulation) : temps de script des scènes de jeu divisé par 4 à 16, aucune erreur.
+- Session longue accélérée (15 cycles par version) : l'écran titre de la Bibliothèque retenait à chaque visite un écouteur clavier et l'ancien écran (18 écouteurs, 109 nœuds) ; corrigé, compteurs stables.
+- Sauvegarde v0.448 rechargée en v0.454 : état identique (flags, statistiques, Codex, chronique du générique, mode DEV).
+- Générique annoncé sur le bus interne (`cinematic:start` / `cinematic:end`), sans effet sur son déroulement.
+
 ## v0.453 (branche `perf/fluidite-e`) · Projet Fluidité, étape E
 
 Consolidation et profils graphiques, mêmes règles, mêmes images, mêmes délais. Détail et mesures : `docs/production/performance_optimization.md`.

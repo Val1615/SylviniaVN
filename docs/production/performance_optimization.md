@@ -9,7 +9,7 @@ Consigne de référence : « Projet Fluidité » (Valentin, audit de référence
 | C | v0.451 | Effets, rendu et QTE | **livrée** |
 | D | v0.452 | Optimisation de la surcouche (adaptateur) | **livrée** |
 | E | v0.453 | Consolidation et profils graphiques | **livrée** |
-| F | v0.454 | Validation et stabilisation | à venir |
+| F | v0.454 | Validation et stabilisation | **livrée** |
 
 Invariants tenus à chaque étape : sprites et illustrations PNG intouchés (ni conversion, ni redimension, mêmes chemins), interface classique conservée, Bibliothèque astrale toujours en surcouche via `assets/ui/biblio-astrale/adapter.js`, aucune règle de duel, durée de QTE, fenêtre de validation ou équilibrage modifié, sauvegardes `sylvinia_vn_v82` compatibles sans réinitialisation, Chroniques Alternatives et Studio non touchés.
 
@@ -667,5 +667,129 @@ Captures : écran d'options des deux interfaces, avant et après choix du profil
 
 ### Prochaines optimisations pertinentes
 
-1. Étape F : validation et stabilisation, procédure de test sur le Fold.
+1. Étape F : validation et stabilisation, procédure de test sur le Fold (livrée en v0.454).
 2. Faire écouter le bus aux modules qui observent encore le DOM pour savoir qu'un duel ou un QTE commence.
+
+## Étape F · v0.454 · Validation et stabilisation
+
+### Méthode de mesure
+
+- Même poste : Chrome sans interface ni GPU, Playwright, son coupé, `?nopreload=1`, hasard déterministe. **Émulation des tailles du Fold (830×525, 1024×880, 880×1024), pas le vrai téléphone.**
+- Référence : **v0.448** (`562bf3f`, avant le Projet Fluidité, port 8941) contre la branche v0.454 (port 8942), mêmes scènes, même ordre, 2,5 s d'attente puis 3 s de mesure par scène.
+- Outils (`tools/perf/`) : `parcours_f.py` (scènes de référence du §22), `session_longue.py` (session longue accélérée), `fuites_f.py` (chaque action répétée seule pour trouver l'origine d'une croissance), `sauvegardes_f.py` (§25).
+- La passe en 1024×880 du premier parcours a été faussée par une régénération lancée en parallèle sur le même poste (Studio à 135 ms de script par seconde alors qu'il n'est pas touché) ; elle a été refaite seule, ce sont ces chiffres qui sont donnés.
+
+### Scènes de référence (§22), v0.448 → v0.454
+
+Temps de script (ms par seconde de jeu), 1024×880 :
+
+| Scène | Script ms/s | Mises en page / s | FPS |
+|---|---|---|---|
+| Menu (Bibliothèque) | 1,8 → 2,1 | 0,3 → 0,3 | 9,7 → 10,3 (vidéo du titre, décodage logiciel) |
+| Ancien chapitre (`s01`) | 26,7 → 3,2 | 5,7 → 5,0 | 60 → 60 |
+| Ancien chapitre (`c10_02`) | 24,8 → 3,2 | 0,3 → 0,3 | 60 → 60 |
+| Tia / Amanea (`c16_tia_eclat`) | 23,9 → 2,8 | 0,3 → 0,3 | 59,7 → 60 |
+| Porte Noire (`c17_assaut`) | 28,4 → 7,9 | 61 → 30,3 | 58 → 60 |
+| Métamorphose d'Amanea | 23,6 → 3,1 | 14,7 → 4,0 | 60 → 60 |
+| Valurn / Amanea (`c17_m1`) | 40,2 → 10,7 | 0 → 0 | 60 → 60 |
+| Draven (`c18_dp_intro`) | 52,2 → 2,8 | 0,3 → 0,3 | 58,7 → 60 |
+| Iriana / Alamma | 35,4 → 8,1 | 2,0 → 2,0 | 38,7 → 43,3 |
+| Souvenirs des jumelles | 24,0 → 4,0 | 43 → 31 | 59,7 → 60 |
+| Bhaal, blizzard | 46,1 → 11,4 | 0,3 → 0,3 | 46,7 → 50,7 |
+| Bhaal, bris (`c18_sceau_2`) | 62,6 → 12,8 | 39,3 → 30,3 | 57 → 60 |
+| Source | 48,1 → 10,2 | 17,7 → 12,3 | 60 → 60 |
+| Transformation d'Hylee (`c18_remerii_tombe`) | 36,4 → 2,9 | 22,3 → 0 | 36,3 → 43,7 |
+| Retour à Al'Gratal (`c19_trone`) | 36,2 → 3,1 | 32 → 26 | 59,7 → 60 |
+| Générique | 20,7 → 13,3 | 4,0 → 5,0 | 18 → 21 (vidéo, décodage logiciel) |
+| Codex | 9,0 → 9,2 | 0,3 → 0,3 | 39 → 43 |
+| Studio | 1,3 → 1,2 | 0 → 0 | 60 → 60 |
+
+830×525 et 880×1024 : même tendance, temps de script des scènes de jeu divisé par 4 à 16 (médiane × 0,13 en 830×525, × 0,18 en 880×1024), temps de tâche total médian × 0,73 et × 0,88. Les images de plus de 50 ms restent rares des deux côtés (2 → 5 et 6 → 7 sur 15 scènes, dans le bruit de ce poste). Aucune erreur JavaScript dans les deux versions.
+
+### Session longue (≥ 30 minutes, accélérée)
+
+Un cycle = 15 scènes de 6 chapitres, un QTE laissé filer, sauvegarde, Game Over, reprise de la sauvegarde, souvenirs, Bhaal et son bris, Source, transformation d'Hylee, Al'Gratal, bascule Classique ↔ Bibliothèque (avec un duel en Classique), Codex, Réglages, écran titre, passage en arrière-plan simulé (2,5 s), changement de taille du Fold, et le générique un cycle sur quatre. Relevé après ramassage de la mémoire, toujours sur `s01`. 15 cycles par version (≈ 21 minutes réelles chacune, l'équivalent de plusieurs heures de jeu en actions), puis 8 cycles sur la version corrigée.
+
+| Compteur, cycle 1 → 15 | v0.448 | v0.453 (avant correctif) | v0.454 (cycles 1 → 8) |
+|---|---|---|---|
+| Écouteurs d'événements | 424 → 730 (**+18 par cycle**) | 440 → 749 (+18 par cycle) | 440 → 471 (+24 une fois au générique, puis stable) |
+| Nœuds du DOM (vivants + retenus) | 32 612 → 35 380 (+110 par cycle) | 32 886 → 35 654 | 32 886 → 33 830 (générique une fois, puis stable) |
+| Intervalles actifs | 15 à 16 | 18 à 19 | 18 à 19, stable |
+| Observateurs actifs | 17 | 18 | 18, stable |
+| Canvas | 1 → 4 (après le premier générique) | 1 → 4 | 1 → 4, stable |
+| Tas JavaScript | 8,6 → 10,0 Mo | 8,8 → 10,4 Mo | 8,9 → 10,0 Mo |
+| Erreurs JavaScript | 0 | 0 | 0 |
+
+**Cause confirmée et corrigée** : l'écran titre de la Bibliothèque posait à chaque affichage un écouteur clavier sur `window` qui ne se retirait qu'à la touche suivante. Sur téléphone, sans clavier, il ne partait jamais et retenait l'ancien écran titre : **109 nœuds et 18 écouteurs détachés par visite** (mesuré par `fuites_f.py` : titre → jeu répété 6 fois). Désormais un seul écouteur à la fois, retiré quand un nouvel écran titre est construit ; même comportement des touches. Après correctif : 0 nœud et 0 écouteur par visite.
+
+**Vérifié sans croissance** (par action répétée seule) : changements de scène et de chapitre, duels, Bhaal et son bris, bascules d'interface, Codex et Réglages, arrière-plan, changements de taille, Game Over et reprise, générique terminé par « Retour au menu principal ».
+
+**Restes, seulement suspectés, non corrigés** :
+- Aller-retour artificiel entre un souvenir (`c18_souvenirs_2`) et `c18_choix_hylee` : ≈ 21 nœuds et 1 écouteur par aller-retour. Ce saut n'existe pas en jeu normal.
+- Tas JavaScript : ≈ + 0,15 Mo par cycle de 25 scènes dans les deux versions, sans nœuds ni écouteurs en plus ; vraisemblablement le journal de lecture, non vérifié.
+- Dans la session, le générique est quitté de force (scène suivante imposée) : la passerelle de fin reste alors ouverte avec sa vidéo. En jeu, le bouton « Retour au menu principal » la ferme bien (vérifié : 0 vidéo en lecture ensuite).
+
+### Sauvegardes et compatibilité (§25)
+
+- Partie jouée en v0.448 (chapitre XVIII par le moteur, générique à `c19_bilan` passé, statistiques non nulles, mode DEV actif), sauvegardée (`sylvinia_vn_v82`, `sylvinia_vn_parcours_v1`, `sylvinia_vn_chronique_tome1_v1`, réglages), puis rechargée telle quelle en v0.454 : **état complet chargé identique octet pour octet** (scène, 17 flags, statistiques, Codex : 3 entrées, 13 images, 6 musiques ; chronique du générique personnalisé identique ; mode DEV conservé), reprise sur `c19_fin` sans erreur.
+- Reprise en plein duel de Bhaal, ancienne sauvegarde sur `c18_ouverture`, échec de QTE puis reprise, pause pendant un QTE : identiques à la v0.453 (`walk`).
+- Duels historiques (`old_duels_smoke.py`) : sortie identique.
+- `tools/finale-gen` : régénération complète (`gen.py`) sans aucune différence avec les fichiers du dépôt ; `tools/finale-gen/duels.js` et `fusion/story-finale-duels.js` identiques.
+
+### Fichiers modifiés
+
+- `assets/ui/biblio-astrale/adapter.js` (écouteur clavier de l'écran titre, cache `?v=60`)
+- `fusion/story-generique.js` (`GAME_VERSION` v0.454, bulle, annonce `cinematic:start` / `cinematic:end` sur le bus, sans écouteur ni effet sur le générique, cache `?v=27`)
+- `fusion/story-finale-cinema.js` (bulle, `?v=24`), `tools/finale-gen/extra_c19.js` et `fusion/story-finale-s09.js` régénéré (bulle, `?v=27`)
+- `tools/perf/` (quatre scripts), ce document, `docs/production/finale_changelog.md`
+- Aucun fichier d'image, de son ou de vidéo touché.
+
+### Résultats des tests
+
+- Parcours complet des duels du final, épilogue et générique : identique à la v0.453. Une première passe a sauté une page (`c18_attaque`, 71 → 70 pas) ; refaite, 71 pas comme avant : artefact de cadence du robot de test.
+- Aucune erreur JavaScript dans les parcours, la session longue et les tests.
+
+### Régressions
+
+- Aucune constatée.
+
+### Limitations restantes
+
+- Tout est mesuré dans Chrome sur ordinateur, sans GPU. Le Fold reste à confirmer avec la procédure ci-dessous.
+- Le menu et le générique restent limités par le décodage vidéo logiciel de ce poste (≈ 10 et ≈ 20 images par seconde ici) ; sur le téléphone, le décodage est matériel.
+- Les points seulement suspectés ci-dessus.
+
+## Synthèse finale · critères d'acceptation (§28)
+
+| Critère | État | Preuve |
+|---|---|---|
+| Amélioration mesurable de la fluidité | **Atteint en émulation** | Script des scènes de jeu ÷ 4 à 16 contre la v0.448 ; Bhaal blizzard 46,7 → 50,7 FPS (Cinématique) et jusqu'à 58 en Performance (1024×880) ; transformation d'Hylee 36 → 44 FPS. À confirmer sur le Fold. |
+| Traitements inutiles significativement réduits | **Atteint** | Synchro de la surcouche 33 → 2,5 par seconde (D) ; halos de particules 2 770 → 60 par seconde (C) ; lectures du stockage 110 à 240 → 0 par seconde (A) ; correctifs de mise en page classiques ≈ 230 à 390 → 28 à 75 par changement de scène (E) ; vidéos du menu en pause pendant la partie (B). |
+| Mémoire plus stable | **Atteint en émulation** | Cache décodé plafonné à 128 Mo (B) ; écouteurs et nœuds stables sur une session longue après correctif (F, + 18 écouteurs par visite du titre supprimés). |
+| QTE fiables | **Atteint** | Durées, fenêtres, QTE inversés, pénalités, Game Over et pauses identiques (C, rejoués à chaque étape) ; appui jugé à son horodatage réel. |
+| Bibliothèque : architecture et apparence | **Atteint** | Même chaîne moteur → interface classique → adaptateur → Bibliothèque ; captures identiques au pixel près à chaque étape. |
+| Interface classique fonctionnelle | **Atteint** | Captures classiques identiques (E), bascule dans les deux sens vérifiée (D, E, F). |
+| Sprites en PNG | **Atteint** | Aucun fichier d'image, de son ou de vidéo modifié de A à F. |
+| Effets cinématographiques intacts | **Atteint** | Profil par défaut = rendu d'origine ; bris du HUD, blizzard, souvenirs, transformation d'Hylee identiques au pixel près. |
+| Sauvegardes compatibles | **Atteint** | Sauvegarde v0.448 rechargée en v0.454 avec un état identique (F). |
+| Aucune fonctionnalité importante disparue | **Atteint** | Parcours des duels, Codex, Studio, Chroniques Alternatives non touchées, mode DEV, générique personnalisé. |
+
+## Validation sur le vrai Fold (5 minutes)
+
+1. Ouvrir https://val1615.github.io/SylviniaVN/ dans Chrome, recharger une fois, vérifier la bulle « v0.454 » sur l'écran titre.
+2. Reprendre ta partie habituelle : la scène, les statistiques et le Codex doivent être ceux d'avant (aucune réinitialisation).
+3. Réglages › Performances : laisser **Automatique**. Activer le mode développeur, toucher la pastille **« ⏱ Perf »**.
+4. Avec « DEV · aller à une scène », 30 secondes chacune, plié puis déplié : `c17_m1` (lancer le QTE), `c18_bh_blizzard`, `c18_sceau_2` (le HUD doit se briser une seule fois), `c18_remerii_tombe` (Hylee aux cheveux blancs), `c19_bilan` (générique jusqu'à la passerelle, puis « Retour au menu principal »).
+5. Noter les FPS du moniteur et toucher « Exporter JSON » sur Bhaal ; si ça saccade, passer en **Performance** et refaire `c18_bh_blizzard` pour comparer.
+6. Basculer une fois en Classique puis revenir, mettre l'appli en arrière-plan 10 secondes puis revenir : la neige doit repartir, rien ne doit rester figé.
+
+## Bilan global A → F (Chrome sans GPU, émulation du Fold)
+
+| Étape | Version | Gain principal mesuré |
+|---|---|---|
+| A | v0.449 | Moniteur de performances ; lectures du stockage par les duels 110 à 240 → 0 par seconde ; dimensions de l'écran relues 60 à 74 → 4 à 13 fois par seconde ; reprise des effets après l'arrière-plan |
+| B | v0.450 | Scène courante prête 4,4 → 2,9 s (chapitre XVI) ; écran de chargement 2 700 → 7 dessins par seconde ; cache d'images 183 → 128 Mo ; vidéos du menu en pause pendant la partie |
+| C | v0.451 | Une seule boucle d'effets ; halos 2 770 → 60 par seconde ; HUD des QTE reconstruit une fois (mises en page ≈ 52 → 16 par seconde) ; appui de QTE à l'horodatage réel |
+| D | v0.452 | Synchro de la Bibliothèque 33 → 2,5 par seconde ; script hors QTE ÷ 2,5 à 5 ; frappe 79 → 41 et bris 68 → 30 mises en page par seconde |
+| E | v0.453 | Correctifs classiques ≈ 230 à 390 → 28 à 75 par changement de scène ; bus d'événements ; profils graphiques (Bhaal 50,5 → 58,4 FPS en Performance) |
+| F | v0.454 | Rétention de l'écran titre supprimée (18 écouteurs et 109 nœuds par visite) ; v0.448 → v0.454 : script des scènes de jeu ÷ 4 à 16 ; sauvegardes v0.448 compatibles |
