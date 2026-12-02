@@ -378,16 +378,23 @@
 @keyframes fdShake{10%,90%{transform:translate3d(-2px,0,0)}20%,80%{transform:translate3d(4px,1px,0)}30%,50%,70%{transform:translate3d(-7px,-1px,0)}40%,60%{transform:translate3d(7px,1px,0)}}
 @keyframes fdFlash{0%{background:rgba(255,80,40,.35)}100%{}}
 @keyframes fdPulse{50%{transform:scale(1.03)}}
-/* ── Bhaal : brisage du 4e mur (translate/rotate/scale/opacity uniquement : pas de reflow) ── */
-.jeu.fdb .jeu-hud,.jeu.fdb .jeu-lieu{transition:opacity .45s ease}
-.jeu.fdb:not(.peek):not([data-brk]) .jeu-hud,.jeu.fdb:not(.peek):not([data-brk]) .jeu-lieu{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .45s ease,visibility 0s .45s}
-.jeu.fdb:not([data-brk]) .dlg-outils,.jeu.fdb:not([data-brk]) .dlg .orn,.jeu.fdb:not([data-brk]) .dlg .prog{opacity:0;pointer-events:none;transition:opacity .4s ease}
-.jeu.fdb-snap .jeu-hud,.jeu.fdb-snap .jeu-lieu{transition:none!important}
-.jeu.fdb-rebuild .jeu-hud,.jeu.fdb-rebuild .jeu-lieu{opacity:0!important;transition:none!important}
-.fdbShards{position:absolute;inset:0;z-index:70;pointer-events:none;overflow:visible}
-.fdbShard{position:absolute;will-change:transform,opacity;pointer-events:none}
-.fdbShard .jeu-hud,.fdbShard .jeu-lieu{opacity:1!important;visibility:visible!important;pointer-events:none!important;transition:none!important;animation:none!important}
-.fdbCrack{position:absolute;height:2px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),transparent);box-shadow:0 0 8px rgba(255,190,160,.85);opacity:0;transform-origin:50% 50%;pointer-events:none}
+/* ── Bhaal : brisage du 4e mur (transform/opacity en CSS, pour Chrome Android) ── */
+.jeu.fdb{position:relative}
+.jeu.fdb-breaking{overflow:visible!important}
+.jeu.fdb.fdb-broken:not(.peek) .jeu-hud,.jeu.fdb.fdb-broken:not(.peek) .jeu-lieu,.jeu.fdb-breaking:not(.peek) .jeu-hud,.jeu.fdb-breaking:not(.peek) .jeu-lieu{opacity:0!important;visibility:hidden!important;pointer-events:none!important;transition:none!important}
+.jeu.fdb.fdb-broken:not(.peek) .dlg-outils,.jeu.fdb.fdb-broken:not(.peek) .dlg .orn,.jeu.fdb.fdb-broken:not(.peek) .dlg .prog{opacity:0;pointer-events:none;transition:opacity .4s ease}
+.jeu.fdb-rebuild .jeu-hud,.jeu.fdb-rebuild .jeu-lieu{opacity:0!important;visibility:hidden!important;transition:none!important}
+.fdbShards{position:absolute;inset:0;z-index:80;pointer-events:none;overflow:visible}
+.fdbShard{position:absolute;pointer-events:none;will-change:transform,opacity;transform-origin:var(--ox,50%) var(--oy,50%)}
+.fdbShard.fdb-fly{animation-name:fdbFly;animation-duration:var(--dur,900ms);animation-timing-function:cubic-bezier(.45,0,.9,.55);animation-delay:var(--del,0ms);animation-fill-mode:both}
+.fdbShard.fdb-back{animation-name:fdbBack;animation-duration:var(--dur,640ms);animation-timing-function:cubic-bezier(.2,.8,.25,1);animation-delay:var(--del,0ms);animation-fill-mode:both}
+@keyframes fdbFly{from{transform:translate(0,0) rotate(0deg);opacity:1}to{transform:translate(var(--dx,0px),var(--dy,400px)) rotate(var(--rot,0deg));opacity:0}}
+@keyframes fdbBack{from{transform:translate(var(--dx,0px),var(--dy,200px)) rotate(var(--rot,0deg));opacity:0}to{transform:translate(0,0) rotate(0deg);opacity:1}}
+.jeu .fdbShard .jeu-hud,.jeu .fdbShard .jeu-lieu,.jeu.fdb .fdbShard .jeu-hud,.jeu.fdb .fdbShard .jeu-lieu,.jeu.fdb.fdb-broken .fdbShard .jeu-hud,.jeu.fdb.fdb-broken .fdbShard .jeu-lieu,.jeu.fdb-breaking .fdbShard .jeu-hud,.jeu.fdb-breaking .fdbShard .jeu-lieu{opacity:1!important;visibility:visible!important;pointer-events:none!important;transition:none!important;animation:none!important}
+.fdbCrack{position:absolute;height:2px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),transparent);box-shadow:0 0 8px rgba(255,190,160,.85);opacity:0;transform-origin:0 50%;pointer-events:none}
+.fdbCrack.on{animation:fdbCrack .48s ease-out both}
+@keyframes fdbCrack{0%{opacity:0;transform:scaleX(0)}35%{opacity:1;transform:scaleX(1)}80%{opacity:1;transform:scaleX(1)}100%{opacity:0;transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){.fdbShard.fdb-fly,.fdbShard.fdb-back,.fdbCrack.on{animation-duration:.01s!important;animation-delay:0s!important}}
 .jeu.fdb .combat-hud{animation:fdbT1 .67s linear infinite}
 .jeu.fdb .dlg-zone{animation:fdbT2 .91s linear infinite}
 .jeu.fdb .sprites{animation:fdbT3 1.3s linear infinite}
@@ -1606,8 +1613,10 @@
   const fdbPhase = (id) => { const sc = (typeof S !== 'undefined' && S[id]) || {}; if (sc.fgameover) return 0; return bhaalPhase(id); };
   const fdbCancel = () => { fdbAnims.forEach((a) => { try { a.cancel(); } catch (_e) {} }); fdbAnims = []; };
   const fdbOff = (j) => {
-    j.classList.remove('fdb', 'peek', 'fdb-paused', 'fdb-snap'); delete j.dataset.fdb; delete j.dataset.fdbInt; delete j.dataset.brk;
+    j.classList.remove('fdb', 'peek', 'fdb-paused', 'fdb-snap', 'fdb-broken', 'fdb-breaking', 'fdb-rebuild');
+    delete j.dataset.fdb; delete j.dataset.fdbInt; delete j.dataset.brk;
     j.style.removeProperty('--fdb-a'); j.style.removeProperty('--fdb-push');
+    fdbClearShards(j);
     const c = j.querySelector('.fdbCorner'); if (c) c.remove();
     const f = j.querySelector('.fdbFlash'); if (f) f.remove();
     clearTimeout(fdbPeekT); fdbCancel();
@@ -1626,6 +1635,25 @@
     }
     return out;
   };
+  /* Calque persistant dans le shadow, hors de .jeu et de #ecran (les deux sont souvent réécrits). */
+  const fdbHost = () => {
+    const R = window.BibliothequeAstrale && BibliothequeAstrale.racine;
+    if (!R) return null;
+    let layer = R.querySelector('#fdbLayer');
+    if (!layer) {
+      layer = document.createElement('div');
+      layer.id = 'fdbLayer';
+      layer.setAttribute('aria-hidden', 'true');
+      layer.style.cssText = 'position:absolute;inset:0;z-index:90;pointer-events:none;overflow:visible';
+      R.appendChild(layer);
+    }
+    return layer;
+  };
+  const fdbClearShards = (j) => {
+    const host = fdbHost();
+    if (host) host.querySelectorAll('.fdbShards').forEach((n) => n.remove());
+    if (j) { j.querySelectorAll('.fdbShards').forEach((n) => n.remove()); j.classList.remove('fdb-breaking', 'fdb-snap', 'fdb-rebuild'); }
+  };
   const fdbBuild = (j, keep, dens) => {
     const box = document.createElement('div'); box.className = 'fdbShards'; box.setAttribute('aria-hidden', 'true');
     const shards = [];
@@ -1633,62 +1661,103 @@
       const cols = Math.max(2, Math.round((k.w > 200 ? 5 : 3) * dens)), rows = Math.max(1, Math.round(2 * dens));
       fdbPolys(k.w, k.h, cols, rows).forEach((poly) => {
         const wr = document.createElement('div'); wr.className = 'fdbShard';
-        wr.style.cssText = `left:${k.x.toFixed(1)}px;top:${k.y.toFixed(1)}px;width:${k.w.toFixed(1)}px;height:${k.h.toFixed(1)}px;clip-path:polygon(${poly.map((q) => q[0].toFixed(1) + 'px ' + q[1].toFixed(1) + 'px').join(',')})`;
+        const cx = (poly[0][0] + poly[1][0] + poly[2][0]) / 3, cy = (poly[0][1] + poly[1][1] + poly[2][1]) / 3;
+        const dx = (cx - k.w / 2) * rnd(0.15, 0.5) + rnd(-80, 80);
+        const dy = rnd(240, 680);
+        const r = rnd(-200, 200);
+        const delay = rnd(0, 120) + (cy / Math.max(1, k.h)) * 40;
+        const dur = rnd(800, 1250);
+        wr.style.cssText = 'left:' + k.x.toFixed(1) + 'px;top:' + k.y.toFixed(1) + 'px;width:' + k.w.toFixed(1) + 'px;height:' + k.h.toFixed(1) + 'px;clip-path:polygon(' + poly.map((q) => q[0].toFixed(1) + 'px ' + q[1].toFixed(1) + 'px').join(',') + ');transform-origin:' + cx.toFixed(1) + 'px ' + cy.toFixed(1) + 'px;--ox:' + cx.toFixed(1) + 'px;--oy:' + cy.toFixed(1) + 'px;--dx:' + dx.toFixed(0) + 'px;--dy:' + dy.toFixed(0) + 'px;--rot:' + r.toFixed(0) + 'deg;--dur:' + dur.toFixed(0) + 'ms;--del:' + (300 + delay).toFixed(0) + 'ms';
         const cl = k.node.cloneNode(true);
         cl.removeAttribute('id'); cl.querySelectorAll('[id]').forEach((e) => e.removeAttribute('id'));
         cl.querySelectorAll('button,a,[tabindex]').forEach((e) => { e.setAttribute('tabindex', '-1'); e.setAttribute('aria-hidden', 'true'); });
-        cl.style.cssText += `;position:absolute;left:0;top:0;right:auto;bottom:auto;width:${k.w.toFixed(1)}px;height:${k.h.toFixed(1)}px;margin:0;transform:none;translate:none;rotate:none`;
+        cl.style.setProperty('position', 'absolute');
+        cl.style.setProperty('left', '0px');
+        cl.style.setProperty('top', '0px');
+        cl.style.setProperty('right', 'auto');
+        cl.style.setProperty('bottom', 'auto');
+        cl.style.setProperty('width', k.w.toFixed(1) + 'px');
+        cl.style.setProperty('height', k.h.toFixed(1) + 'px');
+        cl.style.setProperty('margin', '0px');
+        cl.style.setProperty('transform', 'none');
         wr.appendChild(cl); box.appendChild(wr);
-        const cx = (poly[0][0] + poly[1][0] + poly[2][0]) / 3, cy = (poly[0][1] + poly[1][1] + poly[2][1]) / 3;
-        shards.push({ el: wr, dx: (cx - k.w / 2) * rnd(0.15, 0.5) + rnd(-70, 70), dy: rnd(170, 520), r: rnd(-170, 170), delay: rnd(0, 150) + (cy / k.h) * 40, dur: rnd(700, 1100) });
+        shards.push({ el: wr, delay: 300 + delay, dur: dur });
       });
     });
-    j.appendChild(box);
     return { box, shards };
   };
-  const fdbRects = (j) => {
-    const jr = j.getBoundingClientRect(); const sx = jr.width / (j.offsetWidth || jr.width) || 1;
-    return FDB_BREAK.map((s) => {
-      const el = j.querySelector(s); if (!el || el.parentElement !== j) return null;
-      const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
-      if (r.width < 4 || r.height < 4 || cs.visibility === 'hidden' || +cs.opacity < 0.1) return null;
-      return { node: el.cloneNode(true), x: (r.left - jr.left) / sx, y: (r.top - jr.top) / sx, w: r.width / sx, h: r.height / sx };
-    }).filter(Boolean);
+  /* Coordonnées locales (offsetLeft/Top) : le shadow DOM et un éventuel zoom ne faussent pas le placement. */
+  const fdbRects = (j) => FDB_BREAK.map((sel) => {
+    const el = j.querySelector(sel); if (!el || el.parentElement !== j) return null;
+    const cs = getComputedStyle(el);
+    if (el.offsetWidth < 4 || el.offsetHeight < 4 || cs.visibility === 'hidden' || cs.display === 'none' || +cs.opacity < 0.1) return null;
+    return { node: el.cloneNode(true), x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight };
+  }).filter(Boolean);
+  const fdbRunAnims = (box, shards, klass, then) => {
+    let left = shards.length, finished = false;
+    const done = () => { if (finished) return; left -= 1; if (left > 0) return; finished = true; then && then(); };
+    void box.offsetWidth;
+    shards.forEach((sh) => {
+      sh.el.addEventListener('animationend', (ev) => {
+        if (ev.target !== sh.el) return;
+        const n = ev.animationName || '';
+        if (n && n !== 'fdbFly' && n !== 'fdbBack') return;
+        done();
+      });
+      sh.el.classList.add(klass);
+    });
+    if (!shards.length) { then && then(); return; }
+    const max = shards.reduce((n, sh) => Math.max(n, (sh.delay || 0) + (sh.dur || 800)), 800) + 250;
+    setTimeout(() => { if (!finished) { finished = true; then && then(); } }, max);
   };
   const fdbDestroy = (j, pre) => {
     const it = intensity();
     const keep = pre || fdbRects(j); fdbKeep = keep;
-    j.classList.add('fdb-snap'); delete j.dataset.brk;
-    clearTimeout(fdbSnapT); fdbSnapT = setTimeout(() => j.classList.remove('fdb-snap'), 1000);
+    fdbClearShards(j);
     sfx('eclat');
-    if (it === 'reduit' || !keep.length || !j.animate) { try { fdbBlow(1); } catch (_e) {} return; }
+    j.classList.add('fdb', 'fdb-broken', 'fdb-breaking');
+    delete j.dataset.brk;
+    if (it === 'reduit' || !keep.length) {
+      try { fdbBlow(1); } catch (_e) {}
+      setTimeout(() => j.classList.remove('fdb-breaking'), 400);
+      return;
+    }
     const dens = it === 'doux' ? 0.6 : 1;
     const { box, shards } = fdbBuild(j, keep, dens);
     keep.forEach((k) => {
       for (let n = 0; n < 4; n++) {
         const c = document.createElement('div'); c.className = 'fdbCrack';
-        c.style.cssText = `left:${(k.x + k.w * rnd(0.15, 0.7)).toFixed(1)}px;top:${(k.y + k.h * rnd(0.2, 0.8)).toFixed(1)}px;width:${(Math.max(k.w, k.h) * rnd(0.35, 0.8)).toFixed(1)}px;rotate:${rnd(-70, 70).toFixed(0)}deg`;
+        c.style.cssText = 'left:' + (k.x + k.w * rnd(0.15, 0.7)).toFixed(1) + 'px;top:' + (k.y + k.h * rnd(0.2, 0.8)).toFixed(1) + 'px;width:' + (Math.max(k.w, k.h) * rnd(0.35, 0.8)).toFixed(1) + 'px;transform:rotate(' + rnd(-70, 70).toFixed(0) + 'deg);animation-delay:' + (n * 25) + 'ms;animation-duration:' + (440 + n * 40) + 'ms';
         box.appendChild(c);
-        c.animate([{ opacity: 0, scale: '0 1' }, { opacity: 1, scale: '1 1', offset: 0.35 }, { opacity: 1, scale: '1 1', offset: 0.8 }, { opacity: 0, scale: '1 1' }], { duration: 440 + n * 40, delay: n * 25, easing: 'ease-out' });
       }
     });
-    box.animate([{ translate: '0 0' }, { translate: '-7px 3px', offset: 0.1 }, { translate: '6px -4px', offset: 0.22 }, { translate: '-5px 5px', offset: 0.34 }, { translate: '4px -2px', offset: 0.46 }, { translate: '-2px 1px', offset: 0.7 }, { translate: '0 0' }], { duration: 300 });
-    shards.forEach((s) => s.el.animate([{ translate: '0 0', rotate: '0deg', opacity: 1 }, { translate: s.dx.toFixed(0) + 'px ' + (s.dy * (it === 'doux' ? 0.6 : 1)).toFixed(0) + 'px', rotate: s.r.toFixed(0) + 'deg', opacity: 0 }], { duration: s.dur, delay: 300 + s.delay, easing: 'cubic-bezier(.45,0,.9,.55)', fill: 'both' }));
+     (fdbHost() || j).appendChild(box);
+    void box.offsetWidth;
+    box.querySelectorAll('.fdbCrack').forEach((c) => c.classList.add('on'));
+    fdbRunAnims(box, shards, 'fdb-fly', () => { if (box.parentNode) box.remove(); j.classList.remove('fdb-breaking'); });
     setTimeout(() => sfx('hit'), 320);
     try { fdbBlow(1.15); } catch (_e) {}
-    setTimeout(() => box.remove(), 1750);
   };
   /* Fin du duel : l’interface se reconstitue (éclats qui reviennent), puis s’affiche pour de bon. */
   const fdbRebuild = (j) => {
     const it = intensity(); const keep = fdbKeep; fdbKeep = [];
-    if (!keep.length || it === 'reduit' || !j.animate) return;
+    fdbClearShards(j);
+    j.classList.remove('fdb-broken');
+    if (!keep.length || it === 'reduit') return;
     const { box, shards } = fdbBuild(j, keep, it === 'doux' ? 0.6 : 1);
-    j.classList.add('fdb-rebuild');
-    shards.forEach((s) => s.el.animate([{ translate: s.dx.toFixed(0) + 'px ' + (s.dy * 0.45).toFixed(0) + 'px', rotate: s.r.toFixed(0) + 'deg', opacity: 0 }, { translate: '0 0', rotate: '0deg', opacity: 1 }], { duration: 640, delay: s.delay * 0.6, easing: 'cubic-bezier(.2,.8,.25,1)', fill: 'both' }));
-    box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, delay: 760, fill: 'forwards' });
+    shards.forEach((sh) => {
+      const d = Math.max(0, (sh.delay || 300) * 0.4);
+      sh.el.style.setProperty('--del', d.toFixed(0) + 'ms');
+      sh.el.style.setProperty('--dur', '640ms');
+      sh.delay = d; sh.dur = 640;
+    });
+    j.classList.add('fdb-rebuild', 'fdb-breaking');
+     (fdbHost() || j).appendChild(box);
     sfx('ok');
-    setTimeout(() => j.classList.remove('fdb-rebuild'), 780);
-    setTimeout(() => box.remove(), 1000);
+    fdbRunAnims(box, shards, 'fdb-back', () => {
+      if (box.parentNode) box.remove();
+      j.classList.remove('fdb-rebuild', 'fdb-breaking');
+    });
   };
   const fdbCorner = (j) => {
     if (j.querySelector('.fdbCorner')) return;
@@ -1699,14 +1768,32 @@
     c.addEventListener('click', (ev) => ev.stopPropagation());
     j.appendChild(c);
   };
+  /* La destruction n’a lieu qu’à c18_sceau_2 (et aux scènes suivantes du duel). Rien à c18_gardien. */
+  const fdbShouldBreak = (id) => {
+    if (!bhaalPhase(id)) return false;
+    if (/^c18_gardien/.test(id)) return false;
+    if (/^c18_bh_blizzard$|^c18_bh_blizzard_qte$|^c18_bh_blizzard_r$|^c18_bh_avant_tour_qte$/.test(id)) return false;
+    if (id === 'c18_sceau') return false;
+    return true;
+  };
   const fdbSync = (id) => {
     const j = jeu(); if (!j) return;
     const ph = fdbPhase(id);
+    const brk = fdbShouldBreak(id);
     if (!ph) {
       clearTimeout(fdbArmT);
       const was = fdbState; fdbState = 'off';
-      if (j.classList.contains('fdb')) fdbOff(j);
+      if (j.classList.contains('fdb') || j.classList.contains('fdb-broken')) fdbOff(j);
       if (was === 'broken') fdbRebuild(j); else fdbKeep = [];
+      return;
+    }
+    if (!brk) {
+      /* Avant c18_sceau_2, l’interface reste intacte (pas de masquage, pas d’éclats). */
+      clearTimeout(fdbArmT);
+      if (fdbState !== 'broken') {
+        fdbState = 'off';
+        if (j.classList.contains('fdb') || j.classList.contains('fdb-broken')) fdbOff(j);
+      }
       return;
     }
     const it = intensity(); const k = it === 'intense' ? 1 : it === 'doux' ? 0.45 : 0;
@@ -1717,20 +1804,21 @@
     const couche = BibliothequeAstrale.racine.querySelector('#couche');
     j.classList.toggle('fdb-paused', !!(couche && couche.classList.contains('ouverte')));
     if (fdbState === 'off') {
-      /* arrivée de Bhaal : l’interface reste visible ~0,7 s (le temps qu’il se manifeste), puis elle éclate */
       fdbState = 'arming'; j.dataset.brk = '1'; clearTimeout(fdbArmT);
-      /* si l’interface n’est pas encore mesurable (carton de titre, transition), on réessaie quelques instants */
       const tryBreak = (n) => {
         if (fdbState !== 'arming') return;
         const jj = jeu();
-        if (!jj || !fdbPhase(state.scene)) { fdbState = 'off'; return; }
+        if (!jj || !fdbShouldBreak(state.scene)) { fdbState = 'off'; return; }
         const keep = fdbRects(jj);
-        if (!keep.length && n < 14) { fdbArmT = setTimeout(() => tryBreak(n + 1), 180); return; }
+        if (!keep.length && n < 16) { fdbArmT = setTimeout(() => tryBreak(n + 1), 80); return; }
         fdbState = 'broken'; fdbDestroy(jj, keep);
       };
-      fdbArmT = setTimeout(() => tryBreak(0), 700);
+      fdbArmT = setTimeout(() => tryBreak(0), 120);
     } else if (fdbState === 'arming') j.dataset.brk = '1';
-    else delete j.dataset.brk;
+    else {
+      j.classList.add('fdb-broken');
+      delete j.dataset.brk;
+    }
   };
   /* L’interface reconstruit .jeu (et réécrit ses enfants) ~30 ms après le moteur : on resynchronise juste après. */
   let fdbWatch = null;
