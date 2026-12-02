@@ -1,5 +1,18 @@
 # Journal · Final du Tome I
 
+## v0.450 (branche `perf/fluidite-b`) · Projet Fluidité, étape B
+
+Mémoire et préchargement, sans changement de règles ni d’images. Détail et mesures : `docs/production/performance_optimization.md`.
+
+- Préchargement par priorités : scène courante, scènes imminentes sur le chemin suivi, reste du chapitre, branches non prises ; aucun fichier en double.
+- Concurrence adaptée : 3 à 4 fichiers à l’écran de chargement, 2 en lecture (1 seul pour les fichiers lointains), rien de non essentiel pendant les QTE, la cinématique, le générique et les transitions de combat.
+- « Commencer tout de suite » baisse aussitôt la concurrence ; la scène courante (musique comprise) est prête ≈ 1,5 s plus tôt dans la mesure du Chapitre XVI.
+- Progression régulée (8 rafraîchissements par seconde au lieu de ≈ 2 700 mutations) et honnête sur les échecs.
+- Changement de chapitre propre : jetons de session, minuteurs annulés, fichiers partagés gardés, fichiers annulés retentés.
+- Images décodées gardées dans un budget de 128 Mo (96 Mo sur appareil modeste) au lieu de 16 images quelle que soit leur taille.
+- Les vidéos d’ambiance masquées (fond du menu, écran titre) ne tournent plus pendant la partie ; elles repartent quand elles réapparaissent.
+- Fondus du générique sans minuteur orphelin. Aucune règle, durée de QTE, image ni sauvegarde modifiée.
+
 ## v0.449 (branche `perf/fluidite-a`) · Projet Fluidité, étape A
 
 Instrumentation et corrections immédiates, sans changement visible pour le joueur. Détail, mesures et procédure de test sur le Fold : `docs/production/performance_optimization.md`.

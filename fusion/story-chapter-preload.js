@@ -2,6 +2,12 @@
    Par défaut il charge le chapitre EN ENTIER (fonds, images clés, sprites, musiques) avec une progression réelle
    (fichiers et Mo). « Commencer tout de suite » lance la lecture ; la suite se charge alors en arrière-plan.
    Réseau mobile ou économie de données : rien n'est imposé, une petite proposition apparaît.
+   v0.450 (Projet Fluidité, étape B) : une seule file à 4 niveaux de priorité (P1 scène courante, P2 scènes imminentes
+   sur le chemin suivi, P3 reste atteignable du chapitre, P4 branches non prises et scènes passées), concurrence
+   adaptative (écran de chargement 3 à 4, lecture 2 dont 1 seule pour P3/P4, suspension des non-essentiels pendant
+   QTE, combats critiques, cinématique, générique et transitions de combat), jetons de session au changement de chapitre,
+   progression par compteurs incrémentaux affichée 8 fois par seconde, nouvelle tentative des fichiers annulés ou en
+   échec, cache d'images décodées borné en poids estimé (largeur × hauteur × 4) avec un LRU pondéré par la priorité.
    Mémoire : au changement de chapitre, les images décodées du chapitre précédent sont relâchées, SAUF celles que le
    nouveau chapitre réutilise (elles ne sont ni relâchées ni rechargées, et comptent comme déjà chargées).
    Aucun fichier n'est modifié ; l'audio n'est jamais touché. Désactivation : ?nopreload=1 ou localStorage sylvinia_nopreload=1. */
@@ -13,21 +19,28 @@
   const FILE_MAX_MS = 90000;   // durée maximale d'un fichier
   const NOPROGRESS_MS = 25000; // plus aucun octet reçu nulle part : l'écran se lève
   const CAP_MS = 180000;       // durée maximale de l'écran
-  const FG_CONC = 6, BG_CONC = 2;
-  const CRIT_SCENES = 8;       // scènes dont les images sont décodées d'avance
-  const LOOKAHEAD = 12;
-  const KEEP_MAX = 16;         // images décodées gardées au plus
+  const LOOKAHEAD = 12;        // scènes « imminentes » (P2) sur le chemin suivi
+  const HOLD_SCENES = 8;       // scènes dont les images sont gardées décodées (courante + 7 suivantes)
+  const DECODE_MAX = 2;        // décodages simultanés (1 pendant une suspension)
+  const RESUME_MS = 1500;      // après « Commencer tout de suite » : P3/P4 reprennent après ce délai
+  const RETRY_MS = 30000;      // un fichier en échec peut être retenté une fois après ce délai
+  const PAINT_MS = 125;        // rafraîchissement de la progression : 8 fois par seconde
   const AVG_BYTES = 2.6e6;     // repli
   /* poids moyens mesurés par extension (png ≈ 1,6 Mo, mp3 ≈ 4,5 Mo, webp ≈ 0,34 Mo, jpg ≈ 0,2 Mo) : sert à l'estimation avant réception */
   const guess = (u) => { const m = /\.(png|mp3|webp|jpe?g|ogg|wav|m4a)(\?|$)/i.exec(u); const e = m ? m[1].toLowerCase() : ''; return e === 'png' ? 1.6e6 : e === 'mp3' ? 4.5e6 : e === 'webp' ? 0.34e6 : /jpe?g/.test(e) ? 0.21e6 : AVG_BYTES; };
 
   const LOADED = new Map();    // url -> octets, fichiers entièrement récupérés dans cette session (cache HTTP)
-  const FAILED = new Set();
-  const INFLIGHT = new Map();  // url -> AbortController
-  const HELD = new Map();      // url -> Image décodée gardée en mémoire
+  const FAILED = new Map();    // url -> { n: échecs, at: date du dernier }
+  const INFLIGHT = new Map();  // url -> { ac, prio, why } : téléchargements en cours (un seul par url)
+  const PROG = new Map();      // url -> octets déjà reçus d'un fichier en cours
+  const Q = new Map();         // url -> { url, kind, prio, seq } : file unique, sans doublon
+  const HELD = new Map();      // url -> { im, w, h, bytes, prio, used } : images gardées décodées
+  const NOFIT = new Map();     // url -> priorité au moment où l'image a été évincée faute de place
   const SIZE = new Map();      // url -> taille connue
-  const stats = { shown: 0, loaded: 0, failed: 0, skipped: 0, capped: 0, changes: 0, released: 0, last: null, ms: 0 };
-  let lastKey = '', lastScene = '', overlay = null, ask = null, run = null, runSeq = 0, bgQueue = [], bgBusy = 0;
+  const stats = { shown: 0, loaded: 0, failed: 0, skipped: 0, capped: 0, changes: 0, released: 0, last: null, ms: 0, aborted: 0, retried: 0, peak: 0, decoded: 0, evicted: 0 };
+  let lastKey = '', lastScene = '', overlay = null, ask = null, askT = 0, run = null, session = 0;
+  let mode = 'play', lowAfter = 0, pumpT = 0, lastByteAt = Date.now(), useSeq = 0;
+  let CUR = new Map(), HOLD = new Set();   // priorités de la scène courante, images à garder décodées
 
   const params = (() => { try { return new URLSearchParams(location.search); } catch (_e) { return new URLSearchParams(''); } })();
   const disabled = () => { if (params.has('nopreload')) return true; try { return localStorage.getItem('sylvinia_nopreload') === '1'; } catch (_e) { return false; } };
@@ -74,16 +87,6 @@
     try { (s.choices || []).forEach((c) => { if (c && typeof c.next === 'string') o.push(c.next); }); } catch (_e) {}
     return o;
   };
-  const order = (start, ids, cap) => {
-    const set = new Set(ids), out = [], seen = new Set(), q = [start];
-    while (q.length && out.length < cap) {
-      const id = q.shift();
-      if (seen.has(id) || !set.has(id)) continue;
-      seen.add(id); out.push(id); nextsOf(S[id]).forEach((n) => q.push(n));
-    }
-    if (out.length < cap) ids.forEach((id) => { if (out.length < cap && !seen.has(id)) { seen.add(id); out.push(id); } });
-    return out;
-  };
   const assetsOf = (ids) => {
     const out = [], have = new Set();
     const add = (u) => { if (u && !String(u).startsWith('data:') && !have.has(u)) { have.add(u); const k = kindOf(u); if (k !== 'video') out.push({ url: u, kind: k }); } };
@@ -107,68 +110,179 @@
   const CHAP_ASSETS = {};
   const chapterAssets = (key) => (CHAP_ASSETS[key] = CHAP_ASSETS[key] || assetsOf(chapters()[key] || []));
 
+  /* ── Contexte : appareil, suspension ── */
+  const mq = (q) => { try { const P = window.SylviniaPerf; if (P && P.media) return !!P.media(q); return !!(window.matchMedia && window.matchMedia(q).matches); } catch (_e) { return false; } };
+  const devMem = () => { try { return +navigator.deviceMemory || 0; } catch (_e) { return 0; } };
+  const small = () => mq('(pointer: coarse)') || (devMem() && devMem() <= 4) || lite();
+  const conc = () => ({ load: small() ? 3 : 4, play: 2, low: 1 });
+  const budget = () => ((devMem() && devMem() <= 4) || !!conn().saveData ? 96 : 128) * 1048576;
+  /* moments où rien de non essentiel ne doit partir : QTE, combat critique, cinématique, générique, transition de combat */
+  const busy = () => {
+    try { const D = window.SylviniaFinaleDuels; if (D && D.qteActive && D.qteActive()) return 'qte'; } catch (_e) {}
+    try { const C = window.SylviniaFinaleCinema; if (C && C.playing && C.playing()) return 'cinematique'; } catch (_e) {}
+    try { const G = window.SylviniaGenerique; if (G && G.active) return 'generique'; } catch (_e) {}
+    try {
+      const b = document.body;
+      if (b && b.classList.contains('ba-passe')) return 'qte';
+      if (document.querySelector('#combatTransition.active')) return 'transition';
+      const c = document.querySelector("#stage [class*='QteLayer']:not(.hidden)");
+      if (c && c.childElementCount) return 'qte';
+    } catch (_e) {}
+    return '';
+  };
+  const isFailed = (u) => { const f = FAILED.get(u); return !!f && (f.n >= 2 || Date.now() - f.at < RETRY_MS); };
+
   /* ── Récupération ── */
-  const fetchOne = (a, opts) => {
-    const ac = new AbortController();
-    INFLIGHT.set(a.url, ac);
+  const fetchOne = (j) => {
+    const ac = new AbortController(); const rec = { ac, prio: j.prio, why: '', job: j };
+    INFLIGHT.set(j.url, rec); stats.peak = Math.max(stats.peak, INFLIGHT.size);
     let stallT = 0, maxT = 0;
-    const arm = () => { clearTimeout(stallT); stallT = setTimeout(() => ac.abort(), STALL_MS); };
-    arm(); maxT = setTimeout(() => ac.abort(), FILE_MAX_MS);
-    let got = 0;
-    return fetch(a.url, { cache: 'force-cache', signal: ac.signal, priority: opts.high ? 'high' : 'low' })
+    const arm = () => { clearTimeout(stallT); stallT = setTimeout(() => { rec.why = rec.why || 'stall'; ac.abort(); }, STALL_MS); };
+    arm(); maxT = setTimeout(() => { rec.why = rec.why || 'max'; ac.abort(); }, FILE_MAX_MS);
+    let got = 0; PROG.set(j.url, 0);
+    const pr = j.prio <= 2 ? 'high' : j.prio >= 4 ? 'low' : 'auto';
+    return fetch(j.url, { cache: 'force-cache', signal: ac.signal, priority: pr })
       .then(async (r) => {
         if (!r.ok) throw new Error('http ' + r.status);
-        const total = +r.headers.get('content-length') || 0; if (total) SIZE.set(a.url, total);
+        const total = +r.headers.get('content-length') || 0; if (total) SIZE.set(j.url, total);
         if (r.body && r.body.getReader) {
           const rd = r.body.getReader();
-          for (;;) { const x = await rd.read(); if (x.done) break; got += x.value.length; arm(); if (opts.onBytes) opts.onBytes(x.value.length); }
-        } else { const b = await r.arrayBuffer(); got = b.byteLength; if (opts.onBytes) opts.onBytes(got); }
-        LOADED.set(a.url, got); SIZE.set(a.url, got);
+          for (;;) { const x = await rd.read(); if (x.done) break; got += x.value.length; PROG.set(j.url, got); lastByteAt = Date.now(); arm(); }
+        } else { const b = await r.arrayBuffer(); got = b.byteLength; lastByteAt = Date.now(); }
+        LOADED.set(j.url, got); SIZE.set(j.url, got);
         return got;
       })
-      .finally(() => { clearTimeout(stallT); clearTimeout(maxT); INFLIGHT.delete(a.url); });
+      .finally(() => { clearTimeout(stallT); clearTimeout(maxT); INFLIGHT.delete(j.url); PROG.delete(j.url); });
   };
-  const hold = async (a) => {
-    if (HELD.has(a.url)) return;
-    try {
-      const im = new Image(); im.decoding = 'async'; im.src = a.url;
-      if (im.decode) await im.decode(); else await new Promise((r) => { im.onload = r; im.onerror = r; });
-      HELD.set(a.url, im);
-      while (HELD.size > KEEP_MAX) { const u = HELD.keys().next().value; dropHeld(u); }
-    } catch (_e) {}
+  /* annulation volontaire (changement de chapitre, baisse de concurrence) : jamais comptée comme un échec */
+  const cancel = (u, requeue) => { const r = INFLIGHT.get(u); if (!r) return; r.why = 'cancel'; r.requeue = requeue || 0; try { r.ac.abort(); } catch (_e) {} };
+
+  /* ── File unique à priorités (P1 à P4) ── */
+  const enqueue = (url, kind, prio, seq) => {
+    if (!url || LOADED.has(url) || isFailed(url)) return;
+    const f = INFLIGHT.get(url); if (f) { f.prio = Math.min(f.prio, prio); return; }   // déjà en route : pas de doublon
+    const j = Q.get(url); if (j) { j.prio = prio; j.seq = seq; } else Q.set(url, { url, kind, prio, seq });
   };
-  const dropHeld = (u) => { const im = HELD.get(u); if (im) { try { im.onload = im.onerror = null; im.src = ''; } catch (_e) {} HELD.delete(u); } };
+  const allowed = () => {
+    if (mode === 'load') return { n: conc().load, max: 4, low: 99, why: '' };
+    const why = busy();
+    if (why) return { n: 1, max: 1, low: 0, why };                        // suspension : la scène courante seulement
+    const c = conc();
+    return { n: c.play, max: Date.now() < lowAfter ? 2 : 4, low: c.low, why: '' };
+  };
+  const pick = (max) => { let b = null; Q.forEach((j) => { if (j.prio <= max && (!b || j.prio < b.prio || (j.prio === b.prio && j.seq < b.seq))) b = j; }); return b; };
+  const lowActive = () => { let n = 0; INFLIGHT.forEach((r) => { if (r.prio >= 3) n++; }); return n; };
+  const pump = () => {
+    clearTimeout(pumpT); pumpT = 0;
+    const lim = allowed();
+    while (INFLIGHT.size < lim.n) {
+      let j = pick(lim.max);
+      if (j && j.prio >= 3 && lowActive() >= lim.low) j = pick(2);
+      if (!j) break;
+      Q.delete(j.url);
+      if (LOADED.has(j.url) || INFLIGHT.has(j.url) || isFailed(j.url)) continue;
+      start(j);
+    }
+    if (Q.size) pumpT = setTimeout(pump, lim.why || Date.now() < lowAfter ? 400 : 1000);   // reprise après une suspension
+  };
+  const start = (j) => {
+    if (FAILED.has(j.url)) stats.retried++;
+    const p = fetchOne(j); const rec = INFLIGHT.get(j.url);
+    p.then((n) => {
+      stats.loaded++; FAILED.delete(j.url); settle(j.url, true, n);
+      if (j.kind === 'img' && HOLD.has(j.url)) queueDecode(j.url);
+    }, () => {
+      if (rec && rec.why === 'cancel') { stats.aborted++; if (rec.requeue) enqueue(j.url, j.kind, rec.requeue, j.seq); return; }
+      const f = FAILED.get(j.url); FAILED.set(j.url, { n: (f ? f.n : 0) + 1, at: Date.now() }); stats.failed++; settle(j.url, false, 0);
+    }).finally(() => { setTimeout(pump, 0); });
+  };
+  /* « Commencer tout de suite » : la concurrence baisse tout de suite ; les P3/P4 en trop sont annulés puis remis en file */
+  const demote = () => {
+    const lim = conc().play; const low = [];
+    INFLIGHT.forEach((r, u) => { if (r.prio >= 3) low.push([u, r]); });
+    let extra = INFLIGHT.size - lim;
+    low.sort((a, b) => b[1].prio - a[1].prio || (b[1].job.seq - a[1].job.seq));
+    for (const [u, r] of low) { if (extra <= 0) break; cancel(u, r.prio); extra--; }
+  };
+
+  /* ── Images décodées : budget en poids estimé, LRU pondéré par la priorité narrative ── */
+  const DECQ = []; let decActive = 0;
+  const heldBytes = () => { let t = 0; HELD.forEach((h) => { t += h.bytes; }); return t; };
+  const dropHeld = (u) => { const h = HELD.get(u); if (h) { try { h.im.onload = h.im.onerror = null; h.im.src = ''; } catch (_e) {} HELD.delete(u); } };
+  const fit = () => {
+    const B = budget(); let tot = heldBytes(); if (tot <= B) return;
+    const c = Array.from(HELD.entries()).filter(([, h]) => h.prio > 1).sort((a, b) => (b[1].prio - a[1].prio) || (a[1].used - b[1].used));
+    for (const [u, h] of c) { if (tot <= B) break; tot -= h.bytes; dropHeld(u); NOFIT.set(u, h.prio); stats.evicted++; }
+  };
+  const queueDecode = (u) => {
+    if (HELD.has(u) || DECQ.includes(u)) return;
+    const p = CUR.has(u) ? CUR.get(u) : 9;
+    if (NOFIT.has(u)) { if (NOFIT.get(u) <= p) return; NOFIT.delete(u); }
+    DECQ.push(u); decodePump();
+  };
+  const decodePump = () => {
+    const max = busy() ? 1 : DECODE_MAX;
+    while (decActive < max && DECQ.length) {
+      const u = DECQ.shift(); if (HELD.has(u) || !HOLD.has(u)) continue;
+      const tok = session; decActive++;
+      const im = new Image(); im.decoding = 'async'; im.src = u;
+      (im.decode ? im.decode() : new Promise((ok, ko) => { im.onload = ok; im.onerror = ko; }))
+        .then(() => {
+          if (tok !== session && !HOLD.has(u)) { try { im.src = ''; } catch (_e) {} return; }   // ancienne session : on ne garde rien
+          const w = im.naturalWidth || 0, h = im.naturalHeight || 0;
+          HELD.set(u, { im, w, h, bytes: w * h * 4, prio: CUR.has(u) ? CUR.get(u) : 5, used: ++useSeq }); stats.decoded++;
+          fit();
+        }, () => {})
+        .finally(() => { decActive--; decodePump(); });
+    }
+  };
+
+  /* ── Priorités depuis la scène courante (chemin réellement suivi : suites directes d'abord, puis choix) ── */
+  const SC_ASSETS = new Map();
+  const sceneAssets = (sid) => { let a = SC_ASSETS.get(sid); if (!a) { a = assetsOf([sid]); SC_ASSETS.set(sid, a); } return a; };
+  const prioritize = (id, key) => {
+    const ids = chapters()[key] || [id]; const inCh = new Set(ids);
+    const dist = new Map([[id, 0]]); const q = [id];
+    while (q.length) { const x = q.shift(); const s = S[x]; if (!s) continue; nextsOf(s).forEach((n) => { if (inCh.has(n) && !dist.has(n)) { dist.set(n, 1); q.push(n); } }); }
+    const P = new Map(), seq = new Map(), kind = new Map(), hold = new Set();
+    let i = 0;
+    dist.forEach((_d, sid) => {
+      const p = i === 0 ? 1 : i <= LOOKAHEAD ? 2 : 3;
+      sceneAssets(sid).forEach((a) => {
+        if (P.has(a.url)) return;
+        P.set(a.url, p === 2 ? 2 + i / 1000 : p); seq.set(a.url, i); kind.set(a.url, a.kind);
+        if (a.kind === 'img' && i < HOLD_SCENES) hold.add(a.url);
+      });
+      i++;
+    });
+    ids.forEach((sid) => { if (!dist.has(sid)) sceneAssets(sid).forEach((a) => { if (!P.has(a.url)) { P.set(a.url, 4); seq.set(a.url, 1e4 + i++); kind.set(a.url, a.kind); } }); });
+    return { P, seq, kind, hold };
+  };
+  /* applique les priorités : file, téléchargements en cours, images gardées */
+  const apply = (pr, wantAll) => {
+    CUR = pr.P; HOLD = pr.hold;
+    pr.P.forEach((p, u) => {
+      const lvl = Math.floor(p);
+      if (wantAll || lvl <= 2 || Q.has(u)) enqueue(u, pr.kind.get(u), lvl, pr.seq.get(u));
+    });
+    HELD.forEach((h, u) => { h.prio = pr.P.has(u) ? pr.P.get(u) : 5; if (h.prio === 1) h.used = ++useSeq; });
+    pr.hold.forEach((u) => { if (LOADED.has(u)) queueDecode(u); });
+    fit();
+  };
 
   /* ── Libération au changement de chapitre : seule la différence est relâchée ── */
   const releaseFor = (nextAssets, fromKey, toKey) => {
     const nextSet = new Set(nextAssets.map((a) => a.url));
     let freed = 0, keptDecoded = 0;
     Array.from(HELD.keys()).forEach((u) => { if (nextSet.has(u)) keptDecoded++; else { dropHeld(u); freed++; } });
-    bgQueue = bgQueue.filter((a) => nextSet.has(a.url));
-    INFLIGHT.forEach((ac, u) => { if (!nextSet.has(u)) { try { ac.abort(); } catch (_e) {} } });
+    NOFIT.clear(); DECQ.length = 0;
+    Q.forEach((_j, u) => { if (!nextSet.has(u)) Q.delete(u); });
+    INFLIGHT.forEach((_r, u) => { if (!nextSet.has(u)) cancel(u, 0); });       // annulé, pas en échec : retenté s'il resert
     const shared = nextAssets.filter((a) => LOADED.has(a.url)).length;
     const sharedBytes = nextAssets.reduce((s, a) => s + (LOADED.get(a.url) || 0), 0);
     stats.changes++; stats.released += freed;
     stats.last = { from: fromKey, to: toKey, filesNext: nextAssets.length, reusedLoaded: shared, reusedMo: mo(sharedBytes), decodedKept: keptDecoded, decodedFreed: freed };
     return stats.last;
-  };
-
-  /* ── Arrière-plan : file à basse priorité ── */
-  const pump = () => {
-    while (bgBusy < BG_CONC && bgQueue.length) {
-      const a = bgQueue.shift();
-      if (LOADED.has(a.url) || FAILED.has(a.url) || INFLIGHT.has(a.url)) continue;
-      bgBusy++;
-      fetchOne(a, { high: false }).then(() => { stats.loaded++; }, (e) => { if (!(e && e.name === 'AbortError')) FAILED.add(a.url); }).finally(() => { bgBusy--; setTimeout(pump, 30); });
-    }
-  };
-  const bump = (list, front) => {
-    const fresh = list.filter((a) => !LOADED.has(a.url) && !FAILED.has(a.url) && !INFLIGHT.has(a.url));
-    if (!fresh.length) return;
-    const urls = new Set(fresh.map((a) => a.url));
-    bgQueue = bgQueue.filter((a) => !urls.has(a.url));
-    bgQueue = front ? fresh.concat(bgQueue) : bgQueue.concat(fresh);
-    pump();
   };
 
   /* ── Écran ── */
@@ -223,126 +337,124 @@
     document.removeEventListener('keydown', onKey, true);
     el.classList.add('out'); setTimeout(() => el.remove(), 560);
   };
+  /* retrait différé d'UN écran précis : ne touche jamais l'écran d'une session plus récente */
+  const unmountEl = (el, wait) => setTimeout(() => { if (overlay === el) unmount(); }, wait);
   const onKey = (ev) => { if (ev.key === 'Escape' && run && run.skip) { ev.stopPropagation(); run.skip(); } };
-  const unmountAsk = () => { if (ask) { ask.remove(); ask = null; } };
+  const unmountAsk = () => { clearTimeout(askT); askT = 0; if (ask) { ask.remove(); ask = null; } };
 
-  /* ── Entrée dans un chapitre ── */
-  const startRun = (id, key, all, crit, shared) => {
-    const me = ++runSeq; const t0 = Date.now();
-    const total = all.length;
-    let bytesIn = 0, lastByteAt = Date.now(), ended = false, showT = 0, capT = 0, watchT = 0, shownAt = 0;
-    const queue = crit.concat(all.filter((a) => !crit.includes(a)));
-    const todo = queue.filter((a) => !LOADED.has(a.url) && !FAILED.has(a.url));
-    const doneCount = () => all.reduce((n, a) => n + (LOADED.has(a.url) || FAILED.has(a.url) ? 1 : 0), 0);
-    const bytesNow = () => all.reduce((s, a) => s + (LOADED.get(a.url) || 0), 0);
-    const estTotal = () => {
-      let t = 0; all.forEach((a) => { t += SIZE.get(a.url) || LOADED.get(a.url) || guess(a.url); });
-      return t;
-    };
-    const update = () => {
-      if (!overlay) return;
-      const d = doneCount(), done = bytesNow() + inflightBytes, est = Math.max(estTotal(), done, 1);
-      const frac = Math.min(1, d >= total ? 1 : (done / est) * 0.98 + (d / total) * 0.02);
-      const bar = overlay.querySelector('.svlBar i'), num = overlay.querySelector('.svlNum');
-      if (bar) bar.style.transform = 'scaleX(' + Math.max(0.02, frac).toFixed(3) + ')';
-      if (num) num.textContent = d + ' / ' + total + ' fichiers  ·  ' + mo(done) + ' / ≈ ' + mo(est) + ' Mo  ·  ' + Math.round(frac * 100) + ' %';
-    };
-    let inflightBytes = 0;
-    const finish = (why) => {
-      if (ended) return; ended = true;
-      clearTimeout(showT); clearTimeout(capT); clearInterval(watchT);
-      stats.ms = Date.now() - t0; if (why === 'cap') stats.capped++; if (why === 'skip') stats.skipped++;
-      run = null;
-      const rest = all.filter((a) => !LOADED.has(a.url) && !FAILED.has(a.url));
-      if (overlay) {
-        const wait = Math.max(0, 600 - (Date.now() - shownAt));
-        if (why === 'done') { inflightBytes = 0; update(); }
-        setTimeout(unmount, wait);
-      }
-      /* « Commencer tout de suite » : la suite continue en arrière-plan (tout, sauf réseau mobile : les prochaines scènes) */
-      if (rest.length) bump(lite() ? assetsOf(order(id, chapters()[key] || [id], LOOKAHEAD)) : rest, false);
-    };
-    run = { skip: () => finish('skip'), key, me };
-    showT = setTimeout(() => {
-      if (ended) return;
-      overlay = mount(id, key, shared); shownAt = Date.now(); stats.shown++;
-      overlay.querySelector('.svlGo').addEventListener('click', (ev) => { ev.stopPropagation(); finish('skip'); });
-      document.addEventListener('keydown', onKey, true);
-      update();
-    }, 320);
-    capT = setTimeout(() => finish('cap'), CAP_MS);
-    watchT = setInterval(() => { if (!ended && Date.now() - lastByteAt > NOPROGRESS_MS && doneCount() < total) finish('stall'); }, 2000);
-    if (!todo.length) { finish('done'); return; }
-    let idx = 0, active = 0;
-    const next = () => {
-      if (ended || me !== runSeq) return;
-      while (active < FG_CONC && idx < todo.length) {
-        const a = todo[idx++]; if (LOADED.has(a.url) || INFLIGHT.has(a.url)) continue;
-        active++;
-        let mine = 0;
-        const isCrit = crit.includes(a) && a.kind === 'img';
-        fetchOne(a, { high: true, onBytes: (n) => { mine += n; inflightBytes += n; lastByteAt = Date.now(); if (overlay) update(); } })
-          .then(() => { stats.loaded++; return isCrit ? hold(a) : null; }, (e) => { if (!(e && e.name === 'AbortError' && me !== runSeq)) { FAILED.add(a.url); stats.failed++; } })
-          .finally(() => {
-            inflightBytes = Math.max(0, inflightBytes - mine); active--;
-            if (ended || me !== runSeq) return;
-            update();
-            if (doneCount() >= total) finish('done'); else next();
-          });
-      }
-      if (!active && idx >= todo.length && !ended) finish(doneCount() >= total ? 'done' : 'partial');
-    };
-    next();
+  /* ── Progression : compteurs incrémentaux, affichage borné à 8 rafraîchissements par seconde ── */
+  const settle = (u, ok, n) => {
+    const R = run; if (!R || R.token !== session || !R.urls.has(u) || R.seen.has(u)) return;
+    R.seen.add(u);
+    const g = R.g.get(u) || 0;
+    if (ok) { R.ok++; R.bytes += n; R.est += n - g; } else { R.ko++; R.est -= g; }
+    if (R.ok + R.ko >= R.total) R.finish('done');
+  };
+  const paint = (R) => {
+    if (!overlay || !R.el || overlay !== R.el) return;
+    let live = 0; PROG.forEach((n, u) => { if (R.urls.has(u) && !R.seen.has(u)) live += n; });
+    const d = R.ok + R.ko, done = R.bytes + live, est = Math.max(R.est, done, 1);
+    const frac = Math.min(1, d >= R.total ? 1 : (done / est) * 0.98 + (d / R.total) * 0.02);
+    const t = R.ok + ' / ' + R.total + ' fichiers' + (R.ko ? '  ·  ' + R.ko + ' en échec' : '') + '  ·  ' + mo(done) + ' / ≈ ' + mo(est) + ' Mo  ·  ' + Math.round(frac * 100) + ' %';
+    const s = 'scaleX(' + Math.max(0.02, frac).toFixed(3) + ')';
+    if (t !== R.lastT) { R.lastT = t; if (R.num) R.num.textContent = t; }
+    if (s !== R.lastS) { R.lastS = s; if (R.bar) R.bar.style.transform = s; }
   };
 
-  const askUser = (id, key, all, crit) => {
+  /* ── Entrée dans un chapitre : une session, ses minuteurs, ses compteurs ── */
+  const startRun = (id, key, all, shared) => {
+    const R = { token: session, key, t0: Date.now(), urls: new Set(all.map((a) => a.url)), seen: new Set(), total: all.length, ok: 0, ko: 0, bytes: 0, est: 0, g: new Map(), ended: false, el: null, timers: [] };
+    all.forEach((a) => {
+      if (LOADED.has(a.url)) { R.seen.add(a.url); R.ok++; R.bytes += LOADED.get(a.url); R.est += LOADED.get(a.url); }
+      else if (isFailed(a.url)) { R.seen.add(a.url); R.ko++; }
+      else { const g = SIZE.get(a.url) || guess(a.url); R.g.set(a.url, g); R.est += g; }
+    });
+    const dispose = () => { R.ended = true; R.timers.forEach((t) => { clearTimeout(t); clearInterval(t); }); R.timers.length = 0; };
+    R.dispose = dispose;
+    R.finish = (why) => {
+      if (R.ended) return; dispose();
+      stats.ms = Date.now() - R.t0; if (why === 'cap') stats.capped++; if (why === 'skip') stats.skipped++;
+      if (run === R) run = null;
+      if (R.token !== session) return;                // session périmée : aucun effet sur la nouvelle
+      mode = 'play';
+      if (why !== 'done') { lowAfter = Date.now() + RESUME_MS; demote(); }
+      if (lite()) Q.forEach((j, u) => { if (j.prio >= 3) Q.delete(u); });   // réseau mobile : seulement les prochaines scènes
+      if (R.el) { if (why === 'done') paint(R); unmountEl(R.el, Math.max(0, 600 - (Date.now() - (R.shownAt || 0)))); }
+      pump();
+    };
+    R.skip = () => R.finish('skip');
+    run = R; mode = 'load'; lastByteAt = Date.now();
+    R.timers.push(setTimeout(() => {
+      if (R.ended || R.token !== session) return;
+      unmount();
+      const el = overlay = mount(id, key, shared); R.el = el; R.shownAt = Date.now(); stats.shown++;
+      R.bar = el.querySelector('.svlBar i'); R.num = el.querySelector('.svlNum');
+      el.querySelector('.svlGo').addEventListener('click', (ev) => { ev.stopPropagation(); R.finish('skip'); });
+      document.addEventListener('keydown', onKey, true);
+      paint(R);
+      R.timers.push(setInterval(() => paint(R), PAINT_MS));
+    }, 320));
+    R.timers.push(setTimeout(() => R.finish('cap'), CAP_MS));
+    R.timers.push(setInterval(() => { if (!R.ended && Date.now() - lastByteAt > NOPROGRESS_MS && R.ok + R.ko < R.total) R.finish('stall'); }, 2000));
+    if (R.ok + R.ko >= R.total) { R.finish('done'); return; }
+    pump();
+  };
+
+  const askUser = (id, key, all, pr) => {
     ensureCss(); unmountAsk();
-    const rest = all.filter((a) => !LOADED.has(a.url) && !FAILED.has(a.url));
+    const tok = session;
+    const rest = all.filter((a) => !LOADED.has(a.url) && !isFailed(a.url));
     const est = rest.reduce((n, a) => n + guess(a.url), 0);
     const el = document.createElement('div'); el.id = 'svAsk'; el.setAttribute('role', 'dialog');
     el.innerHTML = `<span>Connexion mobile ou économie de données : le chapitre n'est pas téléchargé d'office.</span>
 <button type="button" class="go">Charger le chapitre (≈ ${mo(est)} Mo)</button><button type="button" class="sec">Non merci</button>`;
     document.body.appendChild(el); ask = el;
-    const close = () => { clearTimeout(t); unmountAsk(); };
-    el.querySelector('.go').addEventListener('click', (ev) => { ev.stopPropagation(); close(); startRun(id, key, all, crit, all.length - rest.length); });
-    el.querySelector('.sec').addEventListener('click', (ev) => { ev.stopPropagation(); close(); bump(assetsOf(order(id, chapters()[key] || [id], LOOKAHEAD)), true); });
-    const t = setTimeout(() => { if (ask === el) { unmountAsk(); bump(assetsOf(order(id, chapters()[key] || [id], LOOKAHEAD)), true); } }, 12000);
+    el.querySelector('.go').addEventListener('click', (ev) => {
+      ev.stopPropagation(); unmountAsk(); if (tok !== session) return;
+      wantAll = true; apply(pr, true); startRun(id, key, all, all.length - rest.length);
+    });
+    el.querySelector('.sec').addEventListener('click', (ev) => { ev.stopPropagation(); unmountAsk(); });
+    askT = setTimeout(() => { if (ask === el) unmountAsk(); }, 12000);
+    /* en attendant la réponse : la scène courante et les scènes imminentes seulement (P1, P2) */
+    apply(pr, false); pump();
   };
 
-  const enter = (id, key, first) => {
-    const ids = chapters()[key] || [id];
-    const all = chapterAssets(key);
-    const fromKey = lastKey;
-    const info = releaseFor(all, fromKey, key);
-    const ordered = order(id, ids, ids.length);
-    let crit = assetsOf(ordered.slice(0, CRIT_SCENES));
-    const fa = crit.find((a) => a.kind === 'audio'); crit = crit.filter((a) => a.kind !== 'audio' || a === fa);
-    /* mise en tête de l'ordre de chargement : les fichiers de la scène courante d'abord */
-    const head = assetsOf(ordered);
-    const rest = head.filter((a) => !LOADED.has(a.url) && !FAILED.has(a.url));
-    if (!rest.length) { stats.last = { ...info, instant: true }; crit.filter((a) => a.kind === 'img').forEach((a) => { hold(a); }); return; }
-    if (lite()) askUser(id, key, head, crit);
-    else startRun(id, key, head, crit, head.length - rest.length);
+  let wantAll = true;
+  const enter = (id, key) => {
+    const all0 = chapterAssets(key);
+    const info = releaseFor(all0, prevKey || '', key);
+    const pr = prioritize(id, key);
+    /* ordre de chargement : P1 (scène courante) d'abord, puis P2, P3, P4 */
+    const all = all0.slice().sort((a, b) => (pr.P.get(a.url) || 9) - (pr.P.get(b.url) || 9) || (pr.seq.get(a.url) || 0) - (pr.seq.get(b.url) || 0));
+    const rest = all.filter((a) => !LOADED.has(a.url) && !isFailed(a.url));
+    mode = 'play'; lowAfter = 0; wantAll = !lite();
+    if (!rest.length) { stats.last = { ...info, instant: true }; apply(pr, wantAll); return; }
+    if (!wantAll) { askUser(id, key, all, pr); return; }
+    apply(pr, true);
+    startRun(id, key, all, all.length - rest.length);
   };
 
   /* ── Crochet : à chaque rendu (y compris à la reprise d'une sauvegarde) ── */
+  let prevKey = '';
   const onScene = () => {
     let id = ''; try { id = state && state.scene; } catch (_e) {}
     if (!id || typeof S === 'undefined' || !S[id]) return;
     const key = chapterKey(id);
     if (!key) return;                                 // scène transitoire (duel, fin) : on reste dans le chapitre courant
     if (key !== lastKey) {
-      const first = !lastKey; const prev = lastKey; lastKey = key; lastScene = id;
+      prevKey = lastKey; lastKey = key; lastScene = id;
       if (disabled()) return;
-      if (run) { run.skip = null; runSeq++; run = null; unmount(); }   // on a quitté le chapitre en cours de chargement
-      unmountAsk();
-      try { enter(id, key, first); } catch (e) { console.warn('[chapter-preload]', e); }
+      /* nouvelle session : les minuteurs, l'écran et les rappels de l'ancienne sont neutralisés */
+      session++;
+      if (run) { const R = run; run = null; R.dispose(); }
+      unmount(); unmountAsk();
+      try { enter(id, key); } catch (e) { console.warn('[chapter-preload]', e); }
       return;
     }
     if (id !== lastScene) {
       lastScene = id;
       if (disabled()) return;
-      try { bump(assetsOf(order(id, chapters()[key] || [id], LOOKAHEAD)), true); } catch (_e) {}
+      try { apply(prioritize(id, key), wantAll); pump(); } catch (_e) {}
     }
   };
   const hook = () => {
@@ -360,14 +472,15 @@
   hook(); setTimeout(hook, 0); setTimeout(hook, 120);
 
   const api = {
-    stats: () => ({ ...stats, loadedFiles: LOADED.size, held: HELD.size, queued: bgQueue.length, inflight: INFLIGHT.size, kept: HELD.size }),
+    stats: () => ({ ...stats, loadedFiles: LOADED.size, held: HELD.size, heldMo: +(heldBytes() / 1048576).toFixed(1), queued: Q.size, inflight: INFLIGHT.size, kept: HELD.size, failedFiles: FAILED.size, mode, suspended: busy(), session }),
     active: () => !!run,
     skip: () => { if (run && run.skip) run.skip(); },
     reset: () => { lastKey = ''; lastScene = ''; },
     chapterKey, chapters, chapterAssets, held: () => Array.from(HELD.keys()),
-    /* v0.449 : lecture seule pour le moniteur de performances (dimensions des images gardées décodées) */
-    heldInfo: () => Array.from(HELD.entries()).map(([u, im]) => ({ url: u, w: im.naturalWidth || 0, h: im.naturalHeight || 0 })),
-    limits: () => ({ fgConc: FG_CONC, bgConc: BG_CONC, keepMax: KEEP_MAX }),
+    /* lecture seule pour le moniteur de performances (dimensions et poids estimé des images gardées décodées) */
+    heldInfo: () => Array.from(HELD.entries()).map(([u, h]) => ({ url: u, w: h.w, h: h.h, bytes: h.bytes, prio: Math.floor(h.prio) })),
+    queueInfo: () => { const n = { 1: 0, 2: 0, 3: 0, 4: 0 }; Q.forEach((j) => { n[Math.min(4, Math.floor(j.prio))]++; }); return { enFile: n, enCours: Array.from(INFLIGHT.values()).map((r) => Math.floor(r.prio)) }; },
+    limits: () => { const c = conc(); return { fgConc: c.load, bgConc: c.play, chargement: c.load, lecture: c.play, lectureP3P4: c.low, suspension: '1 (P1 seulement)', decodagesSimultanes: DECODE_MAX, budgetDecodeMo: Math.round(budget() / 1048576), scenesGardees: HOLD_SCENES, imminentes: LOOKAHEAD }; },
   };
   window.SylviniaChapterPreload = api;
   window.SylviniaFinalePreload = api; // ancien nom (compatibilité des tests)

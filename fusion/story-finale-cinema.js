@@ -275,7 +275,7 @@
   }
 
   const update = document.querySelector('.menuUpdateBubble');
-  if (update) update.textContent = 'Mise à jour · v0.449 · Projet Fluidité · moniteur de performances';
+  if (update) update.textContent = 'Mise à jour · v0.450 · Projet Fluidité · préchargement et mémoire';
 
   window.SylviniaFinaleCinema = {
     src: SRC,
