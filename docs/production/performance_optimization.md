@@ -6,7 +6,7 @@ Consigne de référence : « Projet Fluidité » (Valentin, audit de référence
 |---|---|---|---|
 | A | v0.449 | Instrumentation et corrections immédiates | **livrée** |
 | B | v0.450 | Mémoire et préchargement | **livrée** |
-| C | v0.451 | Effets, rendu et QTE | à venir |
+| C | v0.451 | Effets, rendu et QTE | **livrée** |
 | D | v0.452 | Optimisation de la surcouche (adaptateur) | à venir |
 | E | v0.453 | Consolidation et profils graphiques | à venir |
 | F | v0.454 | Validation et stabilisation | à venir |
@@ -290,3 +290,157 @@ Aucune constatée. Points d’attention :
 1. Étape C : HUD des QTE mis à jour sur place, horloge des QTE indépendante de l’affichage, coordination des deux neiges de Bhaal, fragments du HUD allégés.
 2. Étape D : fin de la resynchronisation permanente de la surcouche, observateurs resserrés, scripts de mise en page de l’interface classique suspendus quand elle est masquée.
 3. Plus tard, si le Fold le montre utile : déclarer dans les données les suites scriptées (duels, embranchements) pour que le préchargeur les voie en P2.
+
+---
+
+## Étape C · v0.451 · Effets, rendu et QTE
+
+### Méthode de mesure
+
+- Même poste que les étapes A et B : Chrome 156 sans interface ni GPU (rendu logiciel), piloté par Playwright, son coupé, `?nopreload=1`. **Émulation des tailles du Fold (830×525, 1024×880, 880×1024), pas le vrai téléphone.**
+- `main` (v0.450, commit `3fc8d89`) contre la branche, deux passes chacune, mêmes scènes dans le même ordre : Porte Noire (`c17_assaut`), Valurn / Amanea (`c17_m1`, puis son QTE `c17_m1_qte`), Iriana / Alamma (`c18_ip_maitrise`, puis le QTE `c18_ip_flux`), Bhaal (`c18_bh_blizzard`, son QTE, puis `c18_sceau` → `c18_sceau_2` pendant le bris et après), générique (`c19_serment_6` → `c19_bilan`).
+- Relevés : FPS et temps d’image (p95), temps de script, mises en page et recalculs de style (protocole Chrome), rappels `requestAnimationFrame` par seconde, mutations du DOM (document et Bibliothèque astrale), affectations `innerHTML`, halos de canvas posés (`shadowBlur`), éclats présents.
+- Preuves d’identité visuelle, toutes dans Chrome :
+  - **particules** : ancien et nouveau dessin du même jeu de 120 particules, comparés octet par octet ;
+  - **bris du HUD** : base contre v0.451 avec la même graine aléatoire posée juste avant `c18_sceau_2`, toutes les animations (document et Bibliothèque) figées aux mêmes instants (0 à 1 400 ms), image retenue quand deux captures successives sont identiques ; une version « isolée » masque le fond, les sprites, le canvas et le texte pour ne comparer que le HUD et ses éclats ;
+  - **barre du réflexe** : `width` contre `transform: scaleX` à 100, 73,5, 41,2 et 8 %.
+- Outils (`tools/perf/`) : `mesure_effets.py`, `bris_hud_visuel.py`, `equivalence_particules.py`, `equivalence_rendu.py`, `qte_logique.py`, `bhaal_cycle.py`, `sources_raf.py` (qui demande les images d’animation). Ils supposent la base servie sur le port 8931 et la branche sur le 8932.
+
+### Problèmes identifiés
+
+**Confirmés par la mesure**
+
+1. **Deux boucles d’animation sur Bhaal** : la neige du duel (`story-finale-duels.js`) et le blizzard narratif (`story-finale-atmos.js`) demandaient chacune leur image : **≈ 118 à 121 rappels par seconde** pour 60 images. Même chose pendant le QTE de Bhaal (≈ 120). *Corrigé.*
+2. **Pendant le QTE d’Iriana / Alamma**, le fondu de volume de la musique ajoutait sa propre boucle (≈ 110 rappels par seconde). *Corrigé (même boucle partagée, fondu identique).*
+3. **Halos des particules posés à chaque particule** : **≈ 1 300 à 2 770 changements de `shadowBlur` par seconde** sur les duels à braises (Valurn / Amanea, Iriana / Alamma), avec une chaîne de couleur `rgba(…)` créée pour chaque particule à chaque image et un nouvel objet à chaque réapparition. *Corrigé.*
+4. **HUD des QTE régénéré toutes les 80 ms** : tout le HTML du HUD reconstruit puis comparé par expressions régulières, plus le calque du réflexe réécrit (indice en `innerHTML`, texte du bouton, classes) à chaque tick : **20 `innerHTML` par seconde**, **≈ 52 mises en page par seconde** et ≈ 80 mutations par seconde pendant le QTE de Valurn / Amanea. *Corrigé.*
+5. **Barre du réflexe animée par `width`** (transition de 90 ms) : une mise en page à chaque image de la transition. *Corrigé (transform).*
+6. **Horloge des QTE dépendante du tick d’affichage** : l’appui était jugé sur le temps restant au dernier tick (jusqu’à 80 ms d’écart avec le vrai moment de l’appui), avec `Date.now()` (horloge murale, sensible aux changements d’heure). *Corrigé.*
+7. **Bris du HUD de Bhaal** : un écouteur `animationend` posé sur **chacun des 32 éclats** (et 32 de plus à la reconstitution) ; les deux observateurs de la Bibliothèque (`#ecran`, `#couche`) restaient branchés pour toute la partie dès la première scène, et un ancien observateur n’était jamais débranché quand l’écran changeait ; `fdbSync` réécrivait classes, attributs et variables CSS même identiques (chaque écriture crée une mutation). *Corrigé.*
+8. **« shards: 0 » à `c18_sceau_2`** : ce n’était pas un bris manquant. Le test cherchait les éclats dans `document`, alors qu’ils vivent dans la racine de la Bibliothèque astrale (`BibliothequeAstrale.racine`, calque `#fdbLayer`). Mesuré : 32 éclats, présents d’environ 0,2 s à 1,8 s après l’entrée dans la scène, puis retirés.
+
+**Vérifiés sans problème**
+
+- Éclats : uniquement `transform` et `opacity`, `will-change` déjà posé ; conteneur et clones retirés en fin d’animation (ou par le minuteur de secours) ; un seul bris par duel, même en rejouant la scène ou en forçant des rendus ; rien ne reste après une défaite, une reprise ou un changement de scène en plein bris (mesuré, voir plus bas).
+- Les ambiances du final posaient déjà l’opacité par `globalAlpha` ; leur canvas suit déjà les dimensions en cache de l’étape A.
+- Contexte audio du grondement : fermé après usage (étape B).
+
+**Seulement suspectés, laissés à l’étape D**
+
+- Les **≈ 65 mises en page par seconde** pendant le bris à `c18_sceau_2` (≈ 38 après) ne viennent presque pas du bris : la machine à écrire de l’adaptateur (≈ 86 mutations de `.para` par seconde) et les scripts de mise en page de l’interface classique (`#gameCard`) en sont la source principale. C’est le chantier de l’étape D ; le bris lui-même n’ajoute qu’une salve au démarrage (lecture des positions, une fois).
+- Pendant le QTE d’Iriana / Alamma, ≈ 62 mises en page par seconde subsistent, hors du HUD du réflexe (mêmes sources que ci-dessus).
+
+### Solutions apportées
+
+- **SylviniaFXEngine** (`fusion/story-fx-engine.js`, nouveau, `window.SylviniaFX`), sans réécrire les effets :
+  - **une seule boucle `requestAnimationFrame`** pour tous les effets : chacun demande « la prochaine image » sous son nom, une seule demande en attente par nom (jamais deux boucles du même effet) ; sur Bhaal, blizzard narratif et neige du duel sont dessinés dans la même image ;
+  - **suspension des effets invisibles** : rien n’est appelé onglet masqué, reprise automatique au retour ; les effets gardent en plus leurs propres arrêts (calque de taille nulle, interrupteurs du moniteur) ;
+  - **budget de particules commun** et **niveaux de qualité** (`haute`, `moyenne`, `basse`, réglage `sylvinia_fx_qualite`) : en `haute`, le niveau par défaut, les quantités sont **strictement celles d’avant** (le plafond commun de 260 est au-dessus du besoin réel, ≈ 110 sur Bhaal) ; `moyenne` et `basse` préparent les profils graphiques de l’étape E et ne sont proposés nulle part pour l’instant ;
+  - **nettoyage au changement de scène** (demandes de budget périmées oubliées), surfaces de dessin en cache (`surface()` : contexte, taille lue dans le cache de dimensions, résolution plafonnée), statistiques pour le moniteur (`SylviniaFX.stats()`).
+- **Particules des duels** (`story-finale-duels.js`) : objets réutilisés à la réapparition (même tirage aléatoire, dans le même ordre) ; chaînes `rgba(…)` gardées en cache par couleur et par millième d’opacité (**identiques** à l’ancien `toFixed(3)`, vérifié sur 200 000 tirages) ; couleur, couleur du halo et flou posés seulement quand ils changent. Aucune chaîne ni objet créé par image.
+- **Ambiances du final** (`story-finale-atmos.js`) : boucle partagée, budget commun, couleur posée seulement si elle change.
+- **HUD des QTE construit une fois** : ensuite seuls la classe d’urgence, la largeur de la jauge, le chrono et l’étiquette sont mis à jour, par références en cache et seulement s’ils changent ; un contrôle toutes les ~0,5 s reconstruit le HUD comme avant si autre chose a changé (intensité, ambiance, reste du HUD). La jauge du HUD reste en `width` : la Bibliothèque la recopie par cette propriété (adaptateur non modifié, le gros du travail sur l’adaptateur reste pour D).
+- **Calque du réflexe** : références en cache, indice, texte du bouton, état désactivé et classes écrits seulement s’ils changent ; barre vidée par `transform: scaleX` (origine à gauche, déjà prévue par la feuille) au lieu de `width`.
+- **Horloge des QTE** : `performance.now()` (monotone) pour l’écoulement et le délai d’entrée ; l’appui est jugé à son **horodatage réel** (`event.timeStamp`) : temps restant = dernier relevé − temps écoulé depuis, seulement si le chrono tournait (pas pendant une pause, le délai d’entrée ou une coupe). Durées, fenêtres, délai d’entrée, QTE inversés (« attends la fenêtre »), pénalités, pauses et Game Over **inchangés** ; seule l’imprécision de 0 à 80 ms disparaît.
+- **Bris du HUD de Bhaal** : un seul écouteur délégué sur le conteneur au lieu d’un par éclat (aucun écouteur sur les éclats), retiré à la fin ; `contain: layout` sur les éclats ; `fdbSync` n’écrit plus que ce qui change ; observateurs branchés seulement pendant le duel contre Bhaal (et sa reconstitution), jamais en double, débranchés ensuite. Le dessin, les durées, les délais et l’ordre aléatoire des éclats ne changent pas.
+
+### Fichiers modifiés
+
+- `fusion/story-fx-engine.js` (nouveau)
+- `fusion/story-finale-duels.js` et sa source identique `tools/finale-gen/duels.js` (particules, fondu de volume, HUD et calque des QTE, horloge, bris du HUD)
+- `fusion/story-finale-atmos.js` (boucle partagée, budget)
+- `fusion/story-generique.js` (`GAME_VERSION` v0.451, texte de la bulle), `fusion/story-finale-cinema.js`, `tools/finale-gen/extra_c19.js` et `fusion/story-finale-s09.js` régénéré (texte de la bulle)
+- `index.html` (script ajouté après `story-perf-core.js`, caches incrémentés), `tools/perf/` (sept scripts), ce document, `docs/production/finale_changelog.md`
+- Aucun fichier d’image, de son ou de vidéo touché ; adaptateur de la Bibliothèque non modifié.
+
+### Mesures avant / après (Chrome sans GPU, v0.450 passe 1 / passe 2 → v0.451 passe 1 / passe 2)
+
+**830×525**
+
+| Scène | FPS | rAF / s | halos canvas / s | `innerHTML` / s | mises en page / s | mutations / s |
+|---|---|---|---|---|---|---|
+| Porte Noire | 59,2 / 59,4 → 60,0 / 59,6 | 59,8 / 60,0 → 60,6 / 60,2 | 0 → 0 | 0,2 → 0,2 | 33,4 / 33,4 → 33,0 / 33,6 | 37,0 / 36,6 → 37,0 / 37,0 |
+| Valurn / Amanea | 58,8 / 59,8 → 59,4 / 60,0 | 60,6 / 61,6 → 61,2 / 61,8 | **1 354 / 1 377 → 59,6 / 60,2** | 0 → 0 | 0,2 → 0,2 | 2,6 → 2,6 |
+| Valurn / Amanea, QTE | 59,2 / 59,2 → 59,2 / 59,2 | 60 → 60 | 0 → 0 | **20,0 / 20,0 → 0,8 / 0,8** | **53,8 / 53,8 → 16,2 / 16,9** | **83,8 / 83,8 → 50,0 / 50,0** |
+| Iriana / Alamma | 57,0 / 59,2 → 58,4 / 60,0 | 57,2 / 59,4 → 58,6 / 60,2 | **1 314 / 1 365 → 58,6 / 60,2** | 0,4 → 0,4 | 1,2 → 1,4 / 1,2 | 2,2 → 2,4 / 2,2 |
+| Iriana / Alamma, QTE | 60,0 / 60,0 → 59,2 / 59,2 | **110,0 / 110,8 → 60,0 / 60,0** | 0 → 0 | 0 → 0 | 60,8 / 66,2 → 63,1 / 62,3 | 33,8 / 33,1 → 32,3 / 30,8 |
+| Bhaal, blizzard | 60,2 / 58,6 → 60,0 / 59,8 | **120,8 / 117,6 → 60,2 / 60,0** | 0 → 0 | 0 → 0 | 0,2 → 0,2 | 0,2 → 0,2 |
+| Bhaal, QTE | 59,2 / 60,0 → 59,2 / 60,0 | **120,0 / 121,5 → 60,0 / 60,8** | 0 → 0 | 0 → 0 | 20,8 → 21,5 | 25,4 → 26,2 |
+| Bhaal, bris (`c18_sceau_2`, 2,5 s) | 60,0 / 59,6 → 56,4 / 60,0 | **121,2 / 120,0 → 57,2 / 60,8** | 0 → 0 | 0,4 / 0 → 0,4 | 68,4 / 66,0 → 65,6 / 66,4 | 89,6 / 81,2 → 86,8 / 87,6 |
+| Bhaal, après le bris (3 s) | 59,3 / 60,3 → 60,0 / 60,0 | **118,7 / 120,7 → 60,0 / 60,0** | 0 → 0 | 0,3 → 0,3 | 37,0 / 39,0 → 37,7 / 37,7 | 101,3 / 102,0 → 102,3 / 101,7 |
+| Générique | 21,0 / 22,8 → 22,2 / 7,8 | 26,5 / 28,3 → 27,7 / 10,7 | 0 → 0 | 0 → 0 | 0,7 → 1,0 / 0,3 | 50,7 / 53,2 → 47,3 / 13,2 |
+
+**1024×880 et 880×1024** (mêmes tendances) : halos de canvas 2 737 à 2 765 → ≈ 60 par seconde sur Valurn / Amanea, ≈ 1 750 à 1 950 → 34 à 39 sur Iriana / Alamma ; QTE de Valurn / Amanea : `innerHTML` 20 → 0,8, mises en page ≈ 51 → 15,4, mutations ≈ 80 → 48 ; rappels d’animation sur Bhaal ≈ 105 à 121 → 47 à 61 (une image demandée par image affichée). La seconde passe v0.451 en 1024×880 a été perturbée par une charge extérieure sur le poste (FPS de toute la page à 15 à 50, y compris sur des scènes sans changement) ; elle est notée dans `tools/perf` mais n’est pas interprétée.
+
+Lecture honnête :
+- Sur ce poste, la plupart des scènes tournaient déjà près de 60 images par seconde : le gain ne se voit pas en FPS, il se voit dans le travail retiré (moitié moins de rappels d’animation sur Bhaal, ≈ 20 à 45 fois moins de changements de halo, HUD des QTE sans régénération, trois fois moins de mises en page pendant le QTE de Valurn / Amanea). C’est ce travail qui coûte sur un téléphone ; l’effet réel est à confirmer sur le Fold.
+- Le **temps de script** total varie trop d’une passe à l’autre (± 10 ms/s) pour départager les versions dans le tableau ; en alternant base et branche dans la même session (880×1024, 3 passes, 5 s) : Valurn / Amanea 47,3 / 42,8 / 40,4 → 42,8 / 39,1 / 40,1 ms/s, Bhaal blizzard 44,5 / 46,1 / 47,3 → 44,8 / 45,8 / 39,6 ms/s. Égal ou un peu plus bas, pas davantage.
+- Le bris à `c18_sceau_2` garde ses ≈ 65 mises en page par seconde : elles viennent de la surcouche (étape D), pas des éclats.
+- Le générique reste limité par le décodage vidéo logiciel de ce poste sans GPU (FPS bas dans les deux versions, la passe 2 de la branche plus basse encore pendant la même perturbation) ; il n’a pas été touché.
+
+**Identité visuelle**
+
+| Vérification | Résultat |
+|---|---|
+| Particules : ancien contre nouveau dessin, 120 particules, 10 912 pixels dessinés | **0 octet différent** ; chaînes de couleur identiques sur 200 000 tirages |
+| Bris du HUD isolé (HUD et éclats seuls), base contre v0.451, 8 instants de 0 à 1 400 ms | **0 pixel différent** aux trois tailles |
+| Bris du HUD, écran complet (texte en cours de frappe masqué), 8 instants | **0 pixel différent** en 830×525 et 880×1024 ; en 1024×880, 0 de 800 à 1 400 ms, et des écarts entre 0 et 600 ms dus au coup d’entrée de Bhaal (minuteur à 280 ms) qui part avant ou après le gel selon la passe : écarts de même nature qu’entre deux passes de la base |
+| Même géométrie des 32 éclats (styles identiques) quand la graine est la même | oui |
+| Éclats avec et sans `contain: layout`, même image figée | 0 pixel différent (en 880×1024, à deux instants, écart égal au bruit entre deux captures identiques) |
+| Barre du réflexe, `scaleX` contre `width` | identique à 100 % ; ailleurs, une seule colonne de pixels au bout de la barre est lissée différemment (10 pixels sur 7 360, écart ≤ 36 / 255), le dégradé est le même |
+
+Captures : animations GIF côte à côte base / v0.451 produites par `tools/perf/bris_hud_visuel.py` (`bris-base-vs-v0451-<taille>[-isole].gif`).
+
+**Logique des QTE (base contre v0.451, mêmes actions)**
+
+| Scénario | v0.450 | v0.451 |
+|---|---|---|
+| `c17_m1_qte` sans appui : durée jusqu’à l’échec (8 essais, délai d’entrée 450 ms + 2 000 ms) | 2 490 à 2 573 ms | 2 488 à 2 571 ms |
+| Appui avant le délai d’entrée | ignoré | ignoré |
+| Appui à 750 ms (`c17_m1_qte`, `c18_ip_flux`, `c18_bh_blizzard_qte`) | réussite (`_r`) | réussite (`_r`) |
+| Couche ouverte 1 s pendant le QTE | chrono suspendu, échec ≈ 1 s plus tard | idem |
+| QTE inversé `c18_arcane_wait` sans appui | échec à 4 485 ms (`c18_arcane_brule`) | 4 468 ms (`c18_arcane_brule`) |
+| … appui pendant l’armement | « Pas encore. Laisse-la venir à toi. », QTE continue | idem |
+| … appui dans la fenêtre | `c18_bh_sync` | `c18_bh_sync` |
+
+**Bris du HUD, cycle complet** (`bhaal_cycle.py`, 830×525)
+
+| Mesure | v0.450 | v0.451 |
+|---|---|---|
+| Éclats au plus / conteneurs au plus | 32 / 1 | 32 / 1 |
+| Rejouer `c18_sceau_2` et forcer deux rendus | aucun second bris | aucun second bris |
+| Écouteurs posés sur des éclats (bris, puis reconstitution) | 32, puis 64 | 0 |
+| Après défaite (`c18_bh_gameover_bhaal`), reprise, nouveau bris, changement de scène en plein bris | 0 éclat restant, classes retirées | idem |
+| Observateurs actifs hors du duel contre Bhaal | 15 (les 2 du bris restent) | 13 |
+
+### Résultats des tests
+
+- Parcours complet des duels du final, épilogue et générique (`walk`, ports et dossier adaptés) : **identique à la v0.450** (1 035 relevés, seules différences : le texte de la bulle de version et les durées de lecture automatique, à ± 2 %), mêmes QTE, même échec S04 attendu, sauvegarde reprise en plein duel de Bhaal sans calque résiduel, pause des QTE, ancienne sauvegarde, calque du réflexe aux tailles du Fold, aucune erreur JavaScript.
+- Duels historiques (`tools/finale-gen/old_duels_smoke.py`) : aucune erreur.
+- Aucune erreur JavaScript dans les 12 parcours de mesure.
+- `tools/finale-gen/duels.js` et `fusion/story-finale-duels.js` identiques ; `gen.py` relancé (1 366 paragraphes couverts, 0 manquant).
+
+### Régressions éventuelles
+
+Aucune constatée. Points d’attention :
+- Les effets passent maintenant par une boucle commune : si un effet lève une erreur, seule sa propre boucle s’arrête (comme avant), les autres continuent.
+- La fin de la barre du réflexe est lissée au sous-pixel près différemment (voir plus haut), sans effet visible.
+
+### Limitations restantes
+
+- Aucune mesure sur le vrai Fold ; le rendu GPU réel, le coût réel des halos et des éclats restent à confirmer.
+- Les mises en page pendant le bris de Bhaal et le QTE d’Iriana viennent de la surcouche : étape D.
+- Les sprites de halo précalculés n’ont pas été introduits : le halo canvas d’origine est désormais posé ≈ 60 fois par seconde au lieu de plusieurs milliers, et un sprite n’aurait pas été rigoureusement identique.
+
+### Validation sur le Fold (5 minutes)
+
+1. Ouvrir https://val1615.github.io/SylviniaVN/ dans Chrome, recharger une fois, mode développeur, moniteur « ⏱ Perf ».
+2. `c17_m1` puis son QTE : les QTE doivent se jouer comme avant (même durée, même délai d’entrée) ; la barre doit se vider sans à-coup.
+3. `c18_bh_blizzard` : neige et blizzard présents ensemble, comme avant.
+4. `c18_sceau` puis `c18_sceau_2` : le HUD se brise une fois, les éclats tombent puis disparaissent.
+5. Exporter le JSON du moniteur sur ces scènes et le transmettre.
+
+### Prochaines optimisations pertinentes
+
+1. Étape D : fin de la resynchronisation permanente de la surcouche (machine à écrire, `#gameCard`), observateurs resserrés, recopie du HUD par mises à jour ciblées.
+2. Étape E : brancher les niveaux de qualité de SylviniaFX sur les profils graphiques.
