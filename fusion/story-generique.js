@@ -9,7 +9,7 @@
   const C = window.SylviniaChronique;
   if (!D || !C) return;
 
-  const GAME_VERSION = 'v0.447';
+  const GAME_VERSION = 'v0.448';
   const STATE_KEY = 'tome1Chronicle';                     // capture versionnée, rangée à côté des flags (jamais dedans)
   const MIRROR_KEY = 'sylvinia_vn_chronique_tome1_v1';     // copie de la dernière chronique terminée (relectures de chapitre, Ma Chronique)
   const ROOT_ID = 'sylviniaGenerique';
@@ -164,7 +164,12 @@
 .gq-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--focus,60% 45%);filter:saturate(.92) brightness(.86);transform-origin:var(--focus,60% 45%)}
 .gq-layer.vis .gq-img{animation:gqDrift 26s ease-out forwards}
 @keyframes gqDrift{from{transform:scale(1.075) translate3d(.6%,0,0)}to{transform:scale(1.0) translate3d(0,0,0)}}
-.gq-veil{pointer-events:none;background:
+.gq-veil{pointer-events:none}
+.gq-veil::before,.gq-veil::after{content:'';position:absolute;inset:0;transition:opacity 1.8s ease}
+.gq-veil::after{opacity:0}
+#${ROOT_ID}.course-on .gq-veil::before{opacity:0}
+#${ROOT_ID}.course-on .gq-veil::after{opacity:1}
+.gq-veil::before{background:
   linear-gradient(90deg,rgba(5,4,8,.94) 0%,rgba(5,4,8,.82) 30%,rgba(5,4,8,.42) 50%,rgba(5,4,8,.08) 72%,rgba(5,4,8,0) 100%),
   linear-gradient(180deg,rgba(5,4,8,.55) 0%,rgba(5,4,8,0) 22%,rgba(5,4,8,0) 74%,rgba(5,4,8,.7) 100%)}
 .gq-motes{pointer-events:none;width:100%;height:100%}
@@ -231,7 +236,7 @@
 /* ---- Au-delà des cendres : écran vertical ---- */
 #${ROOT_ID}.portrait .gq-fill{display:block}
 #${ROOT_ID}.portrait .gq-img{top:5%;bottom:auto;height:min(60%,75vw);object-fit:cover;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 68%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 68%,transparent 100%);filter:saturate(.85) brightness(.66)}
-#${ROOT_ID}.portrait .gq-veil{background:radial-gradient(ellipse 120% 70% at 50% 45%,rgba(5,4,8,.28) 0%,rgba(5,4,8,.66) 70%,rgba(5,4,8,.86) 100%),linear-gradient(180deg,rgba(5,4,8,.4) 0%,rgba(5,4,8,0) 25%,rgba(5,4,8,.35) 60%,rgba(5,4,8,.78) 100%)}
+#${ROOT_ID}.portrait .gq-veil::before{background:radial-gradient(ellipse 120% 70% at 50% 45%,rgba(5,4,8,.28) 0%,rgba(5,4,8,.66) 70%,rgba(5,4,8,.86) 100%),linear-gradient(180deg,rgba(5,4,8,.4) 0%,rgba(5,4,8,0) 25%,rgba(5,4,8,.35) 60%,rgba(5,4,8,.78) 100%)}
 #${ROOT_ID}.portrait .gq-view{left:0;right:0;width:100%;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 11%,#000 87%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 11%,#000 87%,transparent 100%)}
 #${ROOT_ID}.portrait .gq-strip{max-width:min(36rem,100%);margin:0 auto;padding:0 max(7vw,env(safe-area-inset-left)) 0 max(7vw,env(safe-area-inset-right))}
 #${ROOT_ID}.lite .gq-layer.vis .gq-img{animation:none}
@@ -306,7 +311,7 @@
 .gq-vid,.gq-still{position:absolute;inset:0;width:100%;height:100%;object-fit:var(--vfit,cover);object-position:var(--vpos,50% 62%);opacity:0;transition:opacity var(--xfade,1.4s) ease;pointer-events:none}
 .gq-vid.vis,.gq-still.vis{opacity:1}
 .gq-still{object-fit:cover;object-position:var(--focus,50% 45%);filter:saturate(.9) brightness(.82)}
-.gq-mist{position:absolute;inset:-10%;opacity:0;pointer-events:none;background:radial-gradient(ellipse 60% 45% at 50% 70%,rgba(214,206,190,.32) 0%,rgba(150,150,150,.12) 45%,rgba(0,0,0,0) 72%);transition:opacity calc(var(--xfade,1.4s) * .5) ease}
+.gq-mist{position:absolute;inset:-10%;opacity:0;pointer-events:none;background:radial-gradient(ellipse 60% 45% at 50% 70%,rgba(214,206,190,.32) 0%,rgba(150,150,150,.12) 45%,rgba(0,0,0,0) 72%);transition:opacity calc(var(--xfade,1.4s) * .9) ease}
 .gq-mist.on{opacity:1}
 .gq-warm{position:absolute;inset:0;opacity:0;pointer-events:none;background:radial-gradient(ellipse 80% 70% at 50% 45%,rgba(255,214,150,.38) 0%,rgba(255,190,120,.14) 50%,rgba(0,0,0,0) 80%);mix-blend-mode:screen;transition:opacity 1.6s ease}
 .gq-warm.on{opacity:1}
@@ -323,10 +328,10 @@
 
 #${ROOT_ID}.course-on .gq-view{width:46%}
 #${ROOT_ID}.course-on .gq-act h2{font-size:clamp(24px,4.8vmin,56px)}
-#${ROOT_ID}.course-on .gq-veil{background:
+#${ROOT_ID}.course-on .gq-veil::after{background:
   linear-gradient(90deg,rgba(5,4,8,var(--v-texte,.72)) 0%,rgba(5,4,8,calc(var(--v-texte,.72) * .7)) 28%,rgba(5,4,8,calc(var(--v-texte,.72) * .25)) 46%,rgba(5,4,8,0) 60%),
   linear-gradient(180deg,rgba(5,4,8,var(--v-haut,.4)) 0%,rgba(5,4,8,0) 20%,rgba(5,4,8,0) 82%,rgba(5,4,8,var(--v-bas,.28)) 100%)}
-#${ROOT_ID}.course-on.cartons-on .gq-veil{background:linear-gradient(180deg,rgba(5,4,8,var(--v-haut,.4)) 0%,rgba(5,4,8,.12) 30%,rgba(5,4,8,.12) 70%,rgba(5,4,8,var(--v-bas,.28)) 100%)}
+#${ROOT_ID}.course-on.cartons-on .gq-veil::after{background:linear-gradient(180deg,rgba(5,4,8,var(--v-haut,.4)) 0%,rgba(5,4,8,.12) 30%,rgba(5,4,8,.12) 70%,rgba(5,4,8,var(--v-bas,.28)) 100%)}
 /* Portraits des faux crédits : buste détouré entier, ou carte aux bords estompés */
 #${ROOT_ID} .gq-layer.kind-sprite,#${ROOT_ID} .gq-layer.kind-carte{inset:auto;top:7%;right:5%;width:40%;height:72%}
 #${ROOT_ID} .gq-layer.kind-sprite .gq-fill,#${ROOT_ID} .gq-layer.kind-carte .gq-fill{display:none}
@@ -364,8 +369,8 @@
 #${ROOT_ID}.portrait.course-on .gq-layer.kind-carte{top:0;left:8%;right:8%;width:auto;height:48%}
 #${ROOT_ID}.portrait.course-on .gq-layer .gq-img{top:0;height:100%}
 #${ROOT_ID}.portrait.course-on .gq-view{top:48%;bottom:12%;width:auto;left:0;right:0}
-#${ROOT_ID}.portrait.course-on .gq-veil{background:radial-gradient(ellipse 110% 60% at 50% 46%,rgba(5,4,8,var(--v-centre,.5)) 0%,rgba(5,4,8,calc(var(--v-centre,.5) * .55)) 60%,rgba(5,4,8,.15) 100%),linear-gradient(180deg,rgba(5,4,8,var(--v-haut,.42)) 0%,rgba(5,4,8,0) 18%,rgba(5,4,8,0) 80%,rgba(5,4,8,var(--v-bas,.3)) 100%)}
-#${ROOT_ID}.portrait.course-on.cartons-on .gq-veil{background:linear-gradient(180deg,rgba(5,4,8,var(--v-haut,.42)) 0%,rgba(5,4,8,.2) 35%,rgba(5,4,8,.08) 75%,rgba(5,4,8,var(--v-bas,.3)) 100%)}
+#${ROOT_ID}.portrait.course-on .gq-veil::after{background:radial-gradient(ellipse 110% 60% at 50% 46%,rgba(5,4,8,var(--v-centre,.5)) 0%,rgba(5,4,8,calc(var(--v-centre,.5) * .55)) 60%,rgba(5,4,8,.15) 100%),linear-gradient(180deg,rgba(5,4,8,var(--v-haut,.42)) 0%,rgba(5,4,8,0) 18%,rgba(5,4,8,0) 80%,rgba(5,4,8,var(--v-bas,.3)) 100%)}
+#${ROOT_ID}.portrait.course-on.cartons-on .gq-veil::after{background:linear-gradient(180deg,rgba(5,4,8,var(--v-haut,.42)) 0%,rgba(5,4,8,.2) 35%,rgba(5,4,8,.08) 75%,rgba(5,4,8,var(--v-bas,.3)) 100%)}
 #${ROOT_ID}.portrait .gq-layer.kind-sprite,#${ROOT_ID}.portrait .gq-layer.kind-carte{top:4%;left:20%;right:20%;width:auto;height:40%}
 /* Finale · Le dernier sourire : seules restent la course et la lumière */
 #${ROOT_ID}.finale .gq-bg,#${ROOT_ID}.finale .gq-veil,#${ROOT_ID}.finale .gq-view,#${ROOT_ID}.finale .gq-motes,#${ROOT_ID}.finale .gq-cartons{opacity:0;transition:opacity 2s ease}
@@ -374,7 +379,7 @@
 #${ROOT_ID}.gate .gq-course{opacity:0;transition:opacity 1.6s ease}
 #${ROOT_ID}.prelude .gq-course{opacity:0}
 .gq-course{transition:opacity 2.4s ease}
-#${ROOT_ID}.cartons-on:not(.course-on) .gq-veil{background:radial-gradient(ellipse 80% 70% at 50% 45%,rgba(5,4,8,.55) 0%,rgba(5,4,8,.72) 70%,rgba(5,4,8,.88) 100%)}
+#${ROOT_ID}.cartons-on:not(.course-on) .gq-veil::before{background:radial-gradient(ellipse 80% 70% at 50% 45%,rgba(5,4,8,.55) 0%,rgba(5,4,8,.72) 70%,rgba(5,4,8,.88) 100%)}
 `;
   const ORN = (cls) => `<svg class="${cls}" viewBox="0 0 320 18" aria-hidden="true"><path d="M2 9h118M200 9h118" stroke="currentColor" stroke-width=".8" fill="none"/><path d="M128 9c10-8 22-8 32 0c10 8 22 8 32 0M128 9c10 8 22 8 32 0c10-8 22-8 32 0" stroke="currentColor" stroke-width=".9" fill="none"/><path d="M160 3l3 6-3 6-3-6z" fill="currentColor"/><circle cx="120" cy="9" r="1.6" fill="currentColor"/><circle cx="200" cy="9" r="1.6" fill="currentColor"/></svg>`;
 
@@ -732,6 +737,23 @@
       bakeInto(layer, raw, kind, img.dataset.focus || '').then((ok) => { if (ok && P && layer.__bk === tok) layer.classList.add('baked'); });
     });
   }
+  /* v0.448 : tant qu’une vidéo de fond est (ou sera) lue, aucune illustration avant la partie III (Votre Chronique),
+     hormis les bustes de la partie II. Sans vidéo (mouvement réduit, appareil modeste, fichiers absents), les illustrations
+     plein écran servent de fond comme avant. */
+  function noVideo(p) { const c = p && p.course; return !c || !c.enabled || (!c.on && c.missing.size > 0); }
+  function illusAllowed(p, b) {
+    if (noVideo(p)) return true;
+    if (b && /^cast-/.test(b.id)) return true;
+    const k = p.blocks.findIndex((x) => x.id === 'chronique-intro' || x.id === 'chronique');
+    const at = p.blocks.indexOf(b);
+    if (k >= 0 && at >= 0) {
+      // l’en-tête de la partie III (acte « Votre Chronique ») précède son introduction
+      const head = p.blocks.findIndex((x) => x.el && x.el.dataset && x.el.dataset.act === 'chronique');
+      const from = head >= 0 ? head : k;
+      return at >= from;
+    }
+    return true;
+  }
   function showBg(src, focus, kind = '') {
     const p = P; if (!p) return;
     if (src === p.bgSrc || (p.bgPending !== undefined && src === p.bgPending)) return; // déjà affiché, ou déjà en préparation
@@ -782,6 +804,7 @@
       const per = Math.max(7, target.h / p.speed / list.length);
       src = list[Math.min(list.length - 1, Math.floor((p.clock - since) / per))];
     }
+    if (!illusAllowed(p, target)) { if (p.bgSrc) showBg('', ''); return; }
     showBg(src, target.focus, target.kind);
     // précharge le petit groupe suivant
     for (const b of p.blocks.slice(idx + 1, idx + 4)) if (b.bg) b.bg.split('|').slice(0, 1).forEach(preload);
@@ -1014,7 +1037,7 @@
         if (s.item) {
           p.root.dataset.cote = s.item.side === 'droite' ? 'droite' : 'gauche';
           // sur la course, le carton reste seul face à Hylee ; sans vidéo, l’illustration du carton sert de fond
-          if (p.course && p.course.on) showBg('', ''); else if (s.item.bg) showBg(s.item.bg.src, s.item.bg.focus);
+          if (!noVideo(p)) { if (p.bgSrc) showBg('', ''); } else if (s.item.bg) showBg(s.item.bg.src, s.item.bg.focus);
         }
         else if (s.el.dataset.k === 'final' || s.el.dataset.k === 'sans') showBg('', '');
       } else if (!on && s.el.classList.contains('on')) s.el.classList.remove('on');
@@ -1174,8 +1197,22 @@
   }
 
   /* ---- Ouverture / fermeture ---- */
+  /* v0.448 : pendant la projection, rien ne doit relancer #music (musique du chapitre ou du menu), sinon elle masque l’OST du générique.
+     L’interface de la Bibliothèque relance #music au moindre toucher quand il est en pause ; on neutralise play() tant que la projection
+     est ouverte (le retour du thème du menu passe par `restoringMenu`, la fermeture libère tout). */
+  let musicGuarded = false;
+  function guardMusic() {
+    const m = musicEl(); if (!m || musicGuarded) return;
+    musicGuarded = true;
+    const orig = m.play;
+    m.play = function () {
+      if (P && !P.closing && !P.restoringMenu) { try { m.pause(); } catch (_e) { /* ignore */ } return Promise.resolve(); }
+      return orig.apply(this, arguments);
+    };
+  }
   function open(mode, chronicle, opts = {}) {
     if (P) return false;
+    guardMusic();
     const root = mount(mode, chronicle);
     P = {
       mode, root, chronicle, opts,
@@ -1189,7 +1226,7 @@
     scoreInit(P);
     layout();
     // sans vidéo lisible (absente, mouvement réduit) : le titre et les cartons gardent un fond illustré
-    if (K && K.repliOuverture) setTimeout(() => { const q = P; if (q && q.root === root && !(q.course && q.course.on) && !q.bgSrc) showBg(K.repliOuverture.src, K.repliOuverture.focus); }, 2500);
+    if (K && K.repliOuverture) setTimeout(() => { const q = P; if (q && q.root === root && noVideo(q) && !q.bgSrc) showBg(K.repliOuverture.src, K.repliOuverture.focus); }, 2500);
     paintStrip();
     root.addEventListener('click', onClick);
     root.addEventListener('pointermove', poke, { passive: true });
@@ -1400,16 +1437,56 @@
     return undefined;
   }
 
+  /* v0.448 : le générique se lance dès l’arrivée sur c19_bilan (juste après c19_serment_6), plus au « Retour au menu » de c19_fin.
+     La partie est sauvegardée sur c19_fin (écran de fin) quand le voile couvre l’écran ; `tome1CreditsShown` évite de le rejouer au « Retour au menu ». */
+  function fromBilan(prevGo, ctx) {
+    if (P || intercepting) return false;
+    const f = (game() && game().flags) || null;
+    intercepting = true;
+    let chronicle = null;
+    try { chronicle = chronicleForCredits(); } catch (err) { console.error('[Sylvinia] Chronique', err); }
+    const onCovered = () => {
+      const st = game();
+      if (st) { st.scene = 'c19_fin'; st.flags = { ...(st.flags || {}), tome1CreditsShown: true, tome1Complete: true }; try { if (typeof save === 'function') save(); } catch (_e) { /* ignore */ } }
+      try { prevGo.call(ctx, 'menu'); } catch (err) { console.error('[Sylvinia] Retour au menu', err); }
+      intercepting = false;
+      const m = musicEl();
+      if (P) { stopFade(); P.gain = 0; applyGain(); }
+      if (m && !m.paused) try { m.pause(); } catch (_e) { /* ignore */ }
+    };
+    let opened = false;
+    try { opened = open('generique', chronicle, { prelude: Boolean(D.prelude), onCovered }); } catch (err) { console.error('[Sylvinia] Générique', err); }
+    if (!opened) { intercepting = false; return false; }
+    void f;
+    // la musique de l’épilogue s’éteint pendant que le voile tombe
+    const m = musicEl();
+    if (m && !m.paused) { P.gain = 1; fadeGain(0, (D.prelude ? D.prelude.curtain : 1.3) * 1000); }
+    return true;
+  }
+
   if (typeof go === 'function') {
     const previousGo = go;
     go = window.go = function (next) {
       const st = game();
       const from = st ? st.scene : null;
-      if (next === 'menu' && from === 'c19_fin' && !P && !intercepting) return fromEpilogue(previousGo, this, arguments);
+      if (next === 'menu' && from === 'c19_fin' && !P && !intercepting) {
+        if (flags().tome1CreditsShown) return previousGo.apply(this, arguments);   // générique déjà projeté à c19_bilan
+        return fromEpilogue(previousGo, this, arguments);
+      }
+      if (next === 'c19_bilan') { try { if (st && st.flags && st.flags.tome1CreditsShown) { const nf = { ...st.flags }; delete nf.tome1CreditsShown; st.flags = nf; } } catch (_e) { /* ignore */ } }
+      if (next === 'c19_fin' && from === 'c19_bilan' && !P && !intercepting && !flags().tome1CreditsShown) {
+        // sauvegarde reprise sur c19_bilan : le générique part au passage à la suite
+        const r0 = previousGo.apply(this, arguments);
+        try { fromBilan(previousGo, this); } catch (err) { console.error('[Sylvinia] Générique', err); }
+        return r0;
+      }
       if (P && P.mode === 'generique' && next === 'menu') return undefined; // double clic pendant le générique
       const wasComplete = Boolean(st && st.flags && st.flags.tome1Complete);
       const result = previousGo.apply(this, arguments);
-      if (next === 'c19_bilan') { try { recordAtValidation(wasComplete); } catch (err) { console.error('[Sylvinia] Capture de la chronique', err); } }
+      if (next === 'c19_bilan') {
+        try { recordAtValidation(wasComplete); } catch (err) { console.error('[Sylvinia] Capture de la chronique', err); }
+        if (!P && !intercepting) { try { fromBilan(previousGo, this); } catch (err) { console.error('[Sylvinia] Générique', err); } }
+      }
       return result;
     };
   }
@@ -1421,7 +1498,7 @@
       const st = game();
       if (ch && ch.next === 'menu' && st && st.scene === 'c19_fin') {
         if (P && P.mode === 'generique') return undefined;
-        if (!P && !intercepting) return fromEpilogue(previousChoose, this, arguments);
+        if (!P && !intercepting) { if (flags().tome1CreditsShown) return previousChoose.apply(this, arguments); return fromEpilogue(previousChoose, this, arguments); }
       }
       try { recordChoice(ch); } catch (_e) { /* le journal de parcours ne bloque jamais un choix */ }
       return previousChoose.apply(this, arguments);
@@ -1491,7 +1568,7 @@
   }
 
   const update = document.querySelector('.menuUpdateBubble');
-  if (update) update.textContent = 'Mise à jour · ' + GAME_VERSION + ' · Cinématiques et interface Bhaal';
+  if (update) update.textContent = 'Mise à jour · ' + GAME_VERSION + ' · Générique, réflexes et décors';
 
   window.SylviniaGenerique = {
     version: GAME_VERSION,

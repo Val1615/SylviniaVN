@@ -412,7 +412,7 @@
     ['ch16', 'Chapitre XVI', 'L’assaut des morts-vivants', 'assets/images/keyscenes/chapter16/c16_premier_choc.webp'],
     ['ch17', 'Chapitre XVII', 'La Porte Noire', 'assets/images/keyscenes/chapter17-s02/s02_05_porte_maitre.webp'],
     ['ch18', 'Chapitre XVIII', 'Début de la fin', 'assets/images/backgrounds/finale/bg_porte_noire_blizzard.png'],
-    ['ch19', 'Épilogue', 'Tome I', 'assets/images/backgrounds/iriana/iriana_throneroom.png'],
+    ['ch19', 'Épilogue', 'Tome I', 'assets/images/backgrounds/chapter10/group_v2/c10g_palais_salle.png'],
   ].map(([key, label, title, image]) => ({ key, label, title, image }));
   const CHAPTER_KEYS = CHAPTERS.map((c) => c.key);
   const MEMORY_BUCKET = { key: 'souvenirs', label: 'Ils se souviendront', title: 'Ce que les autres ont retenu', image: '' };

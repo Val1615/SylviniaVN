@@ -6,7 +6,7 @@
   const chapter = 'Épilogue · Tome I';
   const start = 'c19_trone';
 
-  const BG_TRONE = 'iriana_throneroom';
+  const BG_TRONE = 'c10g_palais_salle'; // salle impériale d’Al’Gratal (v0.448 : iriana_throneroom est le trône d’Akuhn’Nabad)
   const BG_CHAMBRE = 'c13g_bg_chambre';
   // Décors fournis par l’auteur pour le final (copiés à l’identique, voir docs/production/finale_assets_manifest.json).
   Object.assign(A, {
@@ -540,5 +540,5 @@ L’histoire continue dans le Tome II.`;
     String(id).startsWith('c19_') ? 'Chapitre XIX · ' + chapter : previousLabel(id);  // « XIX » sert seulement au rangement de l’interface (carte ch19).
 
   const update = document.querySelector('.menuUpdateBubble');
-  if (update) update.textContent = 'Mise à jour · v0.447 · Cinématiques et interface Bhaal';
+  if (update) update.textContent = 'Mise à jour · v0.448 · Générique, réflexes et décors';
 })();

@@ -275,7 +275,7 @@
   }
 
   const update = document.querySelector('.menuUpdateBubble');
-  if (update) update.textContent = 'Mise à jour · v0.447 · Cinématiques et interface Bhaal';
+  if (update) update.textContent = 'Mise à jour · v0.448 · Générique, réflexes et décors';
 
   window.SylviniaFinaleCinema = {
     src: SRC,

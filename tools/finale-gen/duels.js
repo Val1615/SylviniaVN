@@ -41,7 +41,7 @@
           c17_revelation: ['✕', 'illisible', 1],
           c17_m4_lecture: ['✕', 'ses coups ne se lisent plus', 1], c17_m4: ['✕', 'ses coups ne se lisent plus', 1], c17_m4_r: ['✕', 'illisible', 1],
           c17_m5_lecture: ['⟶', 'le portail · en finir'], c17_m5: ['⟶', 'le portail · en finir'],
-          c17_qte: ['⚡', `la griffe vers la gorge · fenêtre ${(DUELS.s04.qteMs(v) / 1000).toFixed(1)} s`],
+          c17_qte: ['⚡', `la griffe vers la gorge · fenêtre ${(Math.max(QTE_MIN, Math.min(QTE_MAX, DUELS.s04.qteMs(v) * QTE_SCALE)) / 1000).toFixed(1)} s`],
         };
         const choice = /^c17_m\d$|^c17_qte$/.test(id), lecture = /_lecture$|_intro$|^c17_revelation$/.test(id);
         const R = ph === 1 ? 'a' : 'r';
@@ -185,7 +185,7 @@
         }[id] || ['Tient la tempête', '', 'r'];
         const terr = v.blizzard >= 8 ? ['Tempête porteuse', 't4'] : v.blizzard >= 5 ? ['Neige battue', 't3'] : v.blizzard >= 2 ? ['Glace fendue', 't2'] : ['Tempête mourante', 't1'];
         let combo = '';
-        if (id === 'c18_bh_sync') combo = `<span class="combo"><b>❄ Synchronisation</b> fenêtre ${((5000 + 800 * lien - (f.s08Brulure ? 600 : 0)) / 1000).toFixed(1).replace('.', ',')} s${bon.map((x) => ` <i class="${x[1][0] === '+' ? 'bon' : 'mal'}">${x[0]} ${x[1]}</i>`).join('')}</span>`;
+        if (id === 'c18_bh_sync') combo = `<span class="combo"><b>❄ Synchronisation</b> fenêtre ${(Math.max(QTE_MIN, Math.min(QTE_MAX, (5000 + 800 * lien - (f.s08Brulure ? 600 : 0)) * QTE_SCALE)) / 1000).toFixed(1).replace('.', ',')} s${bon.map((x) => ` <i class="${x[1][0] === '+' ? 'bon' : 'mal'}">${x[0]} ${x[1]}</i>`).join('')}</span>`;
         else if (id === 'c18_bh_dragon') combo = `<span class="combo"><b>❄ Dragon de glace</b> Arcane d’Hylee : <i class="${v.flux < 5 ? 'mal' : 'bon'}">Portail 5</i> <i class="${v.flux < 4 ? 'mal' : 'bon'}">Gorge 4</i> <i class="bon">Ligne 2</i></span>`;
         else if (id === 'c18_bh_blizzard') combo = `<span class="combo">Seule pour l’instant. Chaque rafale, la cicatrice la fait payer.</span>`;
         const on = roles[2];
@@ -485,7 +485,7 @@
     }).join('');
     const meta = d.meta(v, step);
     const mood = moodOf(sc, id); const it = intensity();
-    const qte = opts.qte ? `<div class="fdQte${opts.qte.left < 2.2 ? ' fdQteLast' : ''}" data-duel="${sc.fduel}"><span class="fdQteLab">⚡ ${opts.qte.label}</span><span class="fdQteTrack"><i style="width:${opts.qte.pct}%"></i></span><b id="fdQteTimer">${opts.qte.left.toFixed(1)} s</b></div>` : '';
+    const qte = opts.qte ? `<div class="fdQte${opts.qte.left < 1.0 ? ' fdQteLast' : ''}" data-duel="${sc.fduel}"><span class="fdQteLab">⚡ ${opts.qte.label}</span><span class="fdQteTrack"><i style="width:${opts.qte.pct}%"></i></span><b id="fdQteTimer">${opts.qte.left.toFixed(1)} s</b></div>` : '';
     const hudBar = `<div class="combatHud fdHud" data-duel="${sc.fduel}" data-mood="${mood}" data-int="${it}"${corrupt ? ' data-emprise="1"' : ''}${phase ? ` data-phase="${phase}"` : ''}${opts.qte ? ' data-qte="1"' : ''} style="--fd-n:${shown.length}">${boxes}</div>`;
     const plus = `${panel}<div class="combatMeta fdMeta${opts.qte ? ' fdQteOn' : ''}" data-int="${it}"><span>${d.mini} · ${meta[0]}</span><span>${meta[1]} <button type="button" class="fdFxBtn" data-fdfx="1"${it === 'reduit' ? ' disabled title="Animations réduites (réglage du système ou de la Bibliothèque)"' : ' title="Flashs, secousses et tremblements : intenses ou doux"'}>✦ ${fxLabel()}</button></span></div>`;
     return { html: wrapHud(sc.fduel, hudBar, `${tac ? tacHtml(tac, it) : ''}${guideHtml(sc, id)}`, plus, qte, !!panel), v, prev };
@@ -493,7 +493,7 @@
 
   // ───── QTE ─────
   let qte = null;
-  const stopQte = () => { if (qte) { clearInterval(qte.t); qte = null; } const j = jeu(); if (j) j.classList.remove('fd-qte', 'fd-qte-wait'); clearQteLayer(); };
+  const stopQte = () => { if (qte) { clearInterval(qte.t); qte = null; try { const hh = fxHost(); if (hh) delete hh.dataset.fdQte; } catch (_e) { /* ignore */ } } const j = jeu(); if (j) j.classList.remove('fd-qte', 'fd-qte-wait'); clearQteLayer(); };
   const paused = () => {
     if (document.hidden) return true;
     const g = document.getElementById('game'); if (g && g.classList.contains('hidden')) return true;
@@ -515,7 +515,35 @@
     go(sc.fqte.fail);
     return true;
   };
-  const durationOf = (sc) => { const q = sc.fqte; const ms = typeof q.ms === 'function' ? q.ms() : q.ms; return Math.max(2500, ms || 6000); };
+  /* v0.448 : fenêtres de réflexe nettement plus courtes (retour Fold : « trop long, pas assez de pression »).
+     Les durées d’origine (3,4 à 6 s, modulées par les caractéristiques) sont ramenées à ~1,7-2,4 s : le plus bas reste confortable au pouce. */
+  /* v0.448 : pendant un réflexe, seul le chrono du HUD change : on le met à jour sur place au lieu de réécrire tout le HUD
+     toutes les 80 ms (les animations du HUD repartaient de zéro à chaque réécriture : clignotements). */
+  const QTE_RE = /<div class="fdQte[^"]*"[\s\S]*?<\/b><\/div>/;
+  const writeHud = (st, html) => {
+    if (!st) return;
+    const key = String(html).replace(QTE_RE, '§');
+    const cur = st.querySelector('.fdQte');
+    if (cur && st.dataset.fdHudKey === key) {
+      const m = String(html).match(QTE_RE);
+      if (m) {
+        const t = document.createElement('template'); t.innerHTML = m[0]; const n = t.content.firstElementChild;
+        if (n) {
+          if (cur.className !== n.className) cur.className = n.className;
+          const a = cur.querySelector('.fdQteTrack i'), b2 = n.querySelector('.fdQteTrack i');
+          if (a && b2 && a.style.width !== b2.style.width) a.style.width = b2.style.width;
+          const tb = cur.querySelector('b'), nb = n.querySelector('b');
+          if (tb && nb && tb.textContent !== nb.textContent) tb.textContent = nb.textContent;
+          const tl = cur.querySelector('.fdQteLab'), nl = n.querySelector('.fdQteLab');
+          if (tl && nl && tl.textContent !== nl.textContent) tl.textContent = nl.textContent;
+          return;
+        }
+      }
+    }
+    st.innerHTML = html; st.dataset.fdHudKey = key;
+  };
+  const QTE_SCALE = 0.5, QTE_MIN = 1700, QTE_MAX = 2400;
+  const durationOf = (sc) => { const q = sc.fqte; const ms = typeof q.ms === 'function' ? q.ms() : q.ms; return Math.round(Math.max(QTE_MIN, Math.min(QTE_MAX, (ms || 4200) * QTE_SCALE))); };
   const waitPhase = () => {
     if (!qte || !qte.wait) return 'arm';
     const elapsed = qte.total - qte.left;
@@ -634,17 +662,17 @@
     if (btn) { btn.textContent = lab; btn.classList.add('is-open'); btn.disabled = Date.now() < (qte.inputAt || 0); }
     if (fill) fill.style.width = pct + '%';
     if (time) time.textContent = left.toFixed(1) + ' s';
-    if (layer) layer.classList.toggle('is-late', left < 1.6);
+    if (layer) layer.classList.toggle('is-late', left < 1.0);
   };
 
   const startQte = (sc, id) => {
     if (qte && qte.id === id) return;
     stopQte();
     const wait = sc.fqte && sc.fqte.mode === 'wait';
-    const arm = wait ? (typeof sc.fqte.arm === 'function' ? sc.fqte.arm() : (sc.fqte.arm || 2600)) : 0;
-    const windowMs = wait ? (typeof sc.fqte.window === 'function' ? sc.fqte.window() : (sc.fqte.window || 2200)) : 0;
+    const arm = wait ? Math.round((typeof sc.fqte.arm === 'function' ? sc.fqte.arm() : (sc.fqte.arm || 2600)) * 0.8) : 0;
+    const windowMs = wait ? Math.min(1800, typeof sc.fqte.window === 'function' ? sc.fqte.window() : (sc.fqte.window || 2200)) : 0;
     const total = wait ? arm + windowMs + 400 : durationOf(sc);
-    qte = { id, sc, total, left: total, delay: wait ? 400 : 700, t: 0, wait, arm, window: windowMs, inputAt: Date.now() + (wait ? 450 : 700), opened: false };
+    qte = { id, sc, total, left: total, delay: wait ? 350 : 450, t: 0, wait, arm, window: windowMs, inputAt: Date.now() + (wait ? 400 : 450), opened: false };
     mountQteLayer(sc, id);
     if (!wait && /^s08$/.test(sc.fduel || '') && BLOW_MID_QTE.test(id)) setTimeout(() => { if (qte && qte.id === id && state.scene === id) { try { fdbBlow(0.8); } catch (_e) {} } }, 1500);
     let lastTick = Date.now();
@@ -666,18 +694,18 @@
         const pct = inWin ? Math.max(0, 100 - ((elapsed - qte.arm) / qte.window) * 100) : Math.min(100, (elapsed / qte.arm) * 100);
         const label = inWin ? (sc.fqte.openLabel || 'Maintenant · laisse-la venir') : (sc.fqte.label || 'Attends la fenêtre');
         const { html } = hudHtml(sc, id, { static: true, qte: { label, pct, left: Math.max(0, (inWin ? (qte.arm + qte.window - elapsed) : (qte.arm - elapsed)) / 1000) } });
-        if (st) st.innerHTML = html;
+        writeHud(st, html);
         const j = jeu(); if (j) j.classList.toggle('fd-qte', inWin);
         j && j.classList.toggle('fd-qte-wait', !inWin);
         updateQteLayer();
         return;
       }
       if (qte.left <= 0) { expire(); return; }
-      if (Math.ceil(qte.left / 1000) < before && qte.left < 3500) sfx('tick');
+      if (Math.ceil(qte.left / 500) < Math.ceil((qte.left + dt) / 500) && qte.left < 2500) sfx('tick');
       const hh = fxHost(); if (hh && !hh.dataset.fdQte && fxState) { hh.dataset.fdQte = '1'; }
       const st = document.getElementById('stats');
       const { html } = hudHtml(sc, id, { static: true, qte: { label: sc.fqte.label, pct: Math.max(0, qte.left / qte.total * 100), left: qte.left / 1000 } });
-      if (st) st.innerHTML = html;
+      writeHud(st, html);
       const j = jeu(); if (j && !j.classList.contains('fd-qte')) j.classList.add('fd-qte');
       updateQteLayer();
     };
@@ -737,7 +765,8 @@
       moods: { c18_bh_blizzard_r: 'desespoir', c18_bh_fin: 'apaisement' },
       bursts: {
         c18_bh_sync: { who: 'Remerii · Hylee', title: 'Synchronisation', sub: 'Le blizzard et l’Arcane ne font qu’un', mood: 'urgence', court: true },
-        c18_bh_dragon: { who: 'Remerii', title: 'Dragon de glace', sub: 'Le blizzard prend forme', mood: 'urgence' },
+        /* v0.448 : le titre du duel du dragon s’ouvre avec le déchaînement (c18_dragon), plus au choix final (c18_bh_dragon, qui arrivait après cinq écrans de récit) */
+        c18_dragon: { who: 'Remerii', title: 'Dragon de glace', sub: 'Le blizzard prend forme', mood: 'urgence' },
       } },
   };
   // Chaque duel a sa grammaire : bandeau persona (S04), pierre qui s’écrase (S06), sceau d’encre (S07), givre en tandem (S08).
@@ -875,15 +904,23 @@
   const setHostAttrs = (h) => {
     if (!h || !fxState) return;
     const t = THEMES[fxState.theme];
-    h.dataset.fdMood = fxState.mood; h.dataset.fdTheme = fxState.theme; h.dataset.fdInt = intensity();
-    if (fxState.crit) h.dataset.fdCrit = '1'; else delete h.dataset.fdCrit;
-    if (qte && qte.id === fxState.id) h.dataset.fdQte = '1'; else delete h.dataset.fdQte;
-    h.style.setProperty('--fd-edge', t.edge); h.style.setProperty('--fd-glow', t.glow); h.style.setProperty('--fd-hot', t.hot); h.style.setProperty('--fd-dark', t.dark);
+    /* v0.448 : on n’écrit que ce qui change (avant, ces attributs étaient réécrits à chaque image : recalculs de style inutiles, saccades) */
+    const put = (k, v) => { if (v == null) { if (k in h.dataset) delete h.dataset[k]; } else if (h.dataset[k] !== v) h.dataset[k] = v; };
+    put('fdMood', fxState.mood); put('fdTheme', fxState.theme); put('fdInt', intensity());
+    put('fdCrit', fxState.crit ? '1' : null);
+    put('fdQte', qte && qte.id === fxState.id ? '1' : null);
+    const sp = (k, v) => { if (h.style.getPropertyValue(k) !== v) h.style.setProperty(k, v); };
+    sp('--fd-edge', t.edge); sp('--fd-glow', t.glow); sp('--fd-hot', t.hot); sp('--fd-dark', t.dark);
   };
   const clearHost = (h) => {
     if (!h) return;
     ['fdMood', 'fdTheme', 'fdInt', 'fdCrit', 'fdQte'].forEach((k) => delete h.dataset[k]);
     const L = h.querySelector(':scope > .fdFx'); if (L) L.remove();
+  };
+  let liveBurst = null;
+  const paintCut = (cut, b) => {
+    cut.className = 'fdFxCut'; cut.dataset.style = (STYLE[fxState && fxState.duel] || STYLE.s04).cut; cut.innerHTML = `<div class="fdCutBand" role="presentation"><i class="fdCutWho">${b.who}</i><b class="fdCutTitle">${b.title}</b><span class="fdCutSub">${b.sub}</span></div>`;
+    void cut.offsetWidth; cut.classList.add('on'); if (b.court) cut.classList.add('court');
   };
   const syncFx = () => {
     const R = window.BibliothequeAstrale && BibliothequeAstrale.racine;
@@ -891,7 +928,10 @@
     const h = fxHost();
     [jeu(), document.getElementById('stage')].forEach((x) => { if (x && x !== h) clearHost(x); });
     if (!fxState) { clearHost(h); return null; }
-    const L = ensureLayer(h); setHostAttrs(h); return L;
+    const L = ensureLayer(h); setHostAttrs(h);
+    /* v0.448 : si l’interface a reconstruit .jeu pendant un bandeau, on le repose sur la nouvelle couche pour le temps restant. */
+    if (liveBurst && Date.now() < liveBurst.until) { const c = L.querySelector('.fdFxCut'); if (c && !c.classList.contains('on')) paintCut(c, liveBurst.b); }
+    return L;
   };
 
   // Particules légères (canvas) : braises, cendres, poussière, éclats d’arcane, neige.
@@ -925,7 +965,10 @@
   const frame = (t) => {
     raf = 0;
     if (!fxState || document.hidden) { if (cx && cv) cx.clearRect(0, 0, cv.width, cv.height); return; }
-    const L = syncFx(); if (!L) return;
+    /* v0.448 : la resynchronisation complète (nettoyage des hôtes, attributs) n’est plus rejouée à chaque image */
+    let L = null;
+    { const hh = fxHost(); const cur = hh && hh.querySelector(':scope > .fdFx'); L = (cur && cur === (cv && cv.parentNode)) ? cur : syncFx(); }
+    if (!L) return;
     const c = L.querySelector('canvas');
     const W = L.clientWidth, H = L.clientHeight;
     if (!W || !H) { raf = requestAnimationFrame(frame); return; }
@@ -973,12 +1016,12 @@
     const L = syncFx(); if (!L) return;
     const it = intensity();
     const cut = L.querySelector('.fdFxCut'), fl = L.querySelector('.fdFxFlash');
-    cut.className = 'fdFxCut'; cut.dataset.style = (STYLE[fxState && fxState.duel] || STYLE.s04).cut; cut.innerHTML = `<div class="fdCutBand" role="presentation"><i class="fdCutWho">${b.who}</i><b class="fdCutTitle">${b.title}</b><span class="fdCutSub">${b.sub}</span></div>`;
-    void cut.offsetWidth; cut.classList.add('on'); if (b.court) cut.classList.add('court');
+    paintCut(cut, b);
     if (it === 'intense') { fl.className = 'fdFxFlash'; void fl.offsetWidth; fl.classList.add('cut'); }
     const dur = b.court ? 1450 : 2250;
-    cutUntil = Date.now() + dur;
-    clearTimeout(burst.t); burst.t = setTimeout(() => { cut.classList.remove('on'); cut.innerHTML = ''; }, dur);
+    cutUntil = Date.now() + dur; liveBurst = { b, until: cutUntil };
+    clearTimeout(burst.t); burst.t = setTimeout(() => { liveBurst = null; const c = (syncFx() || document).querySelector('.fdFxCut') || cut; c.classList.remove('on'); c.innerHTML = ''; }, dur);
+    clearInterval(burst.i); burst.i = setInterval(() => { if (!liveBurst || Date.now() >= liveBurst.until) { clearInterval(burst.i); return; } syncFx(); }, 100);
     sfx((STYLE[fxState && fxState.duel] || STYLE.s04).bascule);
     rampMusic(.3, 160); setTimeout(() => rampMusic(moodVol(fxState ? fxState.mood : 'urgence') * 1.0, 1500, .3), 420);
   };
@@ -995,6 +1038,18 @@
     fl.className = 'fdFxFlash'; void fl.offsetWidth; fl.classList.add('hit');
   };
 
+  /* v0.448 : l’interface reconstruit .jeu quelques dizaines de ms après le rendu quand le fond change. Un bandeau lancé trop tôt
+     partait dans l’ancien .jeu et se perdait (titre du dragon absent ou tardif). On attend que .jeu soit stable (120 ms, 700 ms au plus). */
+  const whenStable = (cb) => {
+    let node = jeu(), since = Date.now(); const t0 = since;
+    const poll = () => {
+      const n = jeu(), now = Date.now();
+      if (n !== node) { node = n; since = now; }
+      if (now - since >= 120 || now - t0 > 700) { cb(); return; }
+      setTimeout(poll, 40);
+    };
+    setTimeout(poll, 40);
+  };
   const setFx = (sc, id, entering, v) => {
     const f = FX[sc.fduel]; const d = DUELS[sc.fduel];
     const mood = moodOf(sc, id);
@@ -1005,7 +1060,7 @@
     requestAnimationFrame(syncFx); setTimeout(syncFx, 160); setTimeout(syncFx, 600);
     if (!entering) return;
     const b = f && f.bursts[id];
-    if (b) setTimeout(() => burst(b), sc.fintro ? 1100 : 60);
+    if (b) setTimeout(() => whenStable(() => { if (state.scene === id) burst(b); }), sc.fintro ? 1100 : 0);
     const st = d.stamps && d.stamps[id] && d.stamps[id](flags(), v);
     if (st && !b) setTimeout(() => stamp(st, BAD_STAMPS.includes(st)), 320);
     else if (mood !== prevMood) rampMusic(moodVol(mood), mood === 'desespoir' ? 2600 : 900);
@@ -1013,7 +1068,7 @@
   };
   const leaveFx = () => {
     if (!fxState) return;
-    fxState = null; cutUntil = 0; syncFx(); if (volMult !== 1) rampMusic(1, 900);
+    fxState = null; cutUntil = 0; liveBurst = null; syncFx(); if (volMult !== 1) rampMusic(1, 900);
   };
 
   // Bouton « Effets » du HUD (délégué : le HUD est recopié dans l’interface Bibliothèque).
@@ -1999,13 +2054,15 @@
 .fdStageQteBtn.is-open{animation:fdQtePulse .55s ease-in-out infinite;pointer-events:auto}
 .fdStageQteBtn.is-wait{opacity:.45;box-shadow:none;border-color:rgba(255,244,194,.35);transform:translate(-50%,-50%) scale(.78);cursor:default}
 .fdStageQteBtn:active{transform:translate(-50%,-50%) scale(.94)}
-.fdStageQteBar{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);z-index:31;width:min(420px,70%);height:8px;border-radius:99px;background:rgba(0,0,0,.55);border:1px solid rgba(255,226,156,.35);overflow:hidden;pointer-events:none}
-.fdStageQteBar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ffd27a,#ff3d00);transform-origin:left}
-.fdStageQteBar b{position:absolute;right:8px;top:-20px;color:#fff3ca;font:700 12px/1 sans-serif;text-shadow:0 1px 4px #000}
+.fdStageQteBar{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);z-index:31;width:min(460px,76%);height:12px;border-radius:99px;background:rgba(0,0,0,.55);border:1px solid rgba(255,226,156,.35);overflow:hidden;pointer-events:none}
+.fdStageQteBar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ffd27a,#ff3d00);transform-origin:left;transition:width .09s linear}
+.fdStageQteBar b{position:absolute;right:8px;top:-24px;color:#fff3ca;font:800 16px/1 sans-serif;text-shadow:0 1px 4px #000;font-variant-numeric:tabular-nums}
 .fdStageQteLayer.is-late .fdStageQteBar i{background:linear-gradient(90deg,#ff7a3d,#ff1a1a)}
+.fdStageQteLayer.is-late .fdStageQteBar{animation:fdQteHot .32s ease-in-out infinite alternate}
+@keyframes fdQteHot{from{box-shadow:0 0 0 rgba(255,40,40,0)}to{box-shadow:0 0 14px rgba(255,50,40,.9)}}
 @keyframes fdQtePulse{0%,100%{transform:translate(-50%,-50%) scale(.92)}50%{transform:translate(-50%,-50%) scale(1.04)}}
 @media (max-width:900px) and (max-height:600px){.fdStageQteBtn{min-width:108px;min-height:108px;font-size:12px}.fdStageQteHint{font-size:14px;padding:10px 14px;top:4%;max-width:94%}}
-@media (prefers-reduced-motion:reduce){.fdStageQteBtn.is-open{animation:none}}
+@media (prefers-reduced-motion:reduce){.fdStageQteBtn.is-open,.fdStageQteLayer.is-late .fdStageQteBar{animation:none}}
 .jeu.fd-qte .choix,.jeu.fd-qte-wait .choix,#stage.fdQteOnStage ~ * .choix{/* les QTE ne sont plus des choix */}
 .jeu.fd-qte-wait .choix .ch{animation:none;box-shadow:none;opacity:.72}
 @keyframes fdBhaalCrack{0%{filter:none}30%{filter:contrast(1.15) brightness(1.05)}100%{filter:none}}
