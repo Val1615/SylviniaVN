@@ -177,6 +177,7 @@
     token += 1;
     playing = false;
     visitDone = staying;
+    try { window.SylviniaBus && SylviniaBus.emit('cinematic:end', { scene: SCENE, reason: reason || '' }); } catch (_e) { /* ignore */ }  // v0.453
     stopFade();
     bindKeys(false);
     const root = document.getElementById(OVERLAY_ID);
@@ -208,6 +209,7 @@
     const mine = ++token;
     playing = true;
     visitDone = false;
+    try { window.SylviniaBus && SylviniaBus.emit('cinematic:start', { scene: SCENE }); } catch (_e) { /* ignore */ }  // v0.453
     const root = ensureOverlay();
     const video = root.querySelector('video');
     showPrompt(false);
@@ -275,7 +277,7 @@
   }
 
   const update = document.querySelector('.menuUpdateBubble');
-  if (update) update.textContent = 'Mise à jour · v0.452 · Projet Fluidité · surcouche allégée';
+  if (update) update.textContent = 'Mise à jour · v0.453 · Projet Fluidité · profils graphiques';
 
   window.SylviniaFinaleCinema = {
     src: SRC,

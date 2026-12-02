@@ -37941,6 +37941,8 @@ body.force16x9Fullscreen:has(#progression:not(.hidden)) .screen.card:not(.hidden
   }
 
   function scheduleReserveSync(){
+    // v0.453 : passe commune de mise en page classique (mêmes délais, demandes regroupées, rien sous la Bibliothèque)
+    if(window.SylviniaClassicLayout){ window.SylviniaClassicLayout.plan(syncSceneReserve, [0, 60, 260]); return; }
     requestAnimationFrame(syncSceneReserve);
     setTimeout(syncSceneReserve, 60);
     setTimeout(syncSceneReserve, 260);
@@ -38417,6 +38419,8 @@ body.trailer16x9:not(.legacyVisualUI) #gameCard #trailerVNControls{
   }
 
   function scheduleSync(){
+    // v0.453 : passe commune de mise en page classique (mêmes délais, demandes regroupées, rien sous la Bibliothèque)
+    if(window.SylviniaClassicLayout){ window.SylviniaClassicLayout.plan(syncCurrentVisualLayout, [0, 60, 240]); return; }
     requestAnimationFrame(syncCurrentVisualLayout);
     setTimeout(syncCurrentVisualLayout, 60);
     setTimeout(syncCurrentVisualLayout, 240);
@@ -38622,6 +38626,8 @@ body.trailer16x9:not(.legacyVisualUI) #gameCard .choiceBtn.continueBtn{
   }
 
   function schedule(){
+    // v0.453 : passe commune de mise en page classique (mêmes délais, demandes regroupées, rien sous la Bibliothèque)
+    if(window.SylviniaClassicLayout){ window.SylviniaClassicLayout.plan(syncChoiceColumn, [0, 70, 260]); return; }
     requestAnimationFrame(syncChoiceColumn);
     setTimeout(syncChoiceColumn, 70);
     setTimeout(syncChoiceColumn, 260);
@@ -42006,6 +42012,8 @@ body.trailer16x9:not(.legacyVisualUI) #gameCard .choices::-webkit-scrollbar-thum
   }
 
   function scheduleV29(){
+    // v0.453 : passe commune de mise en page classique (mêmes délais, demandes regroupées, rien sous la Bibliothèque)
+    if(window.SylviniaClassicLayout){ window.SylviniaClassicLayout.plan(syncV29Dialogue, [0, 50, 180, 420]); return; }
     requestAnimationFrame(syncV29Dialogue);
     setTimeout(syncV29Dialogue, 50);
     setTimeout(syncV29Dialogue, 180);
@@ -42372,6 +42380,8 @@ body.trailer16x9:not(.legacyVisualUI) #gameCard .choices::-webkit-scrollbar-thum
   }
 
   function scheduleV30(){
+    // v0.453 : passe commune de mise en page classique (mêmes délais, demandes regroupées, rien sous la Bibliothèque)
+    if(window.SylviniaClassicLayout){ window.SylviniaClassicLayout.plan(syncV30CurrentVisual, [0, 40, 140, 360]); return; }
     requestAnimationFrame(syncV30CurrentVisual);
     setTimeout(syncV30CurrentVisual, 40);
     setTimeout(syncV30CurrentVisual, 140);
@@ -42851,6 +42861,8 @@ body.vn31MobileCurrentPortrait.mobileUI.athHidden:not(.legacyVisualUI) #gameCard
   }
 
   function scheduleV31(){
+    // v0.453 : passe commune de mise en page classique (mêmes délais, demandes regroupées, rien sous la Bibliothèque)
+    if(window.SylviniaClassicLayout){ window.SylviniaClassicLayout.plan(syncV31MobileCurrent, [0, 40, 160, 420]); return; }
     requestAnimationFrame(syncV31MobileCurrent);
     setTimeout(syncV31MobileCurrent, 40);
     setTimeout(syncV31MobileCurrent, 160);
@@ -43395,6 +43407,8 @@ body.vn32MobilePortrait.mobileUI.athHidden:not(.legacyVisualUI) #gameCard .stage
   }
 
   function scheduleV32(){
+    // v0.453 : passe commune de mise en page classique (mêmes délais, demandes regroupées, rien sous la Bibliothèque)
+    if(window.SylviniaClassicLayout){ window.SylviniaClassicLayout.plan(syncV32, [0, 40, 140, 360, 700]); return; }
     requestAnimationFrame(syncV32);
     setTimeout(syncV32, 40);
     setTimeout(syncV32, 140);
@@ -43527,6 +43541,8 @@ body.athHidden #gameCard .dialogueWrap > .stats{display:none!important;}
   }
 
   function scheduleV33Stats(){
+    // v0.453 : passe commune de mise en page classique (mêmes délais, demandes regroupées, rien sous la Bibliothèque)
+    if(window.SylviniaClassicLayout){ window.SylviniaClassicLayout.plan(syncV33Stats, [0, 40, 160]); return; }
     requestAnimationFrame(syncV33Stats);
     setTimeout(syncV33Stats, 40);
     setTimeout(syncV33Stats, 160);
@@ -44050,6 +44066,8 @@ html body.vn37MobilePortrait.mobileUI.trailer16x9.athHidden:not(.legacyVisualUI)
   }
 
   function schedule(){
+    // v0.453 : passe commune de mise en page classique (mêmes délais, demandes regroupées, rien sous la Bibliothèque)
+    if(window.SylviniaClassicLayout){ window.SylviniaClassicLayout.plan(sync, [0, 35, 130, 340]); return; }
     requestAnimationFrame(sync);
     setTimeout(sync, 35);
     setTimeout(sync, 130);
@@ -44904,6 +44922,8 @@ html body.vn38MobileStack.mobileUI:not(.legacyVisualUI) #gameCard.x12iQteModeV25
     }
 
     function schedule(){
+      // v0.453 : passe commune de mise en page classique (mêmes délais, demandes regroupées, rien sous la Bibliothèque)
+      if(window.SylviniaClassicLayout){ window.SylviniaClassicLayout.plan(sync, [0, 30, 120, 330]); return; }
       requestAnimationFrame(sync);
       setTimeout(sync, 30);
       setTimeout(sync, 120);
@@ -54253,23 +54273,24 @@ Le choix d’attendre devient, lui aussi, une manière d’agir.`,
   }
 })();
 </script>
-<script src="fusion/story-perf-core.js?v=2"></script>
-<script src="fusion/story-fx-engine.js?v=1"></script>
+<script src="fusion/story-perf-core.js?v=3"></script>
+<script src="fusion/story-fx-engine.js?v=2"></script>
+<script src="fusion/story-perf-options.js?v=2"></script>
 <script src="fusion/story-finale-s01.js?v=7"></script>
 <script src="fusion/story-finale-media.js?v=5"></script>
 <script src="fusion/story-finale-s02.js?v=11"></script>
 <script src="fusion/story-finale-s06.js?v=13"></script>
-<script src="fusion/story-finale-s09.js?v=25"></script>
-<script src="fusion/story-finale-duels.js?v=17"></script>
-<script src="fusion/story-finale-cinema.js?v=22"></script>
-<script src="fusion/story-finale-atmos.js?v=7"></script>
-<script src="fusion/story-chapter-preload.js?v=4"></script>
+<script src="fusion/story-finale-s09.js?v=26"></script>
+<script src="fusion/story-finale-duels.js?v=18"></script>
+<script src="fusion/story-finale-cinema.js?v=23"></script>
+<script src="fusion/story-finale-atmos.js?v=8"></script>
+<script src="fusion/story-chapter-preload.js?v=5"></script>
 <script src="fusion/story-video-veille.js?v=1"></script>
 <script src="fusion/story-generique-credits.js?v=13"></script>
 <script src="fusion/story-generique-chronique.js?v=4"></script>
-<script src="fusion/story-generique.js?v=25"></script>
+<script src="fusion/story-generique.js?v=26"></script>
 <script src="fusion/story-music-hold.js?v=1"></script>
-<script src="assets/ui/biblio-astrale/adapter.js?v=58"></script>
+<script src="assets/ui/biblio-astrale/adapter.js?v=59"></script>
 <script src="fusion/story-perf-monitor.js?v=1"></script>
 <script src="assets/js/chapter14-silhouettes.js?v=2"></script>
 <!-- Sylvinia Studio : modifications publiées depuis l'éditeur (studio/). Fichier vide = jeu d'origine. -->

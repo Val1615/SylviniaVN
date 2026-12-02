@@ -8,7 +8,7 @@ Consigne de référence : « Projet Fluidité » (Valentin, audit de référence
 | B | v0.450 | Mémoire et préchargement | **livrée** |
 | C | v0.451 | Effets, rendu et QTE | **livrée** |
 | D | v0.452 | Optimisation de la surcouche (adaptateur) | **livrée** |
-| E | v0.453 | Consolidation et profils graphiques | à venir |
+| E | v0.453 | Consolidation et profils graphiques | **livrée** |
 | F | v0.454 | Validation et stabilisation | à venir |
 
 Invariants tenus à chaque étape : sprites et illustrations PNG intouchés (ni conversion, ni redimension, mêmes chemins), interface classique conservée, Bibliothèque astrale toujours en surcouche via `assets/ui/biblio-astrale/adapter.js`, aucune règle de duel, durée de QTE, fenêtre de validation ou équilibrage modifié, sauvegardes `sylvinia_vn_v82` compatibles sans réinitialisation, Chroniques Alternatives et Studio non touchés.
@@ -554,3 +554,118 @@ Captures côte à côte base / v0.452 : produites par `tools/perf/surcouche_visu
 
 1. Étape E : profils graphiques (niveaux de qualité de SylviniaFX) et consolidation.
 2. Scripts de mise en page de l'interface classique : les regrouper en une passe quand l'interface est visible, sans changer leurs règles.
+
+## Étape E · v0.453 · Consolidation et profils graphiques
+
+### Méthode de mesure
+
+- Même poste : Chrome sans interface ni GPU, Playwright, son coupé, `?nopreload=1`. **Émulation des tailles du Fold (830×525, 1024×880, 880×1024), pas le vrai téléphone.**
+- `main` (v0.452, `56788f3`, port 8941) contre la branche (port 8942), deux passes alternées par version.
+- Interface classique : captures figées (animations arrêtées, canvas masqués, même hasard) du récit (`s01`), d'un choix (`c18_choix_arcane`), d'un duel (`c17_m1`), de `c18_sceau` et `c19_serment_6`, variables CSS de mise en page de `#gameCard` relevées, exécutions des correctifs de mise en page comptées par changement de scène (`tools/perf/classique_e.py`).
+- Bibliothèque : mêmes captures figées et bascules que l'étape D, mesures `mesure_surcouche.py`.
+- Profils : Bhaal (`c18_bh_blizzard`, `c18_sceau_2`) en Cinématique puis en Performance, facteur d'échelle 2 pour que la résolution des canvas compte (`bhaal_profils.py`, `bhaal_captures.py`) ; profil Automatique soumis à une charge artificielle de 30 ms par image puis relâché (`auto_hysteresis.py`) ; écran d'options dans les deux interfaces (`options_e.py`).
+
+### Inventaire des scripts correctifs (§20)
+
+- `index.html` enveloppe `render` **49 fois**, `go` **28 fois**, `choose` 2 fois, `setScreen` 2 fois. Chaque enveloppe ajoute un comportement de chapitre (anciens chapitres compris) : aucune n'a été fusionnée, l'ordre d'appel en dépend.
+- **Dix planificateurs de mise en page de l'interface classique** relancés à chaque `render()` et redimensionnement, chacun avec un `requestAnimationFrame` et 2 à 4 minuteries : `syncSceneReserve` [60, 260 ms], `syncCurrentVisualLayout` [60, 240], `syncChoiceColumn` [70, 260], `syncV29Dialogue` [50, 180, 420], `syncV30CurrentVisual` [40, 140, 360], `syncV31MobileCurrent` [40, 160, 420], `syncV32` [40, 140, 360, 700], `syncV33Stats` [40, 160], v37 [35, 130, 340], v38 [30, 120, 330].
+- Laissés de côté volontairement : la barre d'outils (`syncToolbar`) et la pulsation du décor (`forceBgKey`), que l'adaptateur lit.
+
+### Problèmes identifiés
+
+**Confirmés**
+1. Les dix planificateurs tournaient chacun pour son compte : ≈ 230 à 390 exécutions de correctifs par changement de scène, dont beaucoup en double (plusieurs `render()` rapprochés), y compris sous la Bibliothèque où l'interface classique est masquée.
+2. Aucun signal commun entre modules : chaque module observait le DOM ou enveloppait le moteur pour savoir qu'une scène, un duel, un QTE ou une cinématique commençait.
+3. Pas de réglage pour alléger les effets sur un appareil qui peine.
+
+**Suspectés, non traités**
+- Plusieurs enveloppes de `render` relisent la scène à chaque appel ; leur coût n'apparaît pas au profileur (moins de 1 ms par rendu). Non modifiées.
+
+### Solutions apportées
+
+- **Passe commune de mise en page classique** (`window.SylviniaClassicLayout`, `story-perf-core.js`) : chaque planificateur garde ses fonctions, ses règles et **ses délais**, mais confie sa demande à un ordonnanceur unique : exécution dans l'ordre d'installation, une demande déjà prévue à moins de 12 ms près n'est pas dupliquée, une seule minuterie pour l'échéance la plus proche. Quand la Bibliothèque recouvre l'interface classique (hors QTE), les demandes sont mises de côté, puis rejouées ([0, 60, 240 ms]) dès que l'interface classique redevient visible (QTE, bascule). L'ancien code reste en repli si l'ordonnanceur est absent.
+- **Bus d'événements internes** (`window.SylviniaBus`, branché sur `SylviniaPerf`, sans rien remplacer) : `scene:enter`, `scene:exit`, `scene:rendered`, `ui:ready`, `ui:changed`, `duel:start`, `duel:update`, `duel:end`, `qte:start`, `qte:tick` (seulement s'il est écouté), `qte:end`, `settings:changed`, `cinematic:start`, `cinematic:end`, plus `perf:profile`, `app:hidden`, `app:visible`. API `on`, `off`, `once`, `emit`, `events()`, `listeners()`, `history()` (60 derniers, moniteur ouvert).
+- **Profils graphiques (§21)**, réglage `sylvinia_perf_profil` :
+
+| Profil | Qualité SylviniaFX | Résolution max. des canvas | Particules secondaires (ambiances) | Effets décoratifs (particules de la Bibliothèque) | Téléchargements simultanés (chargement / jeu) | Cache décodé |
+|---|---|---|---|---|---|---|
+| Automatique (par défaut) | suit l'appareil | | | | | |
+| Cinématique | haute (quantités d'origine) | inchangée | 60 i/s | toutes | inchangés | inchangé (128 Mo) |
+| Équilibré | moyenne | ×1,25 | 60 i/s | 60 % | 3 / 2 | 112 Mo |
+| Performance | basse | ×1 | 30 i/s | aucune | 2 / 1 | 96 Mo |
+
+  - Les profils ne font que **baisser** des valeurs ; Cinématique est exactement le comportement d'avant. « Nombre d'effets simultanés » = plafond du budget de particules commun à tous les effets (260 / 150 / 80).
+  - Jamais touchés : sprites, narration, règles des combats, durées des QTE, images clés, cinématiques essentielles.
+  - Priorités : animations réduites et accessibilité d'abord ; le réglage « Effets intenses / doux » des duels s'applique en plus (le plus sobre des deux l'emporte).
+  - **Automatique** : commence au niveau Cinématique ; fenêtres de 2 s ; descend d'un cran après 2 fenêtres de médiane > 24 ms (au plus une fois toutes les 6 s), remonte d'un cran après 5 fenêtres de médiane < 18 ms (au plus une fois toutes les 15 s) ; une pause de plus de 250 ms (onglet en arrière-plan) remet la fenêtre à zéro.
+- **Option dans les deux interfaces** : onglet « Performances » des Réglages de la Bibliothèque (quatre fiches dorées semi-transparentes), et carte « Performances » dans l'accordéon Options de l'écran titre classique (`fusion/story-perf-options.js`, mêmes polices Cinzel et Cormorant). Fiches de 50 à 56 px de haut, lisibles au doigt aux trois tailles.
+
+### Fichiers modifiés
+
+- `fusion/story-perf-core.js` (bus et passe commune, `?v=3`), `fusion/story-fx-engine.js` (profils, `?v=2`), `fusion/story-chapter-preload.js` (`?v=5`), nouveau `fusion/story-perf-options.js`
+- `tools/finale-gen/duels.js` = `fusion/story-finale-duels.js` (identiques : événements de duel et de QTE, résolution via le profil), `fusion/story-finale-atmos.js`, `fusion/story-finale-cinema.js`
+- `assets/ui/biblio-astrale/adapter.js` (`?v=59`), `adapter.css`
+- `index.html` (dix planificateurs, caches), `fusion/story-generique.js` (`GAME_VERSION` v0.453), `tools/finale-gen/extra_c19.js` et `fusion/story-finale-s09.js` régénéré (bulle)
+- `tools/perf/` (cinq scripts), ce document, `docs/production/finale_changelog.md`
+- Aucun fichier d'image, de son ou de vidéo touché.
+
+### Mesures avant / après (Chrome sans GPU, v0.452 → v0.453)
+
+**Interface classique, exécutions des correctifs de mise en page par changement de scène (3,5 s)**
+
+| Taille | Récit | Choix | Duel | `c18_sceau` | `c19_serment_6` |
+|---|---|---|---|---|---|
+| 830×525 | 231 → 43 | 390 → 28 | 255 → 43 | 305 → 41 | 251 → 41 |
+| 1024×880 | 239 → 43 | 348 → 75 | 259 → 43 | 309 → 37 | 239 → 43 |
+| 880×1024 | 223 → 39 | 358 → 59 | 229 → 43 | 263 → 41 | 223 → 43 |
+
+Côté v0.452, les passes des planificateurs v37 et v38 (fonctions anonymes nommées `sync`) sont déduites : total des `sync` moins ceux qui restent en v0.453 (barre d'outils et décor, non regroupés).
+
+Mises en page Chrome par changement de scène inchangées (13 à 148 selon la scène, ± 3), temps de script dans le bruit (± 5 ms) : le navigateur regroupait déjà une partie des passes. C'est le travail en double qui disparaît.
+
+**Bibliothèque, profil par défaut** : mêmes chiffres qu'en v0.452 à la marge de bruit près (deux passes par version ; ex. Bhaal bris 830×525, script 11,7 / 16,6 → 16,3 / 14,2 ms/s, 30 mises en page par seconde des deux côtés). Attendu : l'étape ne touche pas la synchronisation de la surcouche, et le profil par défaut reste au niveau Cinématique tant que l'appareil suit.
+
+**Bhaal, Cinématique → Performance (facteur d'échelle 2, deux passes)**
+
+| Taille | Scène | Particules (duel / ambiance) | Canvas | Temps de tâche ms/s | FPS |
+|---|---|---|---|---|---|
+| 830×525 | blizzard | 37 / 36 → 17 / 16 | 1245×788 → 830×525 | 141 à 150 → 84 à 85 | 60 → 59 |
+| 830×525 | `c18_sceau_2` | idem | idem | 144 à 149 → 86 à 97 | 60 → 60 |
+| 1024×880 | blizzard | 74 / 28 → 33 / 16 | 1536×1320 → 1024×880 | 165 à 175 → 99 à 100 | **50,5 à 50,8 → 58,3 à 58,5** |
+| 1024×880 | `c18_sceau_2` | idem | idem | 202 à 220 → 105 à 110 | 60 → 60 |
+| 880×1024 | blizzard | 74 / 28 → 33 / 16 | 1320×1536 → 880×1024 | 170 à 173 → 105 à 106 | 52,7 à 56,7 → 54,3 à 58,5 |
+| 880×1024 | `c18_sceau_2` | idem | idem | 207 à 216 → 107 à 109 | 59 à 60 → 60 |
+
+**Automatique** (charge artificielle de 30 ms par image pendant 14 s, puis rien) : Cinématique → Équilibré à 3,5 s → Performance à 9,6 s ; fin de la charge à 14 s ; Performance → Équilibré à 25,7 s → Cinématique à 41,8 s. Aucune oscillation.
+
+**Identité visuelle et comportement**
+
+| Vérification | Résultat |
+|---|---|
+| Interface classique, 5 scènes × 3 tailles | 0 pixel différent sur 13 captures ; 8 et 3 pixels sur `c18_sceau` (830×525, 880×1024), sous le seuil visible |
+| Variables de mise en page classiques | identiques, sauf `--vnContentColumn` sur 2 captures, qui varie aussi d'un lancement à l'autre de la v0.452 (64 % / 70 %) sans effet à l'écran |
+| Bibliothèque, mêmes captures que l'étape D | 0 pixel différent, sauf le bandeau « Codex mis à jour » du choix (même cause qu'en D) et un écart de lissage moyen de 0,19 / 255 sur le sprite en Classique après bascule (880×1024), sans décalage |
+| État lu, bascules dans les deux sens, 3 tailles | identique |
+
+Captures : écran d'options des deux interfaces, avant et après choix du profil Performance, et comparaisons Bhaal côte à côte (`options_e.py`, `bhaal_captures.py`).
+
+### Résultats des tests
+
+- Parcours complet des duels du final, épilogue et générique : identique à la v0.452 (bulle de version et arrondi d'un temps de QTE en pause, 1 680 → 1 679,9 ms), aucune erreur JavaScript.
+- Duels historiques (`old_duels_smoke.py`) : sortie identique à la v0.452.
+- `tools/finale-gen/duels.js` et `fusion/story-finale-duels.js` identiques ; `node --check` sur tous les fichiers modifiés.
+
+### Régressions
+
+- Aucune constatée.
+
+### Limitations restantes
+
+- Mesures dans Chrome sur ordinateur, pas sur le Fold. Sur un poste lent sans GPU, le profil Automatique peut descendre d'un cran sur les scènes lourdes, ce qui est son rôle.
+- Le générique n'émet pas encore `cinematic:start` / `cinematic:end`.
+- Les 49 enveloppes de `render` restent en place : les fusionner demanderait de rejouer chaque chapitre historique, pour un gain non mesurable.
+
+### Prochaines optimisations pertinentes
+
+1. Étape F : validation et stabilisation, procédure de test sur le Fold.
+2. Faire écouter le bus aux modules qui observent encore le DOM pour savoir qu'un duel ou un QTE commence.
