@@ -275,7 +275,7 @@
   }
 
   const update = document.querySelector('.menuUpdateBubble');
-  if (update) update.textContent = 'Mise à jour · v0.448 · Générique, réflexes et décors';
+  if (update) update.textContent = 'Mise à jour · v0.449 · Projet Fluidité · moniteur de performances';
 
   window.SylviniaFinaleCinema = {
     src: SRC,

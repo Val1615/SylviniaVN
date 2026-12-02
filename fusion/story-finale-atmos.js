@@ -4,8 +4,10 @@
   'use strict';
   const HOST_ID = 'svFinaleFx';
   const STYLE_ID = 'svFinaleFxStyle';
+  /* v0.449 (Projet Fluidité) : préférence système en cache (SylviniaPerf), plus de matchMedia à chaque image. */
+  const PF = window.SylviniaPerf || null;
   const reduced = () => {
-    try { if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return true; } catch (_e) {}
+    try { if (PF ? PF.media('(prefers-reduced-motion: reduce)') : (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return true; } catch (_e) {}
     try { return !!(window.BibliothequeAstrale && BibliothequeAstrale.reg && BibliothequeAstrale.reg.reduit); } catch (_e) { return false; }
   };
   /* L’interface « Bibliothèque astrale » vit dans un shadow DOM (BibliothequeAstrale.racine) : c’est là que le joueur voit
@@ -124,16 +126,19 @@
   const dpr = () => Math.min(1.5, window.devicePixelRatio || 1);
 
   const resizeCanvas = (c) => {
-    const r = c.getBoundingClientRect(); const d = dpr();
+    /* v0.449 : taille lue dans le cache (ResizeObserver + resize/orientation/pliage), plus de getBoundingClientRect à chaque image */
+    const r0 = PF ? PF.size(c) : null; const r = r0 ? { width: r0.bw, height: r0.bh } : c.getBoundingClientRect(); const d = dpr();
     const w = Math.max(1, Math.round(r.width * d)), h = Math.max(1, Math.round(r.height * d));
     const key = w + 'x' + h;
-    if (canvasSize !== key) { c.width = w; c.height = h; canvasSize = key; }
+    /* v0.449 : comparaison avec la taille réelle du canvas (un canvas recréé gardait sinon sa taille par défaut 300×150) */
+    if (canvasSize !== key || c.width !== w || c.height !== h) { c.width = w; c.height = h; canvasSize = key; }
     return { w, h, d };
   };
 
   const stopParts = () => {
     if (partRaf) cancelAnimationFrame(partRaf);
     partRaf = 0; particles = []; partLast = 0;
+    if (PF) { PF.setActive('atmos.parts', false); PF.gauge('particules.atmos', 0); }
     const c = canvas(); if (c) { const x = c.getContext('2d'); if (x) x.clearRect(0, 0, c.width, c.height); }
   };
 
@@ -147,13 +152,19 @@
     }
   };
 
+  let hostC = null, canC = null, ctxC = null, hostTick = 0;
   const loopParts = (now) => {
-    if (hidden() || reduced() || !ambiance) { stopParts(); return; }
-    const hEl = findHost();
-    if (!hEl || !hEl.getClientRects().length) { partRaf = requestAnimationFrame(loopParts); return; }
-    const c = canvas(); if (!c) { partRaf = 0; return; }
+    if (hidden() || reduced() || !ambiance) { stopParts(); if (PF) { PF.gauge('particules.atmos', 0); PF.setActive('atmos.parts', false); } return; }
+    const t0 = PF && PF.on ? performance.now() : 0;
+    /* v0.449 : hôte, canvas et contexte gardés en référence tant qu’ils restent dans le document */
+    if (++hostTick >= 15) { hostTick = 0; hostC = null; }
+    const hEl = (hostC && hostC.isConnected) ? hostC : (hostC = findHost());
+    const vis = hEl ? (PF ? PF.size(hEl).vis : hEl.getClientRects().length > 0) : false;
+    if (!hEl || !vis) { partRaf = requestAnimationFrame(loopParts); return; }
+    const c = (canC && canC.isConnected && canC.parentNode === hEl) ? canC : (canC = canvas(), ctxC = null, canC); if (!c) { partRaf = 0; return; }
     const { w, h, d } = resizeCanvas(c);
-    const ctx = c.getContext('2d'); if (!ctx) { partRaf = 0; return; }
+    const ctx = ctxC || (ctxC = c.getContext('2d')); if (!ctx) { partRaf = 0; return; }
+    if (PF && PF.muted('atmos')) { ctx.clearRect(0, 0, w, h); PF.gauge('particules.atmos', 0); partRaf = requestAnimationFrame(loopParts); return; }
     const dt = Math.min(0.05, (now - (partLast || now)) / 1000); partLast = now;
     ctx.clearRect(0, 0, w, h);
     const cap = reduced() ? 16 : (w * h > 1.2e6 ? 28 : 36);
@@ -169,6 +180,7 @@
     ctx.globalAlpha = 1;
     if (ambiance === 'blizzard' && particles.length < cap) spawn('blizzard', 1);
     if (ambiance === 'battlefield' && particles.length < cap * 0.7) spawn('battlefield', 1);
+    if (PF) { PF.gauge('particules.atmos', particles.length); PF.setActive('atmos.parts', true); if (t0) PF.add('atmos.parts', performance.now() - t0); }
     partRaf = requestAnimationFrame(loopParts);
   };
 

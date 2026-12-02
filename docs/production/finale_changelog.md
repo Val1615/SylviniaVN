@@ -1,5 +1,15 @@
 # Journal · Final du Tome I
 
+## v0.449 (branche `perf/fluidite-a`) · Projet Fluidité, étape A
+
+Instrumentation et corrections immédiates, sans changement visible pour le joueur. Détail, mesures et procédure de test sur le Fold : `docs/production/performance_optimization.md`.
+
+- **Sylvinia Performance Monitor** (mode DEV) : pastille « ⏱ Perf », bouton dans les Outils DEV ou `?perf=1`. FPS, temps de frame (médiane, p95, p99), frames longues, coût des modules, canvas, particules, vidéos, téléchargements, images gardées décodées, mémoire, anomalies, interrupteurs d’effets, export JSON/texte.
+- Noyau `SylviniaPerf` : préférences et `matchMedia` en cache, dimensions en cache (ResizeObserver regroupé, rotation et pliage), suspension des boucles en arrière-plan, garde de scène pour les tâches différées.
+- Duels : plus aucune lecture de `localStorage`, `matchMedia` ou `clientWidth` à chaque image ; la neige ou les braises repartent après un passage en arrière-plan ; le tampon différé ne déborde plus sur la scène suivante.
+- Ambiances du final : plus de `getBoundingClientRect`/`getClientRects`/`matchMedia` à chaque image ; un canvas recréé reprend la taille de l’écran.
+- Aucune règle, durée de QTE, image ni sauvegarde modifiée.
+
 ## v0.448 (branche `feat/retours-v0448`)
 
 Retours de Valentin sur la v0.447 (testée sur le Fold) : décor de Tia, Hylee aux cheveux blancs, générique, réflexes, titres, clignotements.
