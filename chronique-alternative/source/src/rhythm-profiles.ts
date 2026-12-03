@@ -180,6 +180,26 @@ export const RHYTHM_PROFILES: Record<string, RhythmProfile> = {
     captionMaxMs: 10000,
     moods: { main: "teasing", bouche: "hungry", langue: "sultry", frottement: "inviting", penetration: "smug", interlude: "haughty", rire: "smug" },
   },
+  "bellirith-valurn": {
+    character: "bellirith-valurn",
+    // Voie D « La troisième chaise reste » : vous menez. Bellirith à contretemps (◆), Valurn pulsation puis contre-pied (●).
+    // Aucun piège, aucune pénalité : un raté amène une pique, jamais une baisse de relation. Valurn n'a pas de banque
+    // de voix (aucun enregistrement libre à lui) : il reste silencieux plutôt que d'emprunter une autre voix.
+    difficulty: "normal",
+    bpm: { main: 66, bouche: 74, langue: 84, frottement: 72, penetration: [60, 80, 100], ramp: [118, 136] },
+    palette: { vive: "201,74,98", profonde: "36,18,32" },
+    voice: { dir: "bellirith", groups: { souffle: 3, soupir: 2, gemit: 5, apogee: 2, rire: 7 } },
+    voices: [
+      { key: "B", character: "bellirith", bank: { dir: "bellirith", groups: { souffle: 3, soupir: 2, gemit: 5, apogee: 2, rire: 7 } } },
+      { key: "V", character: "valurn", bank: { dir: "", groups: {} } },
+    ],
+    behaviours: {},
+    resistanceWeight: 0,
+    relationPenalty: 0,
+    relationPenalties: { bellirith: 0, valurn: 0 },
+    captionMaxMs: 10000,
+    moods: { main: "inviting", bouche: "hungry", langue: "sultry", frottement: "hungry", penetration: "sultry", interlude: "smug", rire: "smug" },
+  },
   "hylee-remerii": {
     character: "hylee-remerii",
     // À trois (lot 9) : la douceur de Hylee et la mesure de Remerii ; relais de sommets, aucun piège, sa mesure récompensée.

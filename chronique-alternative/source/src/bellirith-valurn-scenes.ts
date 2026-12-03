@@ -1,6 +1,8 @@
 import type { ChoiceData, DialogueLine } from "./game-data";
 import type { HRBeat } from "./hylee-remerii-cross-quest";
 import { B, C, DUO, P, STAND, T, V, W, BV_BELLIRITH_NIGHT, BV_BELLIRITH_STOOD, BV_BELLIRITH_TREND_GAVE, BV_STOOD_UP } from "./bellirith-valurn-kit";
+import type { BVNeverState } from "./bellirith-valurn-never-game";
+import { bvDRelance, bvVoieDOpen } from "./bellirith-valurn-voie-d";
 
 /**
  * Quête croisée Bellirith / Valurn : les étapes dialoguées.
@@ -23,10 +25,14 @@ export type BVSceneContext = {
   q6Tone?: BVQ6Tone;
   /** Partie conclue : le nombre de tours joués colore les souvenirs. */
   rounds?: number;
+  /** Partie « Je n’ai jamais » telle que jouée (voie D : déblocage et relance). */
+  never?: BVNeverState;
+  /** Issue de la nuit intime choisie (voie D : terminée ou interrompue). */
+  intimacyStatus?: "lived" | "stopped";
 };
 
 export type BVStyle = "discret" | "bellirith-provocateur" | "valurn-provocateur" | "double-provocateur" | "equilibre";
-export type BVEnding = "amical" | "taquin" | "a" | "b" | "c";
+export type BVEnding = "amical" | "taquin" | "a" | "b" | "c" | "d";
 export type BVQ6Tone = "rivalite" | "prudence" | "complicite";
 
 export type BVSceneData = HRBeat & {
@@ -36,6 +42,8 @@ export type BVSceneData = HRBeat & {
 
 const has = (ctx: BVSceneContext, flag: string) => ctx.flags.includes(flag);
 const stood = (ctx: BVSceneContext) => has(ctx, BV_BELLIRITH_STOOD) || has(ctx, BV_STOOD_UP);
+/** Voie D vécue jusqu’au bout (et non seulement choisie ou interrompue). */
+const dLived = (ctx: BVSceneContext) => ctx.ending === "d" && ctx.intimacyStatus === "lived";
 
 /* ------------------------------------------------------------------------ */
 /* Q1 · Les comptes de famille                                              */
@@ -389,7 +397,7 @@ function thirdChair(ctx: BVSceneContext): BVSceneData {
 /* ------------------------------------------------------------------------ */
 
 export const BV_ENDING_CHOICES: Record<BVEnding, string> = {
-  amical: "cross-bv-04-amical", taquin: "cross-bv-04-taquin", a: "cross-bv-04-a", b: "cross-bv-04-b", c: "cross-bv-04-c",
+  amical: "cross-bv-04-amical", taquin: "cross-bv-04-taquin", a: "cross-bv-04-a", b: "cross-bv-04-b", c: "cross-bv-04-c", d: "cross-bv-04-d",
 };
 
 /** Conditions relationnelles des trois voies intimes. Le désir de Bellirith n’existe ici que si le joueur lui a tenu tête. */
@@ -398,6 +406,11 @@ export function bvPathOpen(ctx: BVSceneContext, path: "a" | "b" | "c") {
   const bellirithOk = Boolean(b && b.stage >= 3 && b.desire >= 20 && stood(ctx));
   const valurnOk = Boolean(v && v.stage >= 3 && v.desire >= 20 && v.trust >= 20);
   return path === "a" ? bellirithOk : path === "b" ? valurnOk : bellirithOk && valurnOk;
+}
+
+/** Voie D : les deux voies ouvertes, plus une partie qui s’est emballée et une table désinhibée (voir bellirith-valurn-voie-d.ts). */
+export function bvPathDOpen(ctx: BVSceneContext) {
+  return bvVoieDOpen({ pathA: bvPathOpen(ctx, "a"), pathB: bvPathOpen(ctx, "b"), never: ctx.never });
 }
 
 function styleLines(style: BVStyle | undefined): DialogueLine[] {
@@ -463,6 +476,10 @@ function afterTheLastSip(ctx: BVSceneContext): BVSceneData {
     B("Battus, oui. Et ravis de l’être, ce qui est beaucoup plus humiliant. Qui commence ?", "seductive"),
     P("Je déciderai en route."),
   ], { flags: ["bv-ending:c"] }, { launchesIntimacy: "bv-c" }));
+  // Voie D : affichée avec les autres issues, jamais lancée d’office. Elle ne s’ouvre que si cette partie-là a débordé.
+  if (bvPathDOpen(ctx)) choices.push(C(BV_ENDING_CHOICES.d, "Relever leur dernière mise, à tous les deux : la troisième chaise reste", "audace", [
+    ...bvDRelance(ctx.never),
+  ], { flags: ["bv-ending:d"] }, { launchesIntimacy: "bv-d" }));
   return {
     id: "cross-bv-04", title: "Après la dernière gorgée", location: "algratal", spot: "algratal-music-room", cast: DUO, music: "valurn-lullaby", character: "bellirith", period: "soirée",
     intro: [
@@ -501,10 +518,39 @@ function afterTheLastSip(ctx: BVSceneContext): BVSceneData {
 type Register = "amical" | "sentimental" | "distant";
 
 function registerFor(ctx: BVSceneContext, who: "bellirith" | "valurn"): Register {
-  const lived = ctx.ending === "c" || (who === "bellirith" ? ctx.ending === "a" : ctx.ending === "b");
+  const lived = ctx.ending === "c" || (who === "bellirith" ? ctx.ending === "a" : ctx.ending === "b") || dLived(ctx);
   if (lived) return "sentimental";
   const relation = ctx.relationships?.[who];
   return relation && relation.affection >= 30 ? "amical" : "distant";
+}
+
+/*
+ * Voie D, le lendemain : interrogés séparément, Bellirith et Valurn ne s’accordent pas sur qui a perdu
+ * contenance le premier. Nuit interrompue : ils le disent, et rien n’est raconté comme ayant continué.
+ * Nuit choisie mais pas encore vécue : elle attend, sans pression.
+ */
+function dMorningBellirith(ctx: BVSceneContext): DialogueLine[] {
+  if (ctx.intimacyStatus === "lived") return [
+    B("Une chose, avant que tu demandes. Mon frère te dira que c’est moi qui ai perdu contenance la première. Il ment. Il a cessé de compter, et Valurn ne cesse jamais de compter.", "smirk"),
+    B("Moi, j’ai gardé la tête. J’ai seulement oublié de la garder droite. Nuance.", "seductive"),
+  ];
+  if (ctx.intimacyStatus === "stopped") return [
+    B("Tu as dit stop, et nous avons arrêté. Je ne vais pas te raconter une nuit qui n’a pas eu lieu : elle s’est arrêtée là où tu l’as voulu.", "thoughtful"),
+    B("Avant ton « assez », quelqu’un avait déjà perdu contenance, et ce n’était pas moi. Mon frère prétendra le contraire. Mon frère prétend beaucoup de choses.", "smirk"),
+  ];
+  return [B("Tu as relevé notre mise, hier. La nuit n’a pas encore eu lieu ; elle attend que tu la choisisses, et moi aussi, ce qui ne m’arrive jamais.", "teasing")];
+}
+
+function dMorningValurn(ctx: BVSceneContext): DialogueLine[] {
+  if (ctx.intimacyStatus === "lived") return [
+    V("Ma sœur vous a sans doute dit que j’ai perdu contenance le premier. Elle se trompe d’une seconde, et cette seconde était la sienne : je l’ai vue fermer les yeux avant moi.", "amused"),
+    V("Je tiens les comptes, c’est une maladie de famille, du côté que je préfère. Sur ce point, mes registres sont formels.", "charming"),
+  ];
+  if (ctx.intimacyStatus === "stopped") return [
+    V("Vous avez dit « assez », et nous nous sommes arrêtés. Je le note ici, pour que personne, pas même ma sœur, ne raconte une autre fin.", "neutral"),
+    V("Quant à savoir qui avait perdu contenance avant votre « assez » : elle. Elle prétendra l’inverse. Elle prétend toujours l’inverse.", "amused"),
+  ];
+  return [V("Vous avez relevé notre mise. Rien n’est encore arrivé, et rien n’arrivera que vous n’ayez choisi.", "charming")];
 }
 
 function morningBellirith(ctx: BVSceneContext): BVSceneData {
@@ -524,11 +570,11 @@ function morningBellirith(ctx: BVSceneContext): BVSceneData {
       B("Je sais ce que tu vas me demander. Si je vais bien. Si je lui en veux. Si j’ai dormi. Je vais te répondre une fois, et ensuite nous parlerons de choses qui m’amusent.", "cold"),
       B("Je n’ai rien pardonné. Je ne vais rien pardonner parce qu’il a enfin dit la vérité ; on ne paie pas une dette en montrant qu’on connaissait le montant. Mais je sais, maintenant. Et savoir, c’est déjà reprendre quelque chose qu’on m’avait pris.", "thoughtful"),
       B("Ce qu’il a décidé à ma place, il l’a décidé. Ce que je fais de moi depuis, c’est moi qui le décide. Je n’ai pas besoin qu’on me répare. Je suis très bien comme ça, regarde-moi.", "seductive"),
-      register === "sentimental"
+      ...(ctx.ending === "d" ? dMorningBellirith(ctx) : [register === "sentimental"
         ? B("Et toi. Tu as vu une autre version de moi, cette nuit. Plus tard. Celle-là, je ne la regrette pas du tout. Ne prends pas cet air, j’ai le droit d’être contente de quelque chose.", "seductive")
         : register === "amical"
           ? B("Et toi, tu es resté. Tu as vu tout ça et tu es resté jusqu’au papillon. Je ne l’oublierai pas, ce qui est extrêmement contrariant.", "teasing")
-          : B("Et toi, tu étais là. C’est tout ce que j’ai à en dire. Tu peux le prendre comme un compliment, ou comme une porte qui se ferme poliment.", "cold"),
+          : B("Et toi, tu étais là. C’est tout ce que j’ai à en dire. Tu peux le prendre comme un compliment, ou comme une porte qui se ferme poliment.", "cold")]),
     ],
     choices: [
       C("cross-bv-05-b-amical", "Lui proposer de goûter les violettes avec elle, juste pour la voir mentir", "resonance", [
@@ -569,11 +615,11 @@ function morningValurn(ctx: BVSceneContext): BVSceneData {
       V("Je vais être bref. C’est une nouveauté, profitez-en.", "neutral"),
       V("J’ai expliqué. Expliquer ne rend rien innocent. Je le savais avant de commencer, et j’ai expliqué quand même, parce qu’elle avait le droit de connaître la forme exacte de ce que j’ai fait.", "neutral"),
       V("Je pense encore que j’avais des raisons. Je ne pense plus qu’elles me donnaient le droit de choisir pour elle. Les deux tiennent dans la même tête. C’est inconfortable, je vous le déconseille.", "away"),
-      register === "sentimental"
+      ...(ctx.ending === "d" ? dMorningValurn(ctx) : [register === "sentimental"
         ? V("Et vous. Vous êtes venu avec moi après tout ça. Je ne sais pas ce que ça dit de vous. Je sais ce que ça m’a fait, et je ne vais pas le marchander.", "charming")
         : register === "amical"
           ? V("Et vous êtes resté jusqu’au papillon. Je compte me souvenir de vous comme de la personne qui a vu le papillon. C’est un titre de noblesse, dans ma famille.", "amused")
-          : V("Vous n’avez rien à me dire, j’imagine. C’est parfait. Je n’ai besoin ni d’un juge ni d’un confesseur ; j’ai besoin d’un piano accordé, et personne ne peut rien pour moi de ce côté-là.", "neutral"),
+          : V("Vous n’avez rien à me dire, j’imagine. C’est parfait. Je n’ai besoin ni d’un juge ni d’un confesseur ; j’ai besoin d’un piano accordé, et personne ne peut rien pour moi de ce côté-là.", "neutral")]),
     ],
     choices: [
       C("cross-bv-05-v-amical", "Lui demander de jouer quelque chose sur ce piano faux", "resonance", [
@@ -712,7 +758,7 @@ function somuchCuriosity(ctx: BVSceneContext): BVSceneData {
 }
 
 function noteUnderTheDoor(ctx: BVSceneContext): BVSceneData {
-  const lived = ctx.ending === "a" || ctx.ending === "c";
+  const lived = ctx.ending === "a" || ctx.ending === "c" || dLived(ctx);
   return {
     id: "cross-bv-r3", title: "Un billet sous la porte", location: "algratal", spot: "algratal-palace-quarters", cast: ["bellirith"], music: "marble-moon", character: "bellirith", period: "matin",
     intro: [
@@ -734,7 +780,7 @@ function noteUnderTheDoor(ctx: BVSceneContext): BVSceneData {
 }
 
 function theCarafe(ctx: BVSceneContext): BVSceneData {
-  const lived = ctx.ending === "b" || ctx.ending === "c";
+  const lived = ctx.ending === "b" || ctx.ending === "c" || dLived(ctx);
   return {
     id: "cross-bv-r4", title: "La carafe d’eau", location: "algratal", spot: "algratal-music-room", cast: ["valurn"], music: "valurn-lullaby", character: "valurn", period: "soirée",
     intro: [
@@ -844,6 +890,9 @@ export function bvSceneVariants(id: string): BVSceneData[] {
     { flags: ["bv-q1:third", BV_BELLIRITH_TREND_GAVE], style: "discret", ending: "amical", q6Tone: "prudence", rounds: 10, relationships: { bellirith: { stage: 3, affection: 10, trust: 10, desire: 5 }, valurn: { stage: 3, affection: 10, trust: 10, desire: 5 } } },
     { flags: ["bv-q1:valurn"], style: "valurn-provocateur", ending: "b", q6Tone: "rivalite", rounds: 14, relationships: { bellirith: { stage: 4, affection: 35, trust: 30, desire: 10 }, valurn: { stage: 4, affection: 35, trust: 30, desire: 30 } } },
     { flags: ["bv-q1:bellirith", BV_BELLIRITH_STOOD], style: "bellirith-provocateur", ending: "a", rounds: 12, relationships: { bellirith: { stage: 4, affection: 35, trust: 30, desire: 30 }, valurn: { stage: 4, affection: 20, trust: 20, desire: 0 } } },
+    // Voie D : vécue, interrompue, choisie mais en attente.
+    ...(["lived", "stopped", undefined] as const).map((intimacyStatus): BVSceneContext => ({ flags: [BV_BELLIRITH_STOOD], style: "double-provocateur", ending: "d", intimacyStatus, rounds: 15,
+      relationships: { bellirith: { stage: 4, affection: 40, trust: 35, desire: 30 }, valurn: { stage: 4, affection: 40, trust: 35, desire: 30 } } })),
   ];
   return contexts.map((ctx) => BUILDERS[id](ctx));
 }

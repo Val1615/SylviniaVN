@@ -164,7 +164,7 @@ try {
   const counts = { allenna: 0, lineva: 0, "allenna-lineva": 0, remerii: 0, hylee: 0, "hylee-remerii": 0, naiah: 0, "hylee-naiah": 0 };
   const persoSeen = new Set();
   let relays = 0;
-  for (const anchor of anchors.RHYTHM_ANCHORS.filter((entry) => entry.character !== "bellirith" && entry.character !== "bellirith-naiah")) {
+  for (const anchor of anchors.RHYTHM_ANCHORS.filter((entry) => entry.character !== "bellirith" && entry.character !== "bellirith-naiah" && entry.character !== "bellirith-valurn")) {
     counts[anchor.character]++;
     const p = profiles.rhythmProfileFor(anchor.character);
     assert.ok(p, `${anchor.character} : fiche`);
@@ -349,6 +349,48 @@ try {
     assert.match(pageSource, /onRelation=\{adjustRhythmRelation\}/, "BN : relation branchée");
     assert.ok(json.length > 100);
   }
+  // Voie D : Bellirith et Valurn (« La troisième chaise reste »), Normal, aucune pénalité, deux signatures (◆ Bellirith, ● Valurn).
+  let bvKits = 0;
+  {
+    const bvScenes = await server.ssrLoadModule("/src/bellirith-valurn-intimacy.ts");
+    const bvKit = await server.ssrLoadModule("/src/bellirith-valurn-intimacy-kit.ts");
+    const bvp = profiles.rhythmProfileFor("bellirith-valurn");
+    assert.equal(bvp.difficulty, "normal"); assert.equal(bvp.relationPenalty, 0); assert.deepEqual(bvp.relationPenalties, { bellirith: 0, valurn: 0 });
+    assert.deepEqual(bvp.voices.map((entry) => [entry.key, entry.character, Object.keys(entry.bank.groups).length > 0]), [["B", "bellirith", true], ["V", "valurn", false]], "Valurn sans voix empruntée");
+    const bvAnchors = anchors.RHYTHM_ANCHORS.filter((entry) => entry.character === "bellirith-valurn");
+    assert.equal(bvAnchors.length, 2, "voie D : 2 corps");
+    const bvSeen = new Set();
+    for (const anchor of bvAnchors) {
+      const sc = bvScenes.bvIntimacyScene("d", anchor.sex);
+      assert.ok(anchor.noBaits && anchor.routeId === anchors.BV_D_RHYTHM_ROUTE);
+      for (const mode of ["explicite", "suggestif"]) {
+        const chapters = bvKit.bvRenderChapters(sc, mode);
+        const kit = anchors.buildRhythmKit(anchor, chapters, sc.title, mode);
+        assert.ok(kit, `bv-d ${anchor.sex} ${mode} : le jeu se construit`);
+        bvKits++; bvSeen.add(kit.scene.id);
+        assert.ok(anchor.phases[0].chapter > sc.revealChapter && anchor.returnChapter === anchor.phases.at(-1).chapter + 1);
+        kit.scene.sections.forEach((section, i) => {
+          const written = chapters[anchor.phases[i].chapter];
+          const shown = [section.intro, ...section.tierLines.flat()];
+          assert.equal(shown.length, written.length, `${kit.scene.id} : nombre de répliques`);
+          shown.forEach((line, j) => assert.equal(line, written[j], `${kit.scene.id} : réplique recopiée ou réécrite`));
+        });
+        for (const difficulty of DIFFICULTIES) {
+          const chart = engine.buildRhythmChart(difficulty, kit.sections);
+          assert.equal(chart.filter((note) => note.kind === "final").length, 1, `${kit.scene.id} : un seul appui final`);
+          assert.equal(chart.filter((note) => engine.isRhythmTrap(note)).length, 0, `${kit.scene.id} : aucun piège`);
+          assert.ok(chart.some((note) => note.sig === "b") && chart.some((note) => note.sig === "v"), `${kit.scene.id} : deux signatures`);
+        }
+      }
+    }
+    assert.equal(bvSeen.size, 4, "voie D : un identifiant par corps et mode");
+    const ui = await read("src/rhythm-intimacy-ui.tsx");
+    assert.match(ui, /note\.sig === "b" \? "◆" : note\.sig === "v" \? "●"/, "signatures marquées par un pictogramme");
+    const dUi = await read("src/bellirith-valurn-ui-d.tsx");
+    assert.match(dUi, /saveKey=\{`\$\{rhythmKit\.scene\.id\}:\$\{replay \? "souvenir" : "chronique"\}`\}/, "voie D : sauvegardes Chronique et Souvenir séparées");
+    assert.ok(!/onRelation/.test(dUi), "voie D : aucun effet de relation par le score");
+    assert.ok(!(await read("src/rhythm-bubbles-bellirith-valurn.ts")).includes("\u2014"), "voie D : pas de tiret cadratin");
+  }
   // Lot 11 : Hylee et Naïah, Doux, deux voix (Naïah sans gémissement : sa banque de rires), relation 0.
   const hnp = profiles.rhythmProfileFor("hylee-naiah");
   assert.equal(hnp.difficulty, "doux"); assert.deepEqual(hnp.relationPenalties, { hylee: 0, naiah: 0 });
@@ -429,7 +471,7 @@ try {
   assert.match(pageSource, /const rhythmGroupKey = date\.characters\.join\("-"\);\n  const rhythmAnchor = direction \? rhythmAnchorFor\(rhythmGroupKey, direction\.id, game\.player\.sex\)/, "trios branchés dans la scène à trois");
   assert.match(pageSource, /onRelation=\{onRhythmRelation\} \/>;\n/, "relation du trio");
 
-  console.log(`Fiches de rythme OK : ${bellirithAnchors.length} variantes de Bellirith, ${counts.allenna} d'Allenna, ${counts.lineva} de Lineva, ${counts["allenna-lineva"]} à trois (${relays} relais de sommets en Normal), ${counts.remerii} de Remerii, ${counts.hylee} de Hylee, ${counts["hylee-remerii"]} de Hylee et Remerii, ${counts.naiah} de Naïah, ${counts["hylee-naiah"]} de Hylee et Naïah, ${kits} jeux construits, ${bnKits} de Bellirith et Naïah, partition de Hylee inchangée (${hash}), pièges hors score, ${voiceFiles.length} extraits aarrnnoo crédités.`);
+  console.log(`Fiches de rythme OK : ${bellirithAnchors.length} variantes de Bellirith, ${counts.allenna} d'Allenna, ${counts.lineva} de Lineva, ${counts["allenna-lineva"]} à trois (${relays} relais de sommets en Normal), ${counts.remerii} de Remerii, ${counts.hylee} de Hylee, ${counts["hylee-remerii"]} de Hylee et Remerii, ${counts.naiah} de Naïah, ${counts["hylee-naiah"]} de Hylee et Naïah, ${kits} jeux construits, ${bnKits} de Bellirith et Naïah, ${bvKits} de la voie D, partition de Hylee inchangée (${hash}), pièges hors score, ${voiceFiles.length} extraits aarrnnoo crédités.`);
 } finally {
   await server.close();
 }

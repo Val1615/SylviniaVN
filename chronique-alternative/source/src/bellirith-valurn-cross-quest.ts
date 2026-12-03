@@ -1,6 +1,7 @@
 import type { CrossQuestProgress } from "./cross-quests";
 import { BV_ENDING_CHOICES, BV_FALLOUT_IDS, BV_Q6_CHOICES, bvBuildScene, type BVEnding, type BVQ6Tone, type BVRelation, type BVSceneContext, type BVSceneData, type BVStyle } from "./bellirith-valurn-scenes";
 import { bvHydrateNever, bvNeverStyleFlags, type BVNeverState } from "./bellirith-valurn-never-game";
+import type { BVDBranch, BVDStop } from "./bellirith-valurn-intimacy-d";
 
 /**
  * Quête croisée Bellirith / Valurn : état durable, déblocage, progression.
@@ -37,8 +38,11 @@ export const BV_SCENE_IDS = {
 export const BV_MAIN_SCENES: readonly string[] = Object.values(BV_SCENE_IDS);
 const KNOWN_SCENES = new Set<string>([...BV_MAIN_SCENES, ...BV_FALLOUT_IDS]);
 
-export type BVIntimacyId = "bv-a" | "bv-b" | "bv-c";
-export const BV_INTIMACY_IDS: readonly BVIntimacyId[] = ["bv-a", "bv-b", "bv-c"];
+export type BVIntimacyId = "bv-a" | "bv-b" | "bv-c" | "bv-d";
+export const BV_INTIMACY_IDS: readonly BVIntimacyId[] = ["bv-a", "bv-b", "bv-c", "bv-d"];
+const intimacyOf = (ending: BVEnding | undefined): BVIntimacyId | undefined => ending === "a" || ending === "b" || ending === "c" || ending === "d" ? `bv-${ending}` : undefined;
+const D_BRANCHES = new Set<BVDBranch>(["pareille", "ralentir", "seconde"]);
+const D_STOPS = new Set<BVDStop>(["arret", "seconde", "bouton"]);
 const ENDING_BY_CHOICE = Object.fromEntries(Object.entries(BV_ENDING_CHOICES).map(([ending, id]) => [id, ending])) as Record<string, BVEnding>;
 const Q6_BY_CHOICE = Object.fromEntries(Object.entries(BV_Q6_CHOICES).map(([tone, id]) => [id, tone])) as Record<string, BVQ6Tone>;
 
@@ -56,6 +60,12 @@ export type BVState = {
   ending?: BVEnding;
   intimacy?: BVIntimacyId;
   intimacyStatus?: "lived" | "stopped";
+  /** Voie D : cadence choisie au moment de reprendre la main (reprise directe au jeu de rythme). */
+  dBranch?: BVDBranch;
+  /** Voie D : jeu de rythme terminé ou passé ; une reprise repart à la retombée, jamais au jeu (pas de double lancement). */
+  dRhythmDone?: boolean;
+  /** Voie D interrompue : par « Arrêter ici », après « Une seconde », ou par le bouton d’interruption. */
+  dStop?: BVDStop;
   q6Tone?: BVQ6Tone;
   completed?: boolean;
 };
@@ -95,7 +105,7 @@ export function hydrateBV(progress: CrossQuestProgress): CrossQuestProgress {
   const afterPick = choices[BV_SCENE_IDS.after]?.find((pick) => ENDING_BY_CHOICE[pick]);
   const q6Pick = choices[BV_SCENE_IDS.q6]?.find((pick) => Q6_BY_CHOICE[pick]);
   const ending = afterPick ? ENDING_BY_CHOICE[afterPick] : undefined;
-  const intimacy = ending === "a" || ending === "b" || ending === "c" ? `bv-${ending}` as BVIntimacyId : undefined;
+  const intimacy = intimacyOf(ending);
   // L’étape ne dépasse jamais ce que les choix enregistrés prouvent.
   let stage = Math.max(0, Math.min(BV_STAGE_TOTAL, Math.trunc(Number(progress.stage) || 0)));
   const proven = provenStage(choices, Boolean(never?.completed));
@@ -109,6 +119,9 @@ export function hydrateBV(progress: CrossQuestProgress): CrossQuestProgress {
       style: STYLES.has(source.style as BVStyle) ? source.style : never?.completed ? never.style : undefined,
       ending, intimacy,
       intimacyStatus: intimacy && (source.intimacyStatus === "lived" || source.intimacyStatus === "stopped") ? source.intimacyStatus : undefined,
+      ...(intimacy === "bv-d" && D_BRANCHES.has(source.dBranch as BVDBranch) ? { dBranch: source.dBranch } : {}),
+      ...(intimacy === "bv-d" && D_BRANCHES.has(source.dBranch as BVDBranch) && source.dRhythmDone === true ? { dRhythmDone: true } : {}),
+      ...(intimacy === "bv-d" && source.intimacyStatus === "stopped" && D_STOPS.has(source.dStop as BVDStop) ? { dStop: source.dStop } : {}),
       q6Tone: q6Pick ? Q6_BY_CHOICE[q6Pick] : undefined,
       completed: stage >= BV_STAGE_TOTAL,
     },
@@ -154,7 +167,7 @@ export function finishBVScene(progress: CrossQuestProgress, sceneId: string, pic
   if (sceneId === BV_SCENE_IDS.after) {
     const pick = picks.find((id) => ENDING_BY_CHOICE[id]);
     next.ending = pick ? ENDING_BY_CHOICE[pick] : "amical";
-    next.intimacy = next.ending === "a" || next.ending === "b" || next.ending === "c" ? `bv-${next.ending}` as BVIntimacyId : undefined;
+    next.intimacy = intimacyOf(next.ending);
     next.dateDay = day;
   }
   if (sceneId === BV_SCENE_IDS.q6) {
@@ -182,10 +195,29 @@ export function bvCompleteNever(progress: CrossQuestProgress, state: BVNeverStat
   return { ...progress, bv: { ...bv, never, style: state.style } };
 }
 
-export function finishBVIntimacy(progress: CrossQuestProgress, completed: boolean): CrossQuestProgress {
+export function finishBVIntimacy(progress: CrossQuestProgress, completed: boolean, stop?: BVDStop): CrossQuestProgress {
   const bv = progress.bv;
   if (!bv?.intimacy || bv.intimacyStatus) return progress;
-  return { ...progress, bv: { ...bv, intimacyStatus: completed ? "lived" : "stopped" } };
+  const dStop = bv.intimacy === "bv-d" && !completed ? { dStop: stop && D_STOPS.has(stop) ? stop : "bouton" as BVDStop } : {};
+  return { ...progress, bv: { ...bv, intimacyStatus: completed ? "lived" : "stopped", ...dStop } };
+}
+
+/**
+ * Voie D : la cadence est choisie (reprise directe au jeu de rythme après « Reprendre plus tard »), puis le jeu
+ * est terminé ou passé (reprise à la retombée). Idempotente, jamais en arrière, rien après la fin de la nuit.
+ */
+export function bvSaveDProgress(progress: CrossQuestProgress, branch: BVDBranch, rhythmDone = false): CrossQuestProgress {
+  const bv = progress.bv;
+  if (bv?.intimacy !== "bv-d" || bv.intimacyStatus || !D_BRANCHES.has(branch)) return progress;
+  if (bv.dBranch === branch && (bv.dRhythmDone || !rhythmDone)) return progress;
+  return { ...progress, bv: { ...bv, dBranch: bv.dBranch || branch, ...(rhythmDone || bv.dRhythmDone ? { dRhythmDone: true } : {}) } };
+}
+
+/** Voie D, trois états distincts : choisie (en attente), terminée, interrompue. */
+export function bvVoieDStatus(progress: CrossQuestProgress | undefined): "choisie" | "terminee" | "interrompue" | undefined {
+  const bv = progress?.bv;
+  if (bv?.ending !== "d") return undefined;
+  return bv.intimacyStatus === "lived" ? "terminee" : bv.intimacyStatus === "stopped" ? "interrompue" : "choisie";
 }
 
 export function bvPendingIntimacy(progress: CrossQuestProgress | undefined): BVIntimacyId | undefined {
@@ -201,6 +233,7 @@ export const BV_INTIMACY_EFFECTS: Record<BVIntimacyId, { bellirith?: { affection
   "bv-a": { bellirith: { affection: 3, trust: 2 }, valurn: { trust: 1 } },
   "bv-b": { valurn: { affection: 3, trust: 2, desire: 2 }, bellirith: { trust: 1 } },
   "bv-c": { bellirith: { affection: 2, trust: 2 }, valurn: { affection: 2, trust: 2, desire: 1 } },
+  "bv-d": { bellirith: { affection: 2, trust: 2 }, valurn: { affection: 2, trust: 2, desire: 1 } },
 };
 
 /** Flags dérivés, stables et non punitifs. */
@@ -212,12 +245,13 @@ export function bvFlags(progress: CrossQuestProgress): string[] {
   if (bv.never?.completed) flags.push("cross-bv-never-complete", ...bvNeverStyleFlags(bv.never));
   if (bv.ending) flags.push(`bv-ending:${bv.ending}`);
   if (bv.intimacyStatus === "lived" && bv.intimacy) flags.push(`bv-intimacy:${bv.intimacy}`);
+  if (bv.intimacy === "bv-d" && bv.intimacyStatus === "stopped") flags.push("bv-d:interrompue");
   if (bv.q6Tone) flags.push(`bv-q6:${bv.q6Tone}`);
   if (bv.completed) flags.push("cross-bv-series-complete");
   return flags;
 }
 
-export const BV_ALL_FLAG_PREFIXES = ["cross-bv-", "bv-never:", "bv-ending:", "bv-intimacy:", "bv-q6:", "bv-q1", "bv-q2", "bv-accept:", "bv-q5"];
+export const BV_ALL_FLAG_PREFIXES = ["cross-bv-", "bv-never:", "bv-ending:", "bv-intimacy:", "bv-d:", "bv-q6:", "bv-q1", "bv-q2", "bv-accept:", "bv-q5"];
 
 export function bvSceneContext(game: { flags: string[]; knowledge: string[]; relationships: Record<string, BVRelation | undefined> }, progress?: CrossQuestProgress): BVSceneContext {
   const bv = progress?.bv;
@@ -225,6 +259,7 @@ export function bvSceneContext(game: { flags: string[]; knowledge: string[]; rel
     flags: game.flags, knowledge: game.knowledge,
     relationships: { bellirith: game.relationships.bellirith, valurn: game.relationships.valurn },
     style: bv?.style, ending: bv?.ending, q6Tone: bv?.q6Tone, rounds: bv?.never?.completed ? bv.never.round : undefined,
+    never: bv?.never?.completed ? bv.never : undefined, intimacyStatus: bv?.intimacyStatus,
   };
 }
 

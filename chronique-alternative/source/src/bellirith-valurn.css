@@ -99,3 +99,16 @@ body.reduit .bv-pression .scene-sprite { transition: none; rotate: none; transla
   .bv-carte.fly, .bv-carte.fly .bv-carte-corps { animation: bv-carte-sortie .45s ease-in both; }
 }
 @keyframes bv-carte-sortie { to { opacity: 0; } }
+
+/* ---------- Voie D « La troisième chaise reste » ---------- */
+/* Signatures du jeu de rythme : un pictogramme et une forme par personne, la couleur n'est qu'un appoint. */
+.perso-bellirith-valurn .rythme-note.sig-b .tete { border-radius: 4px; transform: rotate(45deg) scale(.86); background: radial-gradient(circle at 40% 35%, rgba(255, 228, 236, .9), rgba(217, 71, 95, .7) 60%, rgba(60, 14, 30, .4)); }
+.perso-bellirith-valurn .rythme-note.sig-b .tete { font-size: 0; }
+.perso-bellirith-valurn .rythme-note.sig-b .tete::after { content: ""; width: 9px; height: 9px; border-radius: 2px; background: #fff; box-shadow: 0 0 6px rgba(255, 255, 255, .8); }
+.perso-bellirith-valurn .rythme-note.sig-v .tete { border-radius: 50%; outline: 2px solid rgba(201, 164, 107, .95); outline-offset: 2px; background: radial-gradient(circle at 40% 35%, rgba(255, 244, 222, .9), rgba(201, 164, 107, .7) 60%, rgba(40, 26, 12, .4)); font-size: .95rem; }
+/* Valurn reste dans le même cadre en buste, habillé ou torse nu. */
+.bv-voie-d .group-intimacy-sprite img[data-sprite-channel="torse-nu"] { object-fit: contain; object-position: bottom center; }
+.bv-voie-d .choice-box.bv-d-cadence, .bv-voie-d .choice-box.bv-d-seconde { z-index: 6; max-height: 62vh; overflow-y: auto; }
+@media (max-width: 900px), (max-height: 560px) {
+  .bv-voie-d .choice-box.bv-d-cadence, .bv-voie-d .choice-box.bv-d-seconde { max-height: 72svh; }
+}

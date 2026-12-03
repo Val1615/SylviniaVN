@@ -35,6 +35,7 @@ import { HYLEE_REMERII_RHYTHM_BUBBLES } from "./rhythm-bubbles-hylee-remerii";
 import { NAIAH_RHYTHM_BUBBLES } from "./rhythm-bubbles-naiah";
 import { HYLEE_NAIAH_RHYTHM_BUBBLES } from "./rhythm-bubbles-hylee-naiah";
 import { BELLIRITH_NAIAH_RHYTHM_BUBBLES } from "./rhythm-bubbles-bellirith-naiah";
+import { BELLIRITH_VALURN_RHYTHM_BUBBLES } from "./rhythm-bubbles-bellirith-valurn";
 import { REMERII_RHYTHM_BUBBLES } from "./rhythm-bubbles-remerii";
 import { HYLEE_RHYTHM_BUBBLES } from "./rhythm-bubbles-hylee";
 
@@ -248,6 +249,15 @@ const BN_ROWS: [id: string, homme: string, femme: string, returnChapter: number]
   ["bn-limit", "4b@N 5m@B 6pp@B 7pp@B", "4b@N 5m@B 6M@B 7M@B", 8],
   ["bn-simulation", "3m@N 4b@N 5f@B 6f@N 7i 8pv@N 9pv@N 10pv@N", "3m@N 4b@N 5f@B 6f@N 7i 8pv@N 9pv@N 10pv@N", 11],
 ];
+/**
+ * Voie D, Bellirith et Valurn (« La troisième chaise reste ») : trois phases sur les séquences 4 à 6 (index 3 à 5),
+ * celles où vous imposez votre cadence. Prise en main (courte, votre cadence), croisement des deux cadences,
+ * retombée (le tempo redescend avant l'appui final). Mêmes index en Suggestif ; reprise du texte à la séquence 7.
+ * Motifs propres (bvDShape) : ◆ Bellirith à contretemps, ● Valurn pulsation puis contre-pied.
+ */
+export const BV_D_RHYTHM_ROUTE = "bv-d";
+const BV_D_PHASES = "3m@V 4f@B 5f@V";
+const BV_D_RETURN = 6;
 const REMERII_ROWS: Row[] = [
   ["date-remerii-lanterns", "date-remerii-lanterns-complice", "3b 4i 5l 6f 7pv", "3m 4i 5l 6f 7f", 8],
   ["date-remerii-lanterns", "date-remerii-lanterns-attentive", "3b 4i 5l 6f 7pp", "3b 4i 5l 6f 7m", 8],
@@ -307,6 +317,9 @@ export const RHYTHM_ANCHORS: RhythmAnchor[] = [
     character: "bellirith-naiah", context: id, routeId: id, sex, phases: parsePhases(sex === "homme" ? homme : femme), returnChapter,
     ...(id === "bn-simulation" ? { noBaits: true } : {}),
   }))),
+  ...SEXES.map((sex): RhythmAnchor => ({
+    character: "bellirith-valurn", context: BV_D_RHYTHM_ROUTE, routeId: BV_D_RHYTHM_ROUTE, sex, phases: parsePhases(BV_D_PHASES), returnChapter: BV_D_RETURN, noBaits: true,
+  })),
   ...HR_ROWS.map(([routeId, phases]): RhythmAnchor => ({
     character: "hylee-remerii", context: routeId.replace(/-(homme|femme)-.*$/, ""), routeId, sex: routeId.includes("-homme-") ? "homme" : "femme",
     phases: parsePhases(phases), returnChapter: 8, suggestif: { phases: parsePhases(HR_SUGGESTIF), returnChapter: 6 },
@@ -378,7 +391,7 @@ export type RhythmKit = {
   returnChapter: number;
 };
 
-const BUBBLES: Record<string, RhythmCharacterBubbles> = { bellirith: BELLIRITH_RHYTHM_BUBBLES, allenna: ALLENNA_RHYTHM_BUBBLES, lineva: LINEVA_RHYTHM_BUBBLES, "allenna-lineva": ALLENNA_LINEVA_RHYTHM_BUBBLES, remerii: REMERII_RHYTHM_BUBBLES, hylee: HYLEE_RHYTHM_BUBBLES, "hylee-remerii": HYLEE_REMERII_RHYTHM_BUBBLES, naiah: NAIAH_RHYTHM_BUBBLES, "hylee-naiah": HYLEE_NAIAH_RHYTHM_BUBBLES, "bellirith-naiah": BELLIRITH_NAIAH_RHYTHM_BUBBLES };
+const BUBBLES: Record<string, RhythmCharacterBubbles> = { bellirith: BELLIRITH_RHYTHM_BUBBLES, allenna: ALLENNA_RHYTHM_BUBBLES, lineva: LINEVA_RHYTHM_BUBBLES, "allenna-lineva": ALLENNA_LINEVA_RHYTHM_BUBBLES, remerii: REMERII_RHYTHM_BUBBLES, hylee: HYLEE_RHYTHM_BUBBLES, "hylee-remerii": HYLEE_REMERII_RHYTHM_BUBBLES, naiah: NAIAH_RHYTHM_BUBBLES, "hylee-naiah": HYLEE_NAIAH_RHYTHM_BUBBLES, "bellirith-naiah": BELLIRITH_NAIAH_RHYTHM_BUBBLES, "bellirith-valurn": BELLIRITH_VALURN_RHYTHM_BUBBLES };
 const speakerName = (character: string) => character.charAt(0).toUpperCase() + character.slice(1);
 
 /**
@@ -523,8 +536,46 @@ export function buildRhythmKit(anchor: RhythmAnchor, chapters: DialogueLine[][],
     conclusions: bubbles.endings,
     ...(mode === "suggestif" ? { suggestive: true } : {}),
   };
+  if (anchor.character === "bellirith-valurn") bvDShape(sections, texts, profile.captionMaxMs);
   const end = anchor.phases[last].chapter;
   return { character: anchor.character, anchor, profile, bubbles, sections, scene, start: anchor.phases[0].chapter, end, returnChapter: anchor.returnChapter };
+}
+
+/* ---------- voie D : deux signatures rythmiques, lisibles sans la couleur ---------- */
+const TB = (beats: number): RhythmMotifStep => ({ kind: "tap", beats, sig: "b" });
+const TV = (beats: number): RhythmMotifStep => ({ kind: "tap", beats, sig: "v" });
+/** Prise en main : votre cadence, régulière, courte. */
+const BV_D_PRISE: RhythmMotifStep[] = [T(1), T(1), T(1), HOLD(2)];
+/** Croisement : Bellirith (long, court, plein) puis Valurn (trois temps égaux, puis le contre-pied court-long). Huit battements par tour. */
+const BV_D_CROISE: RhythmMotifStep[] = [TB(1.5), TB(0.5), TB(1), TV(1), TV(1), TV(1), TV(0.5), TV(1.5)];
+/** Retombée : les deux signatures se répondent une dernière fois, plus lentement. */
+const BV_D_RETOMBEE: RhythmMotifStep[] = [TV(1), TB(1.5), TB(0.5), TV(1)];
+export const BV_D_LABELS = {
+  prise: "Prise en main", croise: "Croisement des cadences", retombee: "Retombée",
+  cadencePrise: "votre cadence", cadenceCroise: "◆ contretemps · ● pulsation", cadenceRetombee: "la cadence retombe",
+};
+
+function bvDShape(sections: RhythmSectionDef[], texts: RhythmSectionTextKit[], captionMaxMs: number) {
+  const shape = (index: number, motif: RhythmMotifStep[], minCycles: number, label: string, cadence: string) => {
+    const def = sections[index];
+    if (!def) return;
+    // Assez de tours pour lire la séquence écrite pendant la phase (même marge que les autres fiches).
+    const text = texts[index];
+    const read = [text.intro, ...text.tierLines.flat()].reduce((sum, line) => sum + rhythmReadSeconds(line, captionMaxMs), 0);
+    const cycleSeconds = motif.reduce((sum, step) => sum + step.beats, 0) * 60 / def.bpm;
+    def.motif = motif;
+    def.strokes = motif.length * Math.max(minCycles, Math.ceil(read * 1.25 / cycleSeconds));
+    def.holds = [];
+    delete def.bord; delete def.aura; delete def.baits;
+    text.label = label;
+    text.cadence = cadence;
+  };
+  // Retombée : pas d'accélération finale ; le tempo redescend jusqu'à l'appui final.
+  const last = sections[2];
+  if (last) { last.bpm = Math.round(last.bpm / 1.2); last.ramp = { strokes: 6, toBpm: Math.round(last.bpm * 0.72), final: 3.2 }; }
+  shape(0, BV_D_PRISE, 2, BV_D_LABELS.prise, BV_D_LABELS.cadencePrise);
+  shape(1, BV_D_CROISE, 3, BV_D_LABELS.croise, BV_D_LABELS.cadenceCroise);
+  shape(2, BV_D_RETOMBEE, 3, BV_D_LABELS.retombee, BV_D_LABELS.cadenceRetombee);
 }
 
 /** Difficulté recommandée d'un personnage (préselectionnée tant que le joueur n'en a pas choisi une autre). */

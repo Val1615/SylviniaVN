@@ -981,12 +981,12 @@
    "key": "bellirith-valurn-cross-quest",
    "label": "Bellirith × Valurn · croisée quête",
    "group": "Bellirith × Valurn",
-   "hash": "9802826ea0c416f6",
+   "hash": "1388d8517cd391ed",
    "scenes": 9,
    "counts": {
     "s": 30,
     "t": 3,
-    "n": 12,
+    "n": 17,
     "a": 2
    },
    "collections": [
@@ -1058,6 +1058,31 @@
      "id": "bellirith-valurn-intimacy-c:a0etgbti",
      "path": "C_POSITIONS_SHARED_TAIL",
      "len": 1
+    }
+   ]
+  },
+  {
+   "key": "bellirith-valurn-intimacy-d",
+   "label": "Bellirith × Valurn · intimité d",
+   "group": "Bellirith × Valurn",
+   "hash": "26c499c4ba3a57fa",
+   "scenes": 3,
+   "counts": {
+    "s": 101,
+    "t": 3,
+    "n": 0,
+    "a": 2
+   },
+   "collections": [
+    {
+     "id": "bellirith-valurn-intimacy-d:a0y1f1dg",
+     "path": "OPENING_D",
+     "len": 12
+    },
+    {
+     "id": "bellirith-valurn-intimacy-d:a0xig3iw",
+     "path": "POSITIONS_D",
+     "len": 8
     }
    ]
   },
@@ -1673,13 +1698,27 @@
    "key": "bellirith-valurn-scenes",
    "label": "Bellirith × Valurn · scènes",
    "group": "Bellirith × Valurn",
-   "hash": "96983bf2c001a189",
-   "scenes": 17,
+   "hash": "eed1bb9d59b2f280",
+   "scenes": 19,
    "counts": {
-    "s": 439,
+    "s": 450,
     "t": 0,
-    "n": 111,
+    "n": 117,
     "a": 57
+   },
+   "collections": []
+  },
+  {
+   "key": "bellirith-valurn-voie-d",
+   "label": "Bellirith × Valurn · voie d",
+   "group": "Bellirith × Valurn",
+   "hash": "17406dbb5d91bdc2",
+   "scenes": 11,
+   "counts": {
+    "s": 18,
+    "t": 3,
+    "n": 0,
+    "a": 0
    },
    "collections": []
   },
@@ -7091,6 +7130,46 @@
     {
      "id": "rhythm-bubbles-bellirith-naiah:a06vddfp",
      "path": "BELLIRITH_NAIAH_RHYTHM_BUBBLES.endings.tatonnement.lines",
+     "len": 2
+    }
+   ]
+  },
+  {
+   "key": "rhythm-bubbles-bellirith-valurn",
+   "label": "Bellirith × Valurn · rhythm bubbles",
+   "group": "Bellirith × Valurn",
+   "hash": "395002bcdb7fa499",
+   "scenes": 2,
+   "counts": {
+    "s": 22,
+    "t": 0,
+    "n": 0,
+    "a": 5
+   },
+   "collections": [
+    {
+     "id": "rhythm-bubbles-bellirith-valurn:a0zen9ix",
+     "path": "voice",
+     "len": 6
+    },
+    {
+     "id": "rhythm-bubbles-bellirith-valurn:a1jeerzf",
+     "path": "BELLIRITH_VALURN_RHYTHM_BUBBLES.teases",
+     "len": 5
+    },
+    {
+     "id": "rhythm-bubbles-bellirith-valurn:a19vr9kq",
+     "path": "BELLIRITH_VALURN_RHYTHM_BUBBLES.endings.embrasement.lines",
+     "len": 2
+    },
+    {
+     "id": "rhythm-bubbles-bellirith-valurn:a1tbexun",
+     "path": "BELLIRITH_VALURN_RHYTHM_BUBBLES.endings.accord.lines",
+     "len": 2
+    },
+    {
+     "id": "rhythm-bubbles-bellirith-valurn:a11cfh8y",
+     "path": "BELLIRITH_VALURN_RHYTHM_BUBBLES.endings.tatonnement.lines",
      "len": 2
     }
    ]
