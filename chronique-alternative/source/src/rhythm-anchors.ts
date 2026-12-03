@@ -1,3 +1,5 @@
+import type { BVDVariant } from "./bellirith-valurn-intimacy-d";
+import type { PlayerSex } from "./date-scenes";
 /*
  * Jeu de rythme intime · ancrages des scènes écrites (lot 0, Bellirith au lot 1).
  *
@@ -398,7 +400,7 @@ const speakerName = (character: string) => character.charAt(0).toUpperCase() + c
  * Construit le jeu d'une scène à partir de son ancrage et de ses séquences telles que le joueur les lit
  * (mode, corps et historique déjà appliqués). Renvoie undefined si la scène ne correspond pas à l'ancrage.
  */
-export function buildRhythmKit(anchor: RhythmAnchor, chapters: DialogueLine[][], sceneTitle: string, mode: string): RhythmKit | undefined {
+export function buildRhythmKit(anchor: RhythmAnchor, chapters: DialogueLine[][], sceneTitle: string, mode: string, bvDVariant: BVDVariant = "hetero"): RhythmKit | undefined {
   const profile = RHYTHM_PROFILES[anchor.character];
   const bubbles = BUBBLES[anchor.character];
   if (!profile || !bubbles || (mode !== "explicite" && mode !== "suggestif")) return undefined;
@@ -526,7 +528,7 @@ export function buildRhythmKit(anchor: RhythmAnchor, chapters: DialogueLine[][],
     }
   }
   const scene: RhythmKit["scene"] = {
-    id: `rythme-${anchor.character}-${anchor.routeId}-${anchor.sex}${mode === "suggestif" ? "-suggestif" : ""}`,
+    id: `rythme-${anchor.character}-${anchor.routeId}-${anchor.sex}${anchor.character === "bellirith-valurn" ? `-${bvDVariant}` : ""}${mode === "suggestif" ? "-suggestif" : ""}`,
     routeId: anchor.routeId,
     title: `${bubbles.title} · ${sceneTitle}`,
     instruction: bubbles.instruction,
@@ -536,7 +538,7 @@ export function buildRhythmKit(anchor: RhythmAnchor, chapters: DialogueLine[][],
     conclusions: bubbles.endings,
     ...(mode === "suggestif" ? { suggestive: true } : {}),
   };
-  if (anchor.character === "bellirith-valurn") bvDShape(sections, texts, profile.captionMaxMs);
+  if (anchor.character === "bellirith-valurn") bvDShape(sections, texts, profile.captionMaxMs, anchor.sex, bvDVariant);
   const end = anchor.phases[last].chapter;
   return { character: anchor.character, anchor, profile, bubbles, sections, scene, start: anchor.phases[0].chapter, end, returnChapter: anchor.returnChapter };
 }
@@ -555,7 +557,7 @@ export const BV_D_LABELS = {
   cadencePrise: "votre cadence", cadenceCroise: "◆ contretemps · ● pulsation", cadenceRetombee: "la cadence retombe",
 };
 
-function bvDShape(sections: RhythmSectionDef[], texts: RhythmSectionTextKit[], captionMaxMs: number) {
+function bvDShape(sections: RhythmSectionDef[], texts: RhythmSectionTextKit[], captionMaxMs: number, sex: PlayerSex, variant: BVDVariant) {
   const shape = (index: number, motif: RhythmMotifStep[], minCycles: number, label: string, cadence: string) => {
     const def = sections[index];
     if (!def) return;
@@ -574,7 +576,19 @@ function bvDShape(sections: RhythmSectionDef[], texts: RhythmSectionTextKit[], c
   const last = sections[2];
   if (last) { last.bpm = Math.round(last.bpm / 1.2); last.ramp = { strokes: 6, toBpm: Math.round(last.bpm * 0.72), final: 3.2 }; }
   shape(0, BV_D_PRISE, 2, BV_D_LABELS.prise, BV_D_LABELS.cadencePrise);
-  shape(1, BV_D_CROISE, 3, BV_D_LABELS.croise, BV_D_LABELS.cadenceCroise);
+  const bellirithIsFocus = sex === "homme";
+  const motif = bellirithIsFocus ? BV_D_CROISE : [...BV_D_CROISE.slice(3), ...BV_D_CROISE.slice(0, 3)];
+  const partner = bellirithIsFocus ? "Valurn" : "Bellirith";
+  const label = variant === "bi" ? `Votre moment avec ${partner}` : bellirithIsFocus ? "Bellirith donne le signal" : "Valurn vous écoute toutes les deux";
+  shape(1, motif, 3, label, BV_D_LABELS.cadenceCroise);
+  // Les interjections libres de cette phase répondent au bon partenaire. Le texte de scène reste la source de l’action.
+  const source = texts[1];
+  if (source) {
+    const speaker = variant === "bi" ? partner : bellirithIsFocus ? "Bellirith" : "Valurn";
+    source.voice = speaker === "Bellirith"
+      ? [{ speaker, text: variant === "bi" ? "Regarde-moi quand tu me le demandes." : "Tous les deux, écoutez un peu." }]
+      : [{ speaker, text: variant === "bi" ? "Oui, je vous ai entendu." : "Attendez. Je veux vous entendre toutes les deux." }];
+  }
   shape(2, BV_D_RETOMBEE, 3, BV_D_LABELS.retombee, BV_D_LABELS.cadenceRetombee);
 }
 

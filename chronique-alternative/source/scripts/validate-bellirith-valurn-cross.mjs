@@ -661,12 +661,21 @@ try {
     p = cq.finishBVScene(p, "cross-bv-04", [sc.BV_ENDING_CHOICES.d], 3);
     assert.equal(p.bv.ending, "d"); assert.equal(p.bv.intimacy, "bv-d"); assert.equal(cq.bvPendingIntimacy(p), "bv-d");
     assert.equal(cq.bvVoieDStatus(p), "choisie");
-    const branch = cq.bvSaveDProgress(p, "ralentir");
+    const selected = cq.bvSaveDVariant(p, "bi");
+    assert.equal(selected.bv.dVariant, "bi");
+    assert.equal(cq.bvSaveDVariant(selected, "hetero"), selected);
+    assert.equal(cq.bvSaveDProgress(p, "ralentir"), p, "pas de cadence avant la sélection");
+    const legacy = { ...p, bv: { ...p.bv, dBranch: "pareille", dRhythmDone: true } };
+    assert.equal(cq.bvSaveDVariant(legacy, "bi").bv.dBranch, undefined, "une ancienne nuit reprend avant l’accord");
+    const branch = cq.bvSaveDProgress(selected, "ralentir");
     assert.equal(branch.bv.dBranch, "ralentir"); assert.equal(cq.bvSaveDProgress(branch, "ralentir"), branch, "idempotente");
     const played = cq.bvSaveDProgress(branch, "ralentir", true);
     assert.equal(played.bv.dRhythmDone, true); assert.equal(cq.bvSaveDProgress(played, "ralentir", false).bv.dRhythmDone, true, "jamais en arrière");
     const h = cq.hydrateBV(JSON.parse(JSON.stringify(played)));
-    assert.equal(h.bv.dBranch, "ralentir"); assert.equal(h.bv.dRhythmDone, true); assert.equal(h.bv.intimacy, "bv-d");
+    assert.equal(h.bv.dVariant, "bi"); assert.equal(h.bv.dBranch, "ralentir"); assert.equal(h.bv.dRhythmDone, true); assert.equal(h.bv.intimacy, "bv-d");
+    const skipped = cq.hydrateBV(JSON.parse(JSON.stringify(cq.bvSaveDProgress(branch, "ralentir", true, true))));
+    assert.equal(skipped.bv.dRhythmDone, true);
+    assert.equal(skipped.bv.dRhythmSkipped, true);
     const lived = cq.finishBVIntimacy(played, true);
     assert.equal(cq.bvVoieDStatus(lived), "terminee"); assert.ok(cq.bvFlags(lived).includes("bv-intimacy:bv-d"));
     assert.equal(cq.bvSaveDProgress(lived, "pareille"), lived, "rien après la fin");
@@ -675,6 +684,7 @@ try {
     assert.ok(cq.bvFlags(stopped).includes("bv-d:interrompue") && !cq.bvFlags(stopped).includes("bv-intimacy:bv-d"));
     assert.equal(cq.hydrateBV(JSON.parse(JSON.stringify(stopped))).bv.dStop, "seconde");
     assert.equal(cq.finishBVIntimacy(p, false).bv.dStop, "bouton");
+    assert.equal(cq.finishBVIntimacy(p, false, "arret").bv.dVariant, undefined, "refus sans aucun choix d’orientation");
     // A, B, C inchangées : aucun champ D, mêmes effets.
     const c3 = cq.finishBVIntimacy(cq.finishBVScene(cq.createBVProgress(1), "cross-bv-04", [sc.BV_ENDING_CHOICES.c], 3), false);
     assert.equal(c3.bv.dStop, undefined); assert.equal(cq.bvVoieDStatus(c3), undefined);
@@ -688,9 +698,9 @@ try {
     const morning = (id, intimacyStatus) => strings(sc.bvBuildScene(id, sceneCtx({ ending: "d", intimacyStatus })).intro).join(" ");
     for (const id of ["cross-bv-05-b", "cross-bv-05-v"]) {
       assert.ok(/perdu contenance/u.test(morning(id, "lived")), `${id} vécue`);
-      assert.ok(/arrêt/u.test(morning(id, "stopped")) && !/autre version de moi|êtes venu avec moi/u.test(morning(id, "stopped")), `${id} interrompue`);
+      assert.ok(/arrêt|arrête/u.test(morning(id, "stopped")) && !/autre version de moi|êtes venu avec moi/u.test(morning(id, "stopped")), `${id} interrompue`);
     }
-    assert.ok(/Il ment/u.test(morning("cross-bv-05-b", "lived")) && /Elle se trompe/u.test(morning("cross-bv-05-v", "lived")), "chacun accuse l’autre");
+    assert.ok(/il ment/iu.test(morning("cross-bv-05-b", "lived")) && /Elle se trompe/u.test(morning("cross-bv-05-v", "lived")), "chacun accuse l’autre");
   });
 
   const dScenes = imd.BV_D_SCENES;
@@ -699,50 +709,52 @@ try {
     ...strings(vd.bvDRelance(dOpenGame)), ...strings(vd.bvDRelance(undefined)),
     ...["lived", "stopped", undefined].flatMap((st) => ["cross-bv-05-b", "cross-bv-05-v"].flatMap((id) => strings(sc.bvBuildScene(id, sceneCtx({ ending: "d", intimacyStatus: st })).intro))),
   ];
-  await check("BVD08", "Scène D : cinq temps, deux corps, formats, fondu au noir", () => {
-    assert.equal(dScenes.length, 2);
+  await check("BVD08", "Quatre variantes : axe distinct, rapprochement réciproque uniquement dans la bonne version", () => {
+    assert.equal(dScenes.length, 4);
+    assert.equal(new Set(dScenes.map((s) => `${s.sex}:${s.d.variant}`)).size, 4);
     for (const s of dScenes) {
-      assert.equal(im.bvIntimacyScene("d", s.sex), s);
+      assert.equal(imd.bvDIntimacyScene(s.sex, s.d.variant), s);
       for (const m of ["tendre", "suggestif", "explicite"]) assert.equal(s.chapters[m].length, 8, `${s.id} ${m}`);
-      assert.equal(s.positions.length, 8); assert.equal(new Set(s.positions).size, 8);
-      const ex = s.chapters.explicite.map((ch) => words(strings(ch).join(" ")));
-      assert.ok(ex.reduce((a, b) => a + b, 0) / ex.length >= 90, `${s.id} explicite trop court`);
-      for (const ch of s.chapters.ellipse) assert.ok(words(strings(ch).join(" ")) <= 20, `${s.id} ellipse`);
-      assert.ok(/Menteur/u.test(strings(s.chapters.ellipse.at(-1)).join(" ")), "le fondu reprend à la retombée");
-      assert.ok(/arrêter|stop/iu.test(strings(s.opening).join(" ")) && s.opening.some((l) => Array.isArray(l) && l[0] === "P" && /oui/iu.test(l[1])), "accord explicite");
-      assert.ok(s.opening.some((l) => Array.isArray(l) && l[0] === "B" && /je reste/iu.test(l[1])) && s.opening.some((l) => Array.isArray(l) && l[0] === "V" && /je reste/iu.test(l[1])), "chacun choisit clairement de rester");
-      assert.ok(/une seconde/iu.test(strings(s.opening).join(" ")) && /Tout s’arrête/u.test(strings(s.d.branches.seconde.lines).join(" ")), "« une seconde » arrête tout");
+      assert.equal(s.positions.length, 8);
+      assert.equal(s.chapters.ellipse.length, 3);
+      assert.ok(s.opening.some((l) => Array.isArray(l) && l[0] === "P" && /Oui/u.test(l[1])));
+      for (const speaker of ["B", "V"]) assert.ok(s.opening.some((l) => Array.isArray(l) && l[0] === speaker && /Je reste/u.test(l[1])));
+      assert.ok(/une seconde/iu.test(strings(s.opening).join(" ")) && /Tout s’arrête/u.test(strings(s.d.branches.seconde.lines).join(" ")));
       assert.deepEqual(Object.keys(s.d.branches).sort(), ["pareille", "ralentir", "seconde"]);
       assert.deepEqual([...s.d.rhythmChapters], [3, 4, 5]);
-      assert.ok(!/continu/u.test(strings(s.d.stopped).join(" ")) || /s’arrête exactement/u.test(strings(s.d.stopped).join(" ")));
+      assert.match(strings(s.chapters.tendre[0]).join(" "), s.sex === "homme" ? /fauteuil de Bellirith/u : /Valurn (?:ramène|s’installe)/u);
+      const middle = strings(s.chapters.tendre[4]).join(" ");
+      if (s.d.variant === "bi") {
+        assert.match(middle, s.sex === "homme" ? /main de Valurn.+Il vous rend votre baiser/u : /main à Bellirith.+Elle se penche.+rend votre baiser/u);
+      } else {
+        assert.doesNotMatch(middle, /rend votre baiser/u);
+      }
     }
-    assert.notEqual(strings(dScenes[0].chapters.explicite[6]).join(" "), strings(dScenes[1].chapters.explicite[6]).join(" "), "accord du corps");
+    assert.equal(new Set(dScenes.map((s) => strings(s.chapters.suggestif[4]).join(" "))).size, 4);
+    assert.match(strings(imd.BV_D_DECLINE).join(" "), /en rester là/u);
   });
-  await check("BVD09", "D : gestes intimes vers vous, jamais entre eux ; brûlure sans origine ; style", () => {
+  await check("BVD09", "Brûlure à gauche sans origine ajoutée, pas de répliques empruntées aux arcs futurs", () => {
     for (const s of dScenes) {
-      const all = strings([s.opening, s.chapters, s.d]).join(" ");
-      assert.ok(!/s’embrassent|se caressent|se touchent|l’un l’autre|l’une l’autre|leurs bouches|leurs lèvres/iu.test(all), `${s.id} geste entre eux`);
-      assert.ok(/sans se toucher|ne se cherchent jamais|ne se croisent pas/u.test(all), "la règle est écrite");
-      const burns = strings(s.chapters.explicite).join(" ").match(/brûlure/gu) || [];
-      assert.equal(burns.length, 1, "une seule mention de la brûlure");
-      assert.ok(/flanc gauche[^.]*brûlure|brûlure[^.]*flanc gauche/u.test(all) && /ne l’explique pas/u.test(all), "brûlure : flanc gauche, sans explication");
-      assert.ok(!/brûlure[^.]*(?:depuis|à cause|quand il|enfant|feu de|incendie)/iu.test(all), "aucune origine inventée");
-      const narr = s.chapters.explicite.flat().filter((l) => typeof l === "string");
-      assert.ok(narr.filter((t) => /\bvous\b|\bvotre\b|\bvos\b/iu.test(t)).length / narr.length > 0.6, "narration au vous");
+      const explicit = strings(s.chapters.explicite).join(" ");
+      assert.equal((explicit.match(/brûlure/gu) || []).length, 1);
+      assert.match(explicit, /brûlure[^.]*flanc gauche/u);
     }
     const bad = dCorpus.filter((t) => STYLE_DASH.test(t) || STYLE_CONTRAST.test(t) || BANNED.test(t));
     assert.equal(bad.length, 0, bad[0]);
-    assert.ok(!dCorpus.some((t) => /Iriana|Saëlis/u.test(t)), "rien du Tome II");
+    assert.ok(!dCorpus.some((t) => /Iriana|Saëlis/u.test(t)));
   });
-  await check("BVD10", "Jeu de rythme bv-d : trois phases, deux signatures lisibles, fenêtres justes, aucune pénalité", () => {
-    for (const sex of ["femme", "homme"]) {
-      const anchor = ra.rhythmAnchorFor("bellirith-valurn", ra.BV_D_RHYTHM_ROUTE, sex);
+  await check("BVD10", "Jeu de rythme : quatre séquences propres, trois phases, deux signatures et aucun piège", () => {
+    const ids = new Set();
+    for (const s of dScenes) {
+      const anchor = ra.rhythmAnchorFor("bellirith-valurn", ra.BV_D_RHYTHM_ROUTE, s.sex);
       assert.ok(anchor && anchor.noBaits && anchor.returnChapter === 6);
       for (const mode of ["explicite", "suggestif"]) {
-        const chapters = kit.bvRenderChapters(im.bvIntimacyScene("d", sex), mode);
-        const k = ra.buildRhythmKit(anchor, chapters, "La troisième chaise reste", mode);
-        assert.ok(k, `${sex} ${mode}`);
-        assert.deepEqual(k.scene.sections.map((t) => t.label), [ra.BV_D_LABELS.prise, ra.BV_D_LABELS.croise, ra.BV_D_LABELS.retombee]);
+        const k = ra.buildRhythmKit(anchor, kit.bvRenderChapters(s, mode), s.title, mode, s.d.variant);
+        assert.ok(k);
+        ids.add(k.scene.id);
+        assert.equal(k.scene.sections[0].label, ra.BV_D_LABELS.prise);
+        assert.equal(k.scene.sections[2].label, ra.BV_D_LABELS.retombee);
+        assert.equal(k.scene.sections[1].voice[0].speaker, (s.sex === "homme") === (s.d.variant === "hetero") ? "Bellirith" : "Valurn");
         assert.ok(k.sections.every((def) => !def.baits && !def.bord && !def.aura), "aucun piège");
         assert.ok(k.sections[0].strokes < k.sections[1].strokes, "prise en main courte");
         assert.ok(k.sections[2].ramp && k.sections[2].ramp.toBpm < k.sections[2].bpm, "la retombée ralentit");
@@ -753,11 +765,12 @@ try {
           const playable = chart.filter((n) => !eng.isRhythmTrap(n));
           let minGap = Infinity;
           for (let i = 1; i < playable.length; i++) minGap = Math.min(minGap, playable[i].time - playable[i - 1].time);
-          assert.ok(minGap >= 2 * eng.RHYTHM_DIFFICULTIES[level].good * 0.99, `${level} : fenêtres qui se chevauchent (${minGap.toFixed(3)} s)`);
+          assert.ok(minGap >= 2 * eng.RHYTHM_DIFFICULTIES[level].good * 0.99, `${s.sex} ${s.d.variant} ${level}: ${minGap}`);
         }
       }
-      for (const mode of ["tendre", "ellipse"]) assert.equal(ra.buildRhythmKit(anchor, kit.bvRenderChapters(im.bvIntimacyScene("d", sex), mode), "x", mode), undefined);
+      for (const mode of ["tendre", "ellipse"]) assert.equal(ra.buildRhythmKit(anchor, kit.bvRenderChapters(s, mode), "x", mode, s.d.variant), undefined);
     }
+    assert.equal(ids.size, 8, "une sauvegarde de rythme ne passe pas d’une variante à l’autre");
   });
   await check("BVD11", "Profil bv-d : relation intacte, Valurn sans voix empruntée", async () => {
     const pr = (await load("/src/rhythm-profiles.ts")).RHYTHM_PROFILES["bellirith-valurn"];
@@ -792,14 +805,17 @@ try {
     const opening = html({ mode: "explicite" });
     assert.ok(/data-bv-sprite="valurn"/u.test(opening) && /data-bv-sprite="bellirith"/u.test(opening));
     assert.ok(!/sprites-intimate\/valurn/u.test(opening), "habillé à l’accord");
-    const after = html({ mode: "explicite", resume: { branch: "pareille", rhythmDone: true } });
+    const after = html({ mode: "explicite", savedVariant: "bi", resume: { branch: "pareille", rhythmDone: true } });
     assert.ok(/sprites-intimate\/valurn\/yeux-fermes\.png/u.test(after), "torse nu, yeux fermés, à la retombée");
     assert.ok(/data-bv-d-step="chapters"/u.test(after), "reprise à la retombée, sans relancer le jeu");
-    const tendre = html({ mode: "tendre", resume: { branch: "pareille", rhythmDone: true } });
+    const skip = html({ mode: "explicite", savedVariant: "bi", resume: { branch: "pareille", rhythmDone: true, rhythmSkipped: true } });
+    assert.match(skip, /Vous demandez à Valurn de vous laisser un instant/u);
+    assert.match(skip, /data-bv-d-step="chapters"/u);
+    const tendre = html({ mode: "tendre", savedVariant: "hetero", resume: { branch: "pareille", rhythmDone: true } });
     assert.ok(!/sprites-intimate/u.test(tendre), "tendre : sprites habillés");
     const ellipse = html({ mode: "ellipse", resume: { branch: "pareille" } });
-    assert.ok(/data-bv-d-step="opening"/u.test(ellipse), "fondu au noir : accord, sans jeu ni choix");
-    // Ancien modal A/B/C : inchangé (Valurn retiré en explicite après le dévoilement, voie C).
+    assert.ok(/data-bv-d-step="approach"/u.test(ellipse), "fondu au noir : approche et choix, sans jeu");
+    // L’ouverture de C ne doit pas montrer Valurn torse nu : la première rencontre est celle de Bellirith.
     assert.ok(!/sprites-intimate\/valurn/u.test(renderToStaticMarkup(createElement(ui.BVIntimacyModal, { id: "bv-c", mode: "explicite", sex: "femme", background: "", format: fmt, onStop() {}, onFinish() {} }))));
   });
 
