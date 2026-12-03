@@ -54,10 +54,15 @@ async def run(browser, width, finale):
                 await choice.click()
             else:
                 button = page.locator(".dialogue-box").first
-                text.append(await button.inner_text())
+                line = await button.inner_text()
+                text.append(line)
+                if "Mon père a scellé mon âme" in line:
+                    assert not await page.locator('.scene-cast img[alt="Valurn"]').count()
                 await button.click()
             await page.wait_for_timeout(75)
+        assert any("Alamma avait commandé un double de son sceau" in line for line in text)
         assert any("Mon père a scellé mon âme" in line for line in text)
+        assert not any("{{" in line for line in text)
         assert not await page.locator(".dialogue-overlay").count()
         await page.wait_for_function("(key) => JSON.parse(localStorage.getItem('sylvinia-liens-autosave')).knowledge.includes(key)", arg=SECRET)
         saved = await page.evaluate("JSON.parse(localStorage.getItem('sylvinia-liens-autosave'))")
