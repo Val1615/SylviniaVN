@@ -169,7 +169,7 @@ export const SOCIAL_SCENES: SocialScene[] = [
     ],
   },
   {
-    id: "iv-open-truth", title: "Une union qui ne ferme aucune porte", characters: ["iriana", "valurn"], requiredPresent: ["iriana", "valurn"], sublocations: ["algratal-palace-council"], minStages: { iriana: 1, valurn: 1 }, stageSum: 3, excludesFlags: ["iv-informed", "iriana-platonic", "valurn-platonic"], oneTime: true, priority: 85, mood: "calm",
+    id: "iv-open-truth", title: "Une union qui ne ferme aucune porte", characters: ["iriana", "valurn"], requiredPresent: ["iriana", "valurn"], sublocations: ["algratal-palace-council"], minStages: { iriana: 1, valurn: 1 }, stageSum: 3, requiresFlags: ["iv-cross-quest-open"], excludesFlags: ["iv-informed", "iriana-platonic", "valurn-platonic"], oneTime: true, priority: 85, mood: "calm",
     prompt: [
       line("Iriana", "Avant que la cour ne vous livre sa version : Valurn et moi avons une relation. Elle n’est pas exclusive."),
       line("Valurn", "Nous préférons les vérités compliquées aux fidélités de façade. Je lui parle de mes amants ; elle me parle des siens, si elle le souhaite. Aucun compte rendu détaillé n’est exigé."),
@@ -182,7 +182,7 @@ export const SOCIAL_SCENES: SocialScene[] = [
     ],
   },
   {
-    id: "iv-boundaries", title: "Les règles que personne ne devine", characters: ["iriana", "valurn"], requiredPresent: ["iriana", "valurn"], sublocations: ["algratal-palace-council"], minStages: { iriana: 3, valurn: 3 }, requiresAnyFlags: ["iv-open-one", "iv-open-both"], excludesFlags: ["iv-boundaries-set", "iv-friends", "iriana-platonic", "valurn-platonic"], oneTime: true, priority: 75, mood: "smirk",
+    id: "iv-boundaries", title: "Les règles que personne ne devine", characters: ["iriana", "valurn"], requiredPresent: ["iriana", "valurn"], sublocations: ["algratal-palace-council"], minStages: { iriana: 3, valurn: 3 }, requiresFlags: ["iv-cross-quest-open"], requiresAnyFlags: ["iv-open-one", "iv-open-both"], excludesFlags: ["iv-boundaries-set", "iv-friends", "iriana-platonic", "valurn-platonic"], oneTime: true, priority: 75, mood: "smirk",
     prompt: [
       line("Valurn", "Notre règle la plus importante : ne jamais laisser l’autre apprendre une relation par une rumeur de cour."),
       line("Iriana", "La seconde : aucune présence à trois n’est impliquée par le fait de fréquenter chacun séparément."),
@@ -199,18 +199,6 @@ export const SOCIAL_SCENES: SocialScene[] = [
   // Conséquences durables des révélations les plus lourdes.
   // Elles ne réparent pas automatiquement les liens : elles montrent ce que
   // les personnages font, concrètement, une fois la vérité prononcée.
-  {
-    id: "iriana-after-mother", title: "Ce que la confidence ne doit pas", characters: ["iriana"], triggerCharacters: ["iriana"], requiredPresent: ["iriana"], locations: ["algratal"], sublocations: ["algratal-music-room"], minStages: { iriana: 4 }, requiresKnowledge: ["knows_iriana_mother_death"], excludesFlags: ["iriana-private-choice"], oneTime: true, priority: 128, mood: "troubled",
-    prompt: [
-      line("Narration", "Lors de votre rencontre suivante, Iriana laisse le piano fermé. Elle a préparé deux sièges face à face, sans bureau ni couronne entre eux."),
-      line("Iriana", "Je vous ai raconté ce qu’Alamma a fait après la mort de ma mère. Cette confidence ne vous rend pas responsable de me réparer, et elle ne m’oblige pas à vous offrir davantage de proximité pour la justifier."),
-      line("Iriana", "Je veux continuer à vous voir. Je veux aussi savoir que cette volonté pourra être interrogée demain sans transformer mon récit en dette affective."),
-    ],
-    choices: [
-      choice("iam-s", "Lui garantir que chaque proximité restera une décision présente, jamais le paiement d’une confidence.", "sangFroid", [line("{player}", "Ce que vous m’avez confié restera vrai quelle que soit la forme de notre relation. Vous ne me devez aucune suite."), line("Iriana", "Alors je peux désirer cette suite sans qu’elle ressemble à une obligation."), line("Narration", "Elle ouvre enfin le piano, mais choisit une musique qui n’appartenait pas à sa mère.")], { trust: 9, affection: 3, flags: ["iriana-private-choice"] }),
-      choice("iam-l", "Lui demander quelle relation elle choisirait si cette confidence n’avait jamais eu lieu.", "lucidite", [line("Iriana", "La même, au rythme où elle se construisait avant. Ni accélérée par votre compassion, ni ralentie par ma honte."), line("Narration", "Vous convenez de reprendre exactement là où vous en étiez : avec une question nouvelle, pas une conclusion imposée." )], { trust: 7, affection: 5, flags: ["iriana-private-choice"] }),
-    ],
-  },
   {
     id: "amanea-after-pact", title: "La limite après le secret", characters: ["amanea"], triggerCharacters: ["amanea"], requiredPresent: ["amanea"], locations: ["akuhn"], sublocations: ["akuhn-terrace"], minStages: { amanea: 4 }, requiresKnowledge: ["knows_amanea_naiah_pact"], excludesFlags: ["amanea-pact-boundary"], oneTime: true, priority: 128, mood: "sad",
     prompt: [
@@ -294,12 +282,28 @@ export const SOCIAL_SCENES: SocialScene[] = [
     ],
   },
   {
-    id: "shared-iriana-valurn", title: "Complices sans propriété", characters: ["iriana", "valurn"], locations: ["algratal"], sublocations: ["algratal-palace-council"], minStages: { iriana: 1, valurn: 1 }, requiresFlags: ["iv-informed"], oneTime: false, mood: "smirk",
-    prompt: [line("Valurn", "Un marquis vient d’informer Iriana que notre relation manque de clarté."), line("Iriana", "Il voulait surtout savoir lequel de nous possède l’autre. L’absence de réponse l’a profondément contrarié."), line("Valurn", "J’ai proposé la copropriété tournante. Elle a refusé pour des raisons administratives."), line("Iriana", "Et humaines. Principalement humaines.")],
+    id: "shared-iriana-valurn", title: "Les deux vis de trop", characters: ["iriana", "valurn"], triggerCharacters: ["iriana"], locations: ["algratal"], sublocations: ["algratal-palace-council", "algratal-palace-quarters"], minStages: { iriana: 1 }, oneTime: false, mood: "smirk",
+    prompt: [
+      line("Narration", "Valurn tourne la clé d'une petite boîte à musique. Le cylindre démarre à l'envers. Iriana avance la main sans lever les yeux ; il y laisse tomber le tournevis."),
+      line("Iriana", "Vous avez encore deux vis devant vous."),
+      line("Valurn", "C'étaient des pièces de rechange."),
+      line("Iriana", "Elles sont sorties de la boîte quand vous l'avez secouée."),
+      line("Narration", "On appelle Valurn dans la galerie. Il lève deux doigts vers la porte sans quitter sa chaise."),
+      line("Iriana", "Allez-y. Je la garde pour demain."),
+      line("Valurn", "Je peux finir d'abord. Passez-moi la grande vis."),
+    ],
     choices: [
-      choice("siv-rumor", "Transformer la curiosité du marquis en fausse piste diplomatique.", "lucidite", [line("Iriana", "Vous apprenez vite."), line("Valurn", "Notre relation reste libre, et sa soirée devient incroyablement compliquée. Tout le monde gagne.")], { trust: 3, relationshipEffects: { valurn: { trust: 3 } } }),
-      choice("siv-dance", "Leur proposer une danse où personne ne mène longtemps.", "audace", [line("Valurn", "Une métaphore subtile."), line("Iriana", "Elle le serait davantage si vous cessiez de la commenter. Venez.")], { affection: 3, relationshipEffects: { valurn: { affection: 3 } } }),
-      choice("siv-boundary", "Leur demander comment ils protègent leur intimité des rumeurs.", "sangFroid", [line("Iriana", "En décidant ensemble de ce qui reste privé."), line("Valurn", "Et en donnant parfois au public une histoire plus brillante que la vérité. La vérité, elle, reste à nous.")], { trust: 3, relationshipEffects: { valurn: { trust: 3 } } }),
+      choice("siv-rumor", "Tenir le couvercle pendant qu’ils remontent le ressort.", "sangFroid", [line("Narration", "Iriana vous passe le couvercle. Valurn place le ressort ; elle lui tient le poignet le temps qu'il prenne une vis."),
+        line("Valurn", "Maintenant ?"), line("Iriana", "Maintenant."),
+        line("Narration", "La boîte joue trois notes. Elle en rate une quatrième. Ils se penchent ensemble pour regarder ce qui coince.")], { trust: 3, affection: 2, relationshipEffects: { valurn: { trust: 1 } } }),
+      choice("siv-dance", "Prendre la petite vis et chercher d’où elle vient.", "lucidite", [line("Narration", "Sous la boîte, un coin a perdu son pied. Vous le montrez du doigt. Les deux regardent le même trou."),
+        line("Valurn", "Je vous avais dit qu'elle avait un pied de moins."),
+        line("Iriana", "Vous disiez qu'elle dansait."),
+        line("Narration", "Elle vous tend le tournevis, puis tient la boîte de façon à vous laisser travailler.")], { trust: 4, affection: 1 }),
+      choice("siv-boundary", "Dire à Iriana que vous reviendrez écouter le résultat si elle est là.", "audace", [
+        line("{player}", "Il faudra que vous soyez là. Je ne viens pas pour la musique."),
+        line("Narration", "Iriana laisse Valurn récupérer la boîte avant de s'adresser à vous."),
+        line("Iriana", "Alors même si elle ne marche pas, revenez."), line("Narration", "Valurn tourne la clé. Cette fois, la boîte ne produit aucun son.")], { affection: 4, desire: 2 }),
     ],
   },
   {

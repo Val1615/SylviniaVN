@@ -355,6 +355,9 @@ export function routineFor(characterId: string, location: string, period: Period
     if (period === "apres-midi") return moment("miraldas-hylee-glade", "aide Hylee à protéger une lampe du courant d’air");
     if (period === "soirée") return moment("miraldas-observatory", "partage avec Remerii un thé qu’aucun des deux ne sait laisser refroidir en paix");
   }
+  if (characterId === "iriana" && location === "algratal" && period === "matin" && [6, 10, 14, 18, 26, 30, 34, 38].includes(cycleDay)) {
+    return moment("algratal-market", "passe par les ateliers du Grand Marché");
+  }
   if (characterId === "iriana" && location === "algratal" && period === "soirée" && cycleDay === 27) {
     return moment("algratal-ballroom", "reprend avec Tia une mesure apprise trop parfaitement");
   }
@@ -407,6 +410,11 @@ export const ROUTE_SPOTS: Record<string, string> = {
   "iriana-2": "algratal-palace-audience",
   "iriana-3": "algratal-palace-council",
   "iriana-4": "algratal-palace-quarters",
+  "iriana-alamma-0": "algratal-palace-audience",
+  "iriana-alamma-1": "algratal-market",
+  "iriana-alamma-2": "algratal-music-room",
+  "iriana-alamma-3": "algratal-palace-council",
+  "iriana-alamma-4": "algratal-palace-council",
   "tia-0": "algratal-palace-council",
   "tia-1": "algratal-palace-audience",
   "tia-2": "algratal-palace-audience",
@@ -468,6 +476,11 @@ export const ROUTE_PERIODS: Record<string, PeriodKey[]> = {
   "iriana-2": ["matin"],
   "iriana-3": ["apres-midi"],
   "iriana-4": ["aube"],
+  "iriana-alamma-0": ["matin"],
+  "iriana-alamma-1": ["matin"],
+  "iriana-alamma-2": ["soirée"],
+  "iriana-alamma-3": ["apres-midi"],
+  "iriana-alamma-4": ["apres-midi"],
   "tia-0": ["matin"],
   "tia-1": ["matin", "apres-midi"],
   "tia-2": ["soirée"],
@@ -541,8 +554,12 @@ export const AMBIENT_SPOT_HINTS: Record<string, string[]> = {
   "remerii-fatigue": ["miraldas-archives", "algratal-palace-council"],
   "remerii-tendresse": ["miraldas-quarters", "miraldas-observatory", "algratal-palace-quarters"],
   "iriana-invitations": ["algratal-palace-council", "algratal-palace-audience"],
+  "iriana-page-tournee": ["algratal-music-room"],
+  "iriana-gobelet": ["algratal-palace-quarters", "algratal-palace-audience"],
+  "iriana-gazette": ["algratal-palace-audience", "algratal-palace-quarters"],
+  "iriana-manche": ["algratal-palace-quarters", "algratal-palace-audience"],
   "iriana-echecs": ["algratal-palace-quarters", "algratal-music-room", "algratal-palace-council"],
-  "iriana-dessert": ["algratal-ballroom", "algratal-market"],
+  "iriana-dessert": ["algratal-ballroom", "algratal-market", "algratal-palace-audience"],
   "iriana-incognito": ["algratal-streets", "algratal-market"],
   "iriana-rumeur": ["algratal-palace-council", "algratal-palace-audience"],
   "iriana-table": ["algratal-ballroom", "algratal-palace-council"],

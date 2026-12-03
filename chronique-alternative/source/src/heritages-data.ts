@@ -1,3 +1,4 @@
+import { IRIANA_CONFIDENCES, IRIANA_KNOWLEDGE } from "./iriana-confidences.ts";
 import type { ChoiceData, DialogueLine, Effects, PeriodKey, StatKey } from "./game-data";
 import { HYLEE_CONFIDENCES, HYLEE_KNOWLEDGE } from "./hylee-confidences.ts";
 import { NAIAH_CONFIDENCES, NAIAH_KNOWLEDGE } from "./naiah-confidences.ts";
@@ -148,9 +149,7 @@ export const KNOWLEDGE_ENTRIES: KnowledgeEntry[] = [
 
   ...REMERII_KNOWLEDGE,
 
-  { id: "knows_iriana_mother_tenderness", title: "Les visites volées", summary: "La mère d’Iriana n’était pas noble. Malgré les obstacles de la cour, leur affection était réelle et profonde.", people: ["iriana", "tia"] },
-  { id: "knows_iriana_tia_control", title: "La protection devenue cage", summary: "Tia a façonné la posture, la voix, la magie et les émotions d’Iriana au nom de sa sécurité et de l’Empire.", people: ["iriana", "tia"] },
-  { id: "knows_iriana_alamma_abuse", title: "La culpabilité imposée", summary: "Alamma a rendu Iriana responsable de la maladie de sa mère et l’a progressivement éloignée d’elle.", people: ["iriana"] },
+  ...IRIANA_KNOWLEDGE,
   { id: "knows_iriana_mother_death", title: "Après la mort de sa mère", summary: "Après le décès, Alamma a accusé Iriana d’avoir coûté la vie à sa mère et l’a frappée. Cette culpabilité continue de la poursuivre.", people: ["iriana"] },
   { id: "knows_iriana_elowan", title: "Le prénom hors du palais", summary: "Iriana a autrefois aimé secrètement Elowan, un garde qui s’adressait à elle comme à une personne plutôt qu’à un titre.", people: ["iriana"] },
 
@@ -207,81 +206,7 @@ export const SECRET_CONVERSATIONS: SecretConversation[] = [
 
   ...REMERII_CONFIDENCES,
 
-  S("iriana", 20, "secret-iriana-mother", "Les rubans défaits", [
-    N("Iriana ouvre une boîte de couture saisie dans les appartements d’Alamma. Au milieu de fils impériaux impeccables, un ruban fané porte encore un nœud maladroit."),
-    L("Iriana", "Ne prenez pas cet air. Je ne vais pas pleurer sur commande parce qu’un accessoire est entré en scène."),
-    P("Je n’avais encore rien dit."),
-    L("Iriana", "Votre visage négocie avec moins de finesse que vous."),
-    N("Elle défait le ruban et tente de le nouer autour d’une tasse. Le premier nœud glisse ; le second penche dangereusement."),
-    L("Iriana", "Ma mère faisait cela lorsque nous réussissions à nous voir. Elle n’était pas noble. La cour transformait donc chaque visite en faveur exceptionnelle et chaque minute ensemble en dette envers l’Empire."),
-    L("Iriana", "Elle nouait des rubans sur tout : mes livres, mes chaussures, une fois sur la perruque d’un ministre qui s’était endormi."),
-    N("Le souvenir lui arrache un sourire avant qu’elle puisse en choisir la forme."),
-    L("Iriana", "Elle m’aimait sans stratégie. J’ai longtemps cru que ce genre d’affection était une faiblesse. C’est peut-être seulement la seule chose de cette pièce qu’Alamma n’avait pas réussi à organiser."),
-  ], [
-    Q("sir20-s", "Refaire le nœud avec elle sans corriger son imperfection.", "sangFroid", [N("Vous guidez une extrémité du ruban. Le nœud tient, de travers. Iriana approche déjà un doigt pour l’aligner, puis se retient."), L("Iriana", "Ma préceptrice l’aurait défait."), P("Votre mère ?"), L("Iriana", "Elle aurait déclaré qu’il ressemblait à une aile blessée et l’aurait laissé ainsi."), N("Iriana tourne la tasse. Le ruban penche davantage de ce côté."), P("Vous allez le corriger dès que je partirai."), L("Iriana", "Vous êtes d’une insolence croissante."), P("Mais ai-je tort ?"), N("Elle retire lentement sa main."), L("Iriana", "Probablement pas. Restez donc encore un peu. Votre présence constituera une surveillance suffisante."), N("Elle verse le thé sans retirer le nœud. Quelques gouttes le tachent ; Iriana sourit au défaut supplémentaire.")], { trust: 6, affection: 3 }),
-    Q("sir20-l", "Lui demander un souvenir qui ne possède aucune utilité politique.", "lucidite", [P("Quel souvenir d’elle ne pourrait servir ni une alliance, ni un procès, ni une négociation ?"), L("Iriana", "Vous supposez que je tiens un inventaire."), P("Vous tenez un inventaire de tout."), N("Iriana vous observe, vérifie si la question cache une manœuvre, puis décide visiblement qu’elle préfère la reprendre à son compte."), L("Iriana", "Elle chantait faux lorsqu’elle peignait. Pas légèrement faux : avec une assurance capable de déplacer les oiseaux vers le jardin voisin."), P("Vous chantiez avec elle ?"), L("Iriana", "Je protégeais l’harmonie générale par mon silence."), N("Le ruban glisse encore. Elle le rattache autour de votre tasse, cette fois."), L("Iriana", "Cette information ne renverse aucun royaume et ne vous donne aucun levier sur moi."), P("Pourquoi me la confier ?"), L("Iriana", "Pour vérifier si vous savez conserver quelque chose qui ne vous rapporte rien. Considérez cela comme un test tendre — le terme ne sortira pas de cette pièce.")], { trust: 6, affection: 3 }),
-  ], ["knows_iriana_mother_tenderness"]),
-  S("iriana", 40, "secret-iriana-cage", "La leçon qui ne finissait jamais", [
-    N("Dans une salle vide, Iriana trébuche à peine sur l’ourlet d’un tapis. Avant même de retrouver l’équilibre, elle redresse les épaules, immobilise ses mains et efface toute trace de surprise."),
-    P("Il n’y a personne."),
-    L("Iriana", "Vous êtes là."),
-    P("Je ne tiens pas de registre de posture."),
-    L("Iriana", "C’est exactement ce que dirait un registre compétent."),
-    N("Elle traverse la salle. Son pas mesure instinctivement les dalles ; chaque mouvement semble répété par une enfant invisible."),
-    L("Iriana", "Tia m’a appris à contrôler ma voix, mes épaules, ma magie, la position de mon menton et jusqu’à la vitesse de mon souffle. Une héritière ne devait offrir aucune faille à la cour."),
-    L("Iriana", "Elle appelait cela me protéger. Et elle me protégeait, à sa manière : personne ne pouvait m’humilier pour une erreur qu’on avait supprimée avant qu’elle existe."),
-    N("Iriana retire ses chaussures et les aligne parfaitement contre le mur, ce qui contredit légèrement le geste de rébellion."),
-    L("Iriana", "La cage était magnifique. C’est ce qui la rendait difficile à nommer. Chaque barre possédait une justification impeccable et le sceau d’une femme convaincue de m’aimer."),
-  ], [
-    Q("sir40-a", "Lui proposer de traverser la salle de la manière la moins impériale possible.", "audace", [P("Nous allons vérifier la solidité de l’Empire. Traversez la salle avec la posture la plus indigne que vous puissiez inventer."), L("Iriana", "Je crains que votre imagination de l’indignité soit provinciale."), N("Elle relâche pourtant les épaules, relève sa robe et avance pieds nus avec une démarche volontairement excessive. À mi-chemin, elle ajoute un salut grotesque appris d’un bouffon de cour."), P("Votre formation contenait cela ?"), L("Iriana", "Une bonne observatrice conserve aussi les techniques interdites."), N("Vous l’imitez. Iriana corrige votre salut par réflexe, se surprend et éclate de rire."), L("Iriana", "Aucun empire ne s’est effondré."), P("Vous semblez déçue."), L("Iriana", "Un peu. J’avais préparé un gouvernement provisoire."), N("Elle remet ses chaussures, mais laisse ses cheveux retomber librement sur ses épaules pour le reste de la soirée.")], { affection: 6, trust: 3 }),
-    Q("sir40-l", "Séparer l’intention protectrice de Tia de l’effet réel de son contrôle.", "lucidite", [P("Tia a pu vouloir vous protéger. Cela ne rend pas la cage respirable."), N("Iriana se retourne immédiatement."), L("Iriana", "Vous prenez un risque en accordant une intention honorable à mon geôlier."), P("La nier rendrait l’histoire plus simple, pas plus vraie."), L("Iriana", "Et vous supposez que la vérité m’importe davantage que le confort."), P("Je vous ai observée."), N("Elle apprécie le compliment malgré sa formulation et le dissimule en récupérant ses chaussures."), L("Iriana", "C’est précisément la nuance que Tia refuse. Dans son monde, croire bien agir transforme les conséquences en nécessité regrettable."), P("Dans le vôtre ?"), L("Iriana", "Une intention explique une cage. Elle n’en ouvre pas la porte."), N("Elle vous tend une chaussure sans vous demander de la lui remettre."), L("Iriana", "Gardez cette distinction lorsque vous lui parlerez. Elle vous jugera insolent·e. Ce sera le signe que vous approchez du point exact.")], { trust: 8, affection: 2 }),
-  ], ["knows_iriana_tia_control"]),
-  S("iriana", 60, "secret-iriana-alamma", "La chambre entre deux visites", [
-    N("Iriana vous fait attendre devant une ancienne chambre condamnée du palais. Elle possède la clé depuis des années ; elle la fait tourner entre ses doigts sans l’insérer."),
-    L("Iriana", "Alamma installait ma mère ici lors de ses rares séjours. Assez près pour que je sache qu’elle était au palais, assez loin pour que chaque visite exige son autorisation."),
-    P("Et s’il refusait ?"),
-    L("Iriana", "Il disait que mon agitation aggravait sa maladie. Le lendemain, il me demandait pourquoi je ne faisais aucun effort pour la voir."),
-    N("Elle place enfin la clé, la retire avant de tourner et sourit sans humour à cette petite répétition."),
-    L("Iriana", "Il organisait les obstacles, puis jugeait la manière dont je les franchissais. Trop insistante : j’étais égoïste. Trop prudente : je n’aimais pas assez ma mère."),
-    L("Iriana", "Une stratégie assez élégante. Toutes les issues confirmaient sa thèse et je finissais par plaider moi-même contre moi."),
-    P("Vous l’analysez comme une négociation."),
-    L("Iriana", "C’est plus supportable ainsi. Dire qu’un père m’a appris à croire que tout amour reçu mettait quelqu’un en danger manque singulièrement de distance."),
-  ], [
-    Q("sir60-l", "Nommer le piège sans lui prescrire une émotion envers son père.", "lucidite", [P("Il vous plaçait entre deux fautes qu’il avait lui-même définies. Ce n’était pas une épreuve d’amour, c’était un piège."), L("Iriana", "Vous n’ajoutez pas qu’il faut lui pardonner pour me libérer."), P("Non."), L("Iriana", "Ni que la vengeance me rendrait immédiatement ma mère."), P("Non plus."), N("Elle insère la clé. Le mécanisme résiste ; Iriana ne force pas encore."), L("Iriana", "La cour adore les conclusions. Elles permettent de ranger les victimes en deux catégories : celles qui pardonnent avec grâce et celles qui punissent avec force."), P("Vous n’êtes tenue d’entrer dans aucune."), L("Iriana", "Voilà qui complique considérablement ma mise en scène."), N("Son ironie protège une respiration difficile. Elle tourne enfin la clé."), L("Iriana", "Vous me rendez surtout le droit de nommer les faits avant de décider ce que j’en ferai. Entrez. Je préfère un témoin qui ne rédige pas déjà le verdict.")], { trust: 9, affection: 3 }),
-    Q("sir60-s", "Attendre avec elle jusqu’à ce qu’elle décide elle-même d’ouvrir ou de repartir.", "sangFroid", [N("Vous restez près du mur, ni devant la porte ni derrière elle. Iriana fait tourner la clé une fois, deux fois."), L("Iriana", "Vous pourriez demander ce qu’il y a dans la chambre."), P("Vous me le montrerez si vous le souhaitez."), L("Iriana", "Vous pourriez aussi m’encourager à affronter mon passé. C’est une phrase très populaire."), P("Vous savez déjà que la porte s’ouvre."), N("Iriana observe la serrure, puis range la clé dans sa poche."), L("Iriana", "Aujourd’hui, je n’entrerai pas."), P("D’accord."), L("Iriana", "Aucune déception ?"), P("Ce n’était pas mon épreuve."), N("Elle s’éloigne de trois pas et se retourne vers la porte sans que celle-ci puisse la rappeler."), L("Iriana", "Je quitte cette chambre parce que j’ai terminé pour aujourd’hui. Pas parce qu’on m’en chasse."), N("Sur le chemin du retour, elle choisit une route différente de celle prévue et refuse d’expliquer pourquoi ce détail la fait sourire.")], { trust: 8, affection: 4 }),
-  ], ["knows_iriana_alamma_abuse"]),
-  S("iriana", 80, "secret-iriana-death", "La faute qu’il lui donna", [
-    N("Iriana place une copie du certificat de décès de sa mère dans une vasque. Elle a fait apporter de l’huile, des pinces et un seau d’eau : même son geste le plus intime possède un protocole de sécurité."),
-    P("Vous n’êtes pas obligée de le brûler."),
-    L("Iriana", "Je sais. C’est ce qui différencie cette cérémonie de la plupart de mon éducation."),
-    N("Elle approche la flamme. Le papier noircit autour du sceau d’Alamma."),
-    L("Iriana", "Après sa mort, il m’a expliqué que ma naissance avait épuisé le corps de ma mère. Que chacune de mes visites avait accéléré la fin. Il avait préparé la conclusion pendant des années."),
-    N("Un morceau de cire éclate dans le feu. Iriana recule brusquement et lève un bras devant son visage avant de reprendre le contrôle."),
-    L("Iriana", "Puis il m’a frappée lorsque j’ai prononcé son nom comme si j’avais encore le droit de l’aimer."),
-    P("Votre mère ?"),
-    L("Iriana", "Ma mère. Il estimait que le deuil devait lui appartenir aussi."),
-    N("La flamme tremble davantage que sa main. Iriana ne la quitte pas des yeux."),
-    L("Iriana", "Je sais que ses accusations étaient fausses. Mon corps, lui, continue parfois de se préparer au coup avant que ma raison ait terminé la phrase."),
-  ], [
-    Q("sir80-s", "Lui demander précisément où elle veut votre présence.", "sangFroid", [P("Où dois-je me placer ?"), L("Iriana", "Question étrange."), P("Vous avez reculé quand la cire a éclaté. Je ne veux pas vous enfermer entre moi et la porte."), N("Iriana regarde l’espace à sa gauche, puis la sortie. Elle déplace elle-même une chaise."), L("Iriana", "Ici. À côté, jamais devant. Et ne me touchez pas sans demander si je lève le bras."), P("D’accord."), N("Vous prenez la place indiquée. Lorsqu’un second éclat retentit, sa main se tend vers vous et s’arrête à quelques centimètres."), L("Iriana", "Maintenant."), N("Vous la saisissez. Son autre main demeure libre ; la sortie aussi."), L("Iriana", "Merci d’avoir demandé avant de transformer votre soutien en décision prise pour moi."), P("Vous pouvez lâcher quand vous voulez."), L("Iriana", "Je sais. C’est pour cela que je ne le fais pas encore.")], { trust: 11, affection: 4 }),
-    Q("sir80-l", "Rappeler qu’une peur apprise ne disparaît pas au moment où le mensonge est compris.", "lucidite", [P("Savoir qu’il mentait n’efface pas le geste que votre corps a appris à attendre."), L("Iriana", "La cour préfère les guérisons plus rapides."), P("La cour préfère surtout les blessures invisibles."), N("Elle utilise les pinces pour retourner le certificat. Le nom d’Alamma se consume avant celui de sa mère."), L("Iriana", "On m’a souvent félicitée d’avoir compris si jeune que ce n’était pas ma faute. Comme si cette compréhension rendait chaque sursaut indigne d’une personne intelligente."), P("Votre intelligence n’a pas à humilier votre corps pour prouver qu’elle a gagné."), N("Iriana vous regarde longtemps, sans chercher la faille dans la phrase."), L("Iriana", "Enfin une vérité qui ne me reproche pas de ne pas guérir assez élégamment."), N("Elle laisse le dernier morceau brûler, puis verse elle-même l’eau sur les cendres."), L("Iriana", "Je conserverai le registre original. Je n’efface pas l’histoire ; je cesse seulement de lui offrir un autel.")], { trust: 10, affection: 5 }),
-  ], ["knows_iriana_mother_death"]),
-  S("iriana", 80, "secret-iriana-elowan", "Le prénom dans la galerie", [
-    N("Iriana s’arrête devant une alcôve vide de la galerie ouest. Sans explication, elle inspecte le couloir, repère deux gardes au changement de ronde et choisit l’unique minute où aucun regard ne peut atteindre l’endroit."),
-    P("Une vieille habitude ?"),
-    L("Iriana", "Une excellente habitude. Elle nous a épargné plusieurs exécutions politiques et au moins un mariage diplomatique."),
-    N("Sous la banquette, elle retrouve une marque gravée : un E à moitié recouvert par une réparation officielle."),
-    L("Iriana", "Elowan attendait ici la fin de mes audiences. Lorsqu’aucun témoin n’était présent, il ne m’appelait jamais Altesse."),
-    P("Comment vous appelait-il ?"),
-    L("Iriana", "Iriana. Ce qui vous paraît banal et constituait alors une désobéissance très intime."),
-    N("Elle passe son pouce sur la lettre incomplète."),
-    L("Iriana", "Nous nous sommes aimés en secret assez longtemps pour que mon prénom cesse de ressembler à une fonction. Il savait quand je manipulais une conversation et me laissait parfois terminer uniquement pour noter la qualité de l’effort."),
-    L("Iriana", "Je ne vous raconte pas cela pour comparer. Je refuse seulement qu’il n’existe plus qu’à l’intérieur d’un silence bien administré."),
-  ], [
-    Q("sie80-l", "Recevoir ce souvenir sans le transformer en comparaison avec votre relation.", "lucidite", [P("Qu’est-ce qu’il trouvait le plus souvent dans vos manœuvres ?"), L("Iriana", "Des angles morts. Et une tendance, selon lui “criminelle”, à sous-estimer l’utilité d’un repas."), P("Je l’aurais apprécié."), N("Iriana étudie votre réponse. Elle s’attendait à une jalousie, une promesse ou une manière de prendre la place laissée vide."), L("Iriana", "Vous ne demandez pas s’il comptait davantage."), P("Ce que vous avez vécu avec lui n’est pas une mesure de ce que nous vivons."), N("Elle s’assied dans l’alcôve, là où Elowan attendait autrefois, et vous laisse la place à côté."), L("Iriana", "L’amour n’a pas besoin de détruire ses archives pour prouver qu’il gouverne le présent."), P("Voilà une phrase très irianesque."), L("Iriana", "Il aurait dit la même chose avec quatre mots et une pomme. J’ai d’autres qualités.")], { trust: 9, affection: 4 }),
-    Q("sie80-s", "Prononcer simplement son nom dans la galerie avec elle.", "sangFroid", [P("Elowan."), N("Le prénom traverse l’alcôve et s’y pose sans titre, sans accusation, sans devoir de réponse."), L("Iriana", "Oui."), N("Elle ferme les yeux. Le passage d’une patrouille vous oblige au silence ; lorsqu’il s’éloigne, elle ne vérifie plus le couloir."), L("Iriana", "Voilà. Il a existé ailleurs que dans ma mémoire."), P("Elowan."), L("Iriana", "N’en abusez pas. Une fois suffisait."), P("Vous venez de sourire."), L("Iriana", "Je peux encore vous faire affecter aux archives fiscales."), N("Son épaule rejoint néanmoins la vôtre contre la pierre."), L("Iriana", "Merci. Pas d’avoir trouvé une réponse — d’avoir laissé son nom rester seulement un nom.", "sad")], { trust: 10, affection: 3 }),
-  ], ["knows_iriana_elowan"], { requiresKnowledge: ["knows_iriana_mother_death"] }),
-
+  ...IRIANA_CONFIDENCES,
   // Valurn · refonte Acte I (valurn-living-world.ts).
   ...VALURN_CONFIDENCES,
   ...VALURN_BELLIRITH_CONFIDENCES,
@@ -684,15 +609,15 @@ export const LETTERS: LetterTemplate[] = [
   ...REMERII_LETTERS,
 
   {
-    id: "letter-iriana-summons", character: "iriana", subject: "Présence souhaitée — non obligatoire", delivery: "Un coursier du palais insiste sur le dernier mot du sceau.", minDay: 4, minStage: 1,
-    body: ["Votre présence est souhaitée demain dans la galerie orientale.", "Cette formulation n’est ni un ordre ni un test de loyauté. J’ai demandé au secrétaire de la recopier trois fois jusqu’à ce que cette nuance demeure visible."], signature: "Iriana Farae",
+    id: "letter-iriana-summons", character: "iriana", subject: "Présence souhaitée, non obligatoire", delivery: "Le coursier apporte un mot plié en deux.", minDay: 4, minStage: 1,
+    body: ["Je serai dans la galerie orientale demain, après la dernière audience.", "S’il vous reste un peu de temps, passez. Faites dire au coursier si vous préférez un autre jour."], signature: "Iriana",
     replies: [
-      { id: "iriana-yes", label: "J’y viendrai parce que je le souhaite.", response: "Le coursier revient avec une heure précise et un post-scriptum : « Distinction appréciée. »", effects: { affection: 3, trust: 3 } },
-      { id: "iriana-later", label: "Je ne peux pas demain. Proposer une autre soirée.", response: "Iriana accepte sans demander de justification et choisit une date plus tardive.", effects: { trust: 4 } },
+      { id: "iriana-yes", label: "Dire que vous passerez.", response: "Le coursier repart avec votre réponse. Iriana lui demande de vous préciser quelle porte reste ouverte après l’audience.", effects: { affection: 3, trust: 3 } },
+      { id: "iriana-later", label: "Proposer un autre soir.", response: "Iriana renvoie le coursier avec deux soirs possibles, sans vous demander ce qui vous retient.", effects: { trust: 4 } },
     ],
   },
   {
-    id: "letter-iriana-name", character: "iriana", subject: "Un nom hors des archives", delivery: "Le pli ne porte aucun sceau, seulement votre prénom.", minDay: 18, minStage: 4, requiresKnowledge: ["knows_iriana_elowan"],
+    id: "letter-iriana-name", character: "iriana", subject: "Un nom hors des archives", delivery: "Le pli ne porte aucun sceau, seulement votre prénom.", minDay: 18, minStage: 4, requiresFlags: ["iriana-legacy-elowan-letter-only"], requiresKnowledge: ["knows_iriana_elowan"],
     body: ["Merci d’avoir prononcé son nom sans chercher à en devenir l’héritier·ère.", "Je découvre qu’un souvenir partagé ne devient pas automatiquement une ressource politique. Il peut seulement cesser d’être solitaire."], signature: "Iriana",
     replies: [{ id: "iriana-memory", label: "Ce souvenir restera le vôtre, même lorsqu’il n’est plus solitaire.", response: "Elle ne répond pas davantage. Le lendemain, le ruban de sa mère apparaît dans la galerie, librement exposé.", effects: { trust: 5, affection: 2 } }],
   },
@@ -828,18 +753,18 @@ export const INVITATIONS: InvitationTemplate[] = [
   },
   ...REMERII_INVITATIONS,
   {
-    id: "invite-iriana-courier", character: "iriana", title: "Un courrier du palais", message: "Iriana souhaite vous voir dans le Salon de musique. Le courrier précise deux fois que vous pouvez refuser.", location: "algratal", spot: "algratal-music-room", period: "soirée", minDay: 8, minStage: 2, expiresAfter: 5,
-    declineText: "Iriana accepte votre refus sans le transformer en test. Le musicien garde la salle pour une autre soirée.",
+    id: "invite-iriana-courier", character: "iriana", title: "Un courrier du palais", message: "Iriana vous propose de prendre le thé au Salon de musique.", location: "algratal", spot: "algratal-music-room", period: "soirée", minDay: 8, minStage: 2, expiresAfter: 5,
+    declineText: "Le coursier a reçu votre réponse. Iriana a fait remporter la seconde tasse.",
     intro: [
-      N("Iriana attend sans diadème devant un piano fermé. Trois fauteuils ont été déplacés avant votre arrivée ; elle a manifestement testé plusieurs distances avant de retenir celle-ci."),
-      L("Iriana", "Vous êtes à l’heure. J’avais prévu votre retard, votre refus et une arrivée théâtrale par la fenêtre. Cette banalité me prend au dépourvu."),
-      P("Je peux encore utiliser la fenêtre."),
-      L("Iriana", "Gardez cette ressource pour une soirée où je serai moins honnête. J’avais besoin d’une présence qui ne puisse ni me convoquer ni être convoquée par moi. Votre venue reste donc un choix jusqu’à la dernière minute.", "smirk"),
+      N("Deux tasses attendent dans le salon. Une servante gratte le fond de la cheminée avec un tisonnier trop court. Iriana lui tend le sien avant de se tourner vers vous."),
+      L("Iriana", "Asseyez-vous où vous voulez. Sauf devant le feu. Il fume depuis ce matin."),
+      N("Elle tire une chaise près de la fenêtre. La servante ouvre le volet du haut et la fumée se décide enfin à sortir."),
+      L("Iriana", "Vous arrivez très bien. Je n’avais pas encore commencé."),
     ],
     choices: [
-      Q("iic-s", "Rester, puis lui laisser décider si le piano doit s’ouvrir.", "sangFroid", [N("Vous prenez place sans regarder le clavier. Iriana attend la question qui ne vient pas."), L("Iriana", "Merci de ne pas confondre mon invitation avec l’obligation de produire un moment mémorable."), N("Elle pose finalement une main sur le couvercle, puis la retire."), L("Iriana", "Pas encore. Asseyez-vous plus près. Ce sera notre première décision inutile.")], { trust: 7, affection: 2 }),
-      Q("iic-a", "Jouer volontairement une mesure imparfaite.", "audace", [N("Vous ouvrez le piano et massacrez avec assurance quatre notes d’une marche impériale."), L("Iriana", "Une faute sans conséquence. Voilà une discipline absente de mon éducation."), N("Elle reprend la mesure, déplace volontairement la dernière note et vous observe comme si elle venait de falsifier un décret."), L("Iriana", "Recommencez. Je souhaite vérifier si la liberté résiste à la répétition.", "smirk")], { affection: 6, trust: 3 }),
-      Q("iic-l", "Lui demander lequel des fauteuils elle avait d’abord choisi pour vous.", "lucidite", [N("Son regard glisse vers celui placé face au sien, puis vers un autre presque collé au piano."), L("Iriana", "Le premier permettait de vous observer. Le second de vous éviter. Celui-ci m’oblige à faire les deux imparfaitement."), P("Et c’est celui que vous avez gardé."), L("Iriana", "Ne prenez pas cet aveu pour une victoire. Prenez-le pour une information que je n’aurais pas donnée hier.")], { trust: 6, affection: 3 }),
+      Q("iic-s", "Lui resservir du thé et rester un moment.", "sangFroid", [N("Iriana retire sa main de l’anse pour vous laisser verser. La servante repart avec les pinces."), L("Iriana", "Prenez celui du dessous. Le biscuit du haut s’est cassé quand j’ai ouvert la boîte."), N("Elle mange les deux morceaux pendant que vous vous servez.")], { trust: 4, affection: 3 }),
+      Q("iic-a", "Lui dire que vous espériez qu’elle vous écrirait.", "audace", [L("Iriana", "Combien de temps auriez-vous attendu ?"), P("Moins que vous, à mon avis."), N("Elle repose sa tasse et sourit sans baisser la tête."), L("Iriana", "Vous auriez pu m’écrire en premier.")], { affection: 4, desire: 2 }),
+      Q("iic-l", "Lui demander depuis quand la cheminée fume.", "lucidite", [L("Iriana", "Depuis que je me suis mêlée de l’allumer."), N("Elle passe un doigt sous le rebord de la tasse. Une petite trace de suie reste sur la porcelaine."), L("Iriana", "Ne dites rien à la servante. Elle le sait déjà et j’aimerais que ça en reste là.")], { affection: 4, trust: 2 }),
     ],
   },
   ...VALURN_INVITATIONS,

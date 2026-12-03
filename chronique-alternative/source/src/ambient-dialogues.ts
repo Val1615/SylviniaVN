@@ -1,3 +1,4 @@
+import { IRIANA_AMBIENT_LINES } from "./iriana-ambient.ts";
 import { HYLEE_AMBIENT_LINES } from "./hylee-ambient";
 import { NAIAH_AMBIENT_LINES } from "./naiah-ambient";
 import { REMERII_AMBIENT_LINES } from "./remerii-ambient";
@@ -82,65 +83,61 @@ export const AMBIENT_LINES: Record<string, AmbientDialogue[]> = {
   remerii: REMERII_AMBIENT_LINES,
 
   iriana: [
-    scene("iriana-invitations", "Deux invitations", "Iriana vous tend deux invitations identiques. « L’une est un piège politique. L’autre, un dîner atrocement ennuyeux. Votre choix ? »", [
-      I("iri-invit-l", "Comparer les sceaux et trouver la contrefaçon.", "lucidite", "Vous venez de gagner le privilège du dîner atrocement ennuyeux. Avec moi, heureusement.", { trust: 2, affection: 1 }),
-      I("iri-invit-a", "« Le piège. Au moins, nous aurons quelque chose à raconter. »", "audace", "Je devrais décourager cette réponse. Je n’en ai aucune envie.", { affection: 2, desire: 1 }),
-      I("iri-invit-s", "Refuser les deux et proposer un repas loin de la cour.", "sangFroid", "Une troisième option. J’aurais dû m’y attendre de votre part.", { trust: 2, affection: 1 }),
+    ...IRIANA_AMBIENT_LINES,
+    scene("iriana-invitations", "Deux invitations", "Iriana tient deux cartons tachés de cire. Elle décolle l’un de l’autre en les tirant par les coins. « Ce sont deux dîners différents. Si vous êtes libre, aidez-moi à trouver lequel j’ai déjà refusé. »", [
+      I("iri-invit-l", "Comparer le nom des hôtes au dos.", "lucidite", "C’est celui-là. Ils m’ont renvoyé le même avec une date différente.", { trust: 3, affection: 1 }),
+      I("iri-invit-a", "« Je viendrais bien au dîner. Si je peux m’asseoir près de vous. »", "audace", "Je croyais que vous aviez entendu le menu. Non ? Tant mieux. Ne demandez pas.", { trust: 1, affection: 3, desire: 2 }),
+      I("iri-invit-s", "Reposer les cartons et lui proposer une pause.", "sangFroid", "Oui. Quand je les aurai décollés. Voilà. Maintenant.", { trust: 2, affection: 2 }),
     ], { mood: "smirk" }),
     scene("iriana-echecs", "La reine exposée", "Iriana pousse sa reine au centre de l’échiquier. « Un mauvais coup, selon tous les manuels. Ils oublient qu’une pièce exposée peut aussi servir d’appât. »", [
       I("iri-echec-l", "Refuser l’appât et menacer la tour restée sans défense.", "lucidite", "Vous regardez ce que je néglige pendant que tous observent ce que je montre. Très bien.", { trust: 3 }),
-      I("iri-echec-a", "Prendre la reine quitte à sacrifier votre cavalier.", "audace", "Brutal. Coûteux. Et maintenant vous devez soutenir mon regard en assumant votre victoire.", { affection: 2, desire: 1 }),
+      I("iri-echec-a", "« J’ai surtout accepté pour vous regarder jouer. »", "audace", [line("{player}", "J’ai surtout accepté pour vous regarder jouer."), line("Narration", "Iriana prend votre cavalier. Elle l’aligne à côté de son verre."), line("Iriana", "Regardez mieux. Vous allez perdre une tour si vous continuez.")], { affection: 3, desire: 2 }),
       I("iri-echec-s", "Lui demander si elle joue pour gagner ou pour vous étudier.", "sangFroid", "Les deux. Votre mérite est d’avoir posé la question avant l’échec et mat.", { trust: 3, affection: 1 }),
     ], { locations: ["algratal"], mood: "calm" }),
     scene("iriana-dessert", "Le crime pâtissier", "Iriana observe une pâtisserie nappée de sucre. « Le cuisinier a disposé les fruits selon le blason impérial. Manger ceci pourrait être interprété comme un acte séditieux. »", [
       I("iri-gateau-a", "Couper précisément la couronne en deux.", "audace", "Excellent. Nous sommes désormais complices d’un régicide à la crème.", { affection: 3 }),
-      I("iri-gateau-l", "Identifier le plat comme un cadeau d’une maison cherchant ses faveurs.", "lucidite", "Exact. Ce qui signifie que l’accepter serait politique. Le partager, en revanche, devient ambigu. J’aime l’ambiguïté utile.", { trust: 3, affection: 1 }),
+      I("iri-gateau-l", "« Si je garde la meilleure part pour vous, vous restez ? »", "lucidite", [line("Narration", "Iriana examine les parts. Elle tire la seconde assiette vers vous."), line("Iriana", "Je peux rester cinq minutes. Six si vous ne me donnez pas la part sans fruits.")], { affection: 4, desire: 2 }),
       I("iri-gateau-s", "Choisir une pâtisserie ordinaire sur le plateau voisin.", "sangFroid", "Aucun message, aucune dette. Seulement du chocolat. Vous venez d’inventer un luxe de cour.", { trust: 2, affection: 2 }),
     ], { locations: ["algratal"], minStage: 1, mood: "smirk" }),
-    scene("iriana-incognito", "Sans escorte", "Sous une cape sobre, Iriana contemple la rue depuis une porte dérobée. « Dix minutes sans escorte. J’hésite entre la boulangerie et provoquer une crise diplomatique. »", [
-      I("iri-rue-a", "« La boulangerie d’abord. Une crise demande des forces. »", "audace", "Une stratégie raisonnable au service d’une idée déraisonnable. Allons-y.", { affection: 3 }),
-      I("iri-rue-l", "Choisir un trajet qui lui permet de voir la ville sans être reconnue.", "lucidite", "Vous n’essayez pas de rendre l’escapade spectaculaire. Vous voulez qu’elle soit réellement à moi.", { trust: 4 }),
-      I("iri-rue-s", "Lui rappeler qu’elle peut renoncer sans avoir échoué.", "sangFroid", "Je peux aussi avancer sans transformer cela en défi. Merci. Ouvrez la porte.", { trust: 3, affection: 1 }),
+    scene("iriana-incognito", "Sans escorte", "Iriana cherche l’autre gant au fond de la poche de sa cape, devant l’entrée de service. « Vous n’auriez pas vu un gant noir ? J’ai le gauche, ce qui me fait une belle main. »", [
+      I("iri-rue-a", "Faire le tour du banc avec elle.", "audace", "Ah. Il était sous moi. Je vous prie d’oublier l’intégralité de cette recherche.", { trust: 1, affection: 3 }),
+      I("iri-rue-l", "Lui montrer le gant coincé dans la doublure.", "lucidite", "Il y en a encore un ? J’en ai perdu un la semaine dernière. Regardez dans l’autre manche.", { trust: 3, affection: 1 }),
+      I("iri-rue-s", "Lui prêter un gant, quitte à dépareiller les deux.", "sangFroid", "Il est trop grand. Je vais le garder quand même. Vous pouvez me le réclamer demain.", { trust: 2, affection: 2 }),
     ], { locations: ["algratal"], minStage: 1, mood: "calm" }),
-    scene("iriana-rumeur", "La rumeur du troisième couloir", "Iriana replie un billet anonyme. « La cour affirme que vous êtes soit mon agent secret, soit mon scandale romantique, soit les deux. J’admire son refus de choisir une seule absurdité. »", [
-      I("iri-rumeur-l", "Identifier à qui profite chacune des deux versions.", "lucidite", "Exactement. L’une veut vous isoler, l’autre me distraire. Vous traitez la rumeur comme un outil sans oublier qu’elle peut blesser.", { trust: 4 }),
-      I("iri-rumeur-a", "Proposer une troisième version beaucoup plus scandaleuse.", "audace", "Non, nous n’avons pas volé un dragon impérial pour fuir ensemble. Mais gardons cette hypothèse : elle a du style.", { affection: 4 }),
-      I("iri-rumeur-s", "Lui demander si la rumeur l’atteint avant de préparer une réponse.", "sangFroid", "Un peu. Pas parce qu’elle parle de vous et moi — parce qu’elle essaie encore de décider ce que nos choix signifient. Merci d’avoir commencé là.", { trust: 4, affection: 1 }),
+    scene("iriana-rumeur", "La rumeur du troisième couloir", "Iriana a commencé les mots croisés d’une feuille satirique. À « princesse en cinq lettres », quelqu’un a écrit « Tia » en prenant trois cases. Elle gomme sans pitié.", [
+      I("iri-rumeur-l", "Proposer le nom de la feuille elle-même.", "lucidite", "Ça tient. Il leur a fallu un journal entier pour se faire passer pour une princesse.", { trust: 3, affection: 1 }),
+      I("iri-rumeur-a", "Lui demander ce qu’elle cherche, pour gagner le droit de rester à côté.", "audace", "Le mot ne m’intéresse plus tellement. Asseyez-vous quand même.", { trust: 1, affection: 3, desire: 2 }),
+      I("iri-rumeur-s", "Chercher un autre mot qui croise le sien.", "sangFroid", "Sel. Avec un S, oui. Attendez, rendez-moi le crayon. Ne m’aidez pas pour la dernière.", { trust: 2, affection: 2 }),
     ], { minStage: 1, mood: "smirk" }),
-    scene("iriana-table", "Le siège numéro sept", "Iriana déplace de petites plaques nominatives sur le plan d’un banquet. « Si je place ces deux ambassadeurs côte à côte, ils négocient. Face à face, ils se provoquent. Très loin, ils pensent que j’ai peur de leur conversation. Et je dois encore trouver où vous asseoir. »", [
-      I("iri-siege-l", "Choisir la place depuis laquelle vous pourrez observer sans représenter son autorité.", "lucidite", "Près de la fenêtre, donc. Utile, libre de partir, et impossible à confondre avec un ornement de mon camp. Bien.", { trust: 4 }),
-      I("iri-siege-a", "Vous installer sur le plan miniature, entre les deux ambassadeurs.", "audace", "Votre figurine vient de provoquer un incident diplomatique. Étrangement, je me sens déjà plus sereine.", { affection: 3 }),
-      I("iri-siege-s", "Lui rappeler que vous pouvez aussi refuser le banquet.", "sangFroid", "Et que votre présence serait alors un choix, pas une affectation. Oui. J’aimerais que vous veniez ; vous restez libre de dire non.", { trust: 4, affection: 1 }),
+    scene("iriana-table", "Le siège numéro sept", "Iriana déplace les cartons du dîner du lendemain. Sur l’un des cartons, quelqu’un a écrit le nom d’un invité à la place du plat. Elle essaie de déterminer s’il a déjà vu le menu.", [
+      I("iri-siege-l", "Chercher une place où les conversations ne lui couvriront pas les oreilles.", "lucidite", "Prenez la fenêtre. Il y a un rideau assez épais pour arrêter au moins un ambassadeur.", { trust: 3, affection: 1 }),
+      I("iri-siege-a", "Déplacer votre carton près du sien.", "audace", "Je l’avais mis là d’abord. Très bien. Laissez-le.", { trust: 1, affection: 3, desire: 2 }),
+      I("iri-siege-s", "Lui proposer un carton neuf avant qu’elle ne rature le premier.", "sangFroid", "Merci. Je m’obstinais à gagner un combat contre un bout de papier.", { trust: 2, affection: 2 }),
     ], { minStage: 1, mood: "calm" }),
     scene("iriana-course", "La galerie interdite aux courses", "La longue galerie est vide. Iriana regarde les portes aux deux extrémités, soulève légèrement sa jupe et murmure : « Le règlement interdit formellement d’y courir. Il omet de préciser la sanction pour une héritière impériale. »", [
       I("iri-course-a", "Partir avant qu’elle ait donné le signal.", "audace", [line("Narration", "Iriana pousse une exclamation indignée et vous rattrape presque au dernier pilier."), line("Iriana", "Vous avez triché contre une princesse. J’espère que cette victoire nourrit votre ego pour longtemps.")], { affection: 4 }),
       I("iri-course-l", "Repérer la tapisserie derrière laquelle un garde retient déjà son rire.", "lucidite", "Il ne nous dénoncera pas. Sa fille gagne toutes les courses du quartier sud. Nous avons donc un arbitre.", { trust: 3, affection: 1 }),
       I("iri-course-s", "Lui laisser choisir si elle veut vraiment être reconnue en train de courir.", "sangFroid", "Je le veux. C’est précisément pour cela que la possibilité d’être vue m’effraie. Courez avec moi quand même.", { trust: 3, affection: 2 }),
     ], { locations: ["algratal"], minStage: 1, mood: "smirk" }),
-    scene("iriana-marche", "Une pièce à dépenser", "Iriana fait tourner une pièce entre ses doigts devant un étal de rubans. « Je possède théoriquement des domaines entiers. Pourtant je n’ai presque jamais acheté quelque chose d’inutile avec mon propre argent. Cette pièce exige une décision irresponsable. »", [
-      I("iri-piece-a", "Choisir le ruban le plus criard de l’étal.", "audace", "Orange et violet. Même une révolution n’oserait pas cette alliance. Emballez-le, marchand.", { affection: 4 }),
-      I("iri-piece-l", "Lui demander ce qu’elle regarderait si personne ne pouvait juger son goût.", "lucidite", "Les petites clochettes. Elles sont parfaitement dépourvues de prestige… et font un bruit délicieux.", { trust: 3, affection: 1 }),
-      I("iri-piece-s", "Attendre qu’elle choisisse sans transformer l’achat en test de liberté.", "sangFroid", "Vous ne me poussez pas à prouver quoi que ce soit. Alors je peux simplement vouloir ce ruban bleu. Restez pendant que je marchande.", { trust: 4 }),
+    scene("iriana-marche", "Une pièce à dépenser", "Une vendeuse a posé une corbeille de poires sur la balance. Iriana prend une poire, la repose et demande si la moins jolie est plus mûre.", [
+      I("iri-marche-a", "Proposer de goûter la plus cabossée.", "audace", "Celle-ci ? Vous avez raison. Madame, je vous en prends deux qui ne ressemblent à rien.", { trust: 1, affection: 3 }),
+      I("iri-marche-l", "Sentir laquelle est mûre avant d’en choisir une.", "lucidite", "La prochaine fois que je demande conseil à la cour, je commencerai par m’adresser à votre nez.", { trust: 3, affection: 1 }),
+      I("iri-marche-s", "Lui tendre la bourse qu’elle a posée près de la balance.", "sangFroid", "Je l’oublie toujours au même endroit. Voyez sa tête : elle le sait déjà.", { trust: 2, affection: 2 }),
     ], { minStage: 1, mood: "calm" }),
-    scene("iriana-lettre", "La lettre non envoyée", "Une lettre sans destinataire repose devant Iriana. « J’y ai écrit tout ce que je ne dirai jamais à mon père. La brûler serait théâtral. La garder lui donne encore une place. »", [
-      I("iri-lettre-s", "Lui proposer une boîte qu’elle pourra rouvrir ou jeter plus tard.", "sangFroid", "Une décision différée sans devenir un refus. Oui. Je n’ai pas besoin de résoudre cela ce soir.", { trust: 4 }),
-      I("iri-lettre-l", "« Cette lettre parle peut-être davantage de vous que de lui. »", "lucidite", "Alors je peux en garder ce qui m’appartient et cesser de lui adresser le reste.", { trust: 5 }),
-      I("iri-lettre-a", "Ajouter en bas : « Copie non transmise par choix souverain. »", "audace", "C’est pompeux. Donnez-moi cette plume… Il manque la date.", { affection: 3, trust: 2 }),
-    ], { minStage: 2, mood: "troubled" }),
-    scene("iriana-jardin", "Le jardin sans témoin", "Iriana retire ses gants pour toucher la terre d’un parterre abandonné. « On m’a enseigné le nom de chaque fleur héraldique. Pas celui des mauvaises herbes. Celles-ci survivent pourtant mieux à la cour. »", [
-      I("iri-jardin-r", "Sentir laquelle des plantes suit les courants de la Confluence.", "resonance", "Celle-ci pousse vers la fracture au lieu de la fuir. Je comprends pourquoi elle vous plaît.", { trust: 3, affection: 2 }),
-      I("iri-jardin-l", "Lui donner le nom commun de la plante sans en inventer la noblesse.", "lucidite", "Un nom sans dynastie ni fonction. Quelle existence scandaleusement reposante.", { trust: 3, affection: 1 }),
-      I("iri-jardin-a", "Glisser une fleur sauvage dans ses cheveux.", "audace", "Si quelqu’un entre, je nierai votre survie. …Est-elle au moins droite ?", { affection: 4, desire: 1 }),
+    scene("iriana-jardin", "Le jardin sans témoin", "Iriana a retourné ses gants sur le rebord d’un pot. Elle arrache une plante minuscule, la regarde et la replante aussitôt. « Le jardinier m’a montré deux fois laquelle enlever. Je vais le rechercher. »", [
+      I("iri-jardin-l", "Comparer les feuilles à celles du pot voisin.", "lucidite", "Ah oui. La même feuille. On va dire que je vérifiais si vous suiviez.", { trust: 3, affection: 1 }),
+      I("iri-jardin-a", "Lui dire que ça vous plaît de la trouver les mains dans la terre.", "audace", "Oui ? Je peux vous montrer la marche où je renverse le pot à chaque fois. Ne riez pas trop vite.", { trust: 1, affection: 3, desire: 2 }),
+      I("iri-jardin-s", "Lui tenir le pot pendant qu’elle remet la terre.", "sangFroid", "Ne le reposez pas encore. Le chat passe sous la grille dès qu’il entend quelque chose tomber.", { trust: 2, affection: 2 }),
     ], { minStage: 2, locations: ["algratal"], mood: "calm" }),
-    scene("iriana-demande", "Une phrase sans impératif", "Iriana recommence trois fois la même phrase. « Je sais donner des ordres, négocier et menacer. Demander quelque chose que l’autre peut refuser est ridiculement plus difficile. »", [
-      I("iri-demande-s", "Attendre qu’elle trouve ses propres mots.", "sangFroid", "Restez encore un peu. Voilà. Ce n’était pas élégant, mais c’était bien une demande.", { trust: 5, affection: 2 }),
-      I("iri-demande-l", "Lui rappeler qu’un refus ne rendrait pas son envie illégitime.", "lucidite", "Non. Il la rendrait seulement non partagée. Je peux survivre à cette différence.", { trust: 5 }),
-      I("iri-demande-a", "« Vous pouvez commencer par demander si vous avez le droit de m’embrasser. »", "audace", "Vous profitez honteusement de l’exercice. …Ai-je le droit ?", { affection: 4, desire: 3 }),
+    scene("iriana-demande", "Une phrase sans impératif", "Iriana s’est isolée derrière un rideau avec une assiette d’olives. Elle en sort la tête dès qu’elle vous entend passer. « Il reste du pain en salle ? Je viens de voir le dernier morceau disparaître. »", [
+      I("iri-demande-a", "Partager celui que vous avez pris.", "audace", "Vous sauvez le dîner. Enfin, la partie du dîner que je ne suis pas censée manger derrière un rideau.", { trust: 1, affection: 3 }),
+      I("iri-demande-l", "Lui indiquer où les cuisines ont mis de côté le pain.", "lucidite", "Vous connaissez déjà mieux que moi l’itinéraire du pain. Montrez-moi.", { trust: 3, affection: 1 }),
+      I("iri-demande-s", "Lui demander de garder le rideau pendant que vous cherchez.", "sangFroid", "Je ferai sortir toute personne venue négocier une olive.", { trust: 2, affection: 2 }),
     ], { minStage: 3, mood: "troubled" }),
-    scene("iriana-couronne", "Après la couronne", "Iriana fait tourner sa couronne entre ses mains. « Si je cesse un jour d’en avoir besoin, j’ignore qui je serai. Le plus inquiétant est que cette inconnue pourrait être heureuse. »", [
-      I("iri-couronne-l", "« Vous n’avez pas besoin de connaître cette femme avant de lui laisser une chance. »", "lucidite", "Une possibilité sans dossier ni stratégie. Vous savez combien cela m’est inconfortable… et précieux.", { trust: 5, affection: 2 }),
-      I("iri-couronne-s", "Lui proposer d’imaginer seulement une journée sans titre.", "sangFroid", "Une journée est supportable. Elle commencerait tard, sans audience, avec vous encore là.", { trust: 4, affection: 3 }),
-      I("iri-couronne-a", "Poser la couronne sur votre propre tête de travers.", "audace", "Vous avez l’air absolument indigne du trône. Gardez-la une minute. J’aimerais voir le monde sans son poids.", { affection: 5, desire: 1 }),
+    scene("iriana-couronne", "Après la couronne", "Iriana a posé son diadème à l’envers sur un coussin. Une épingle tordue empêche de rabattre l’étoffe. Elle regarde alternativement l’épingle et les ciseaux de couture.", [
+      I("iri-couronne-a", "Lui dire que vous l’aviez remarquée avant le diadème.", "audace", "Et maintenant vous regardez surtout les ciseaux. Rassurez-vous, je n’allais couper que le fil.", { trust: 1, affection: 3, desire: 2 }),
+      I("iri-couronne-l", "Défaire le fil pris dans l’épingle.", "lucidite", "Ah. Donnez-moi la chute. Si je la laisse là, quelqu’un va tenter de me la recoudre.", { trust: 3, affection: 1 }),
+      I("iri-couronne-s", "Proposer de tenir le coussin.", "sangFroid", "Ne bougez plus. Voilà. Je manque de gens au palais qui savent tenir un coussin sans demander d’instructions.", { trust: 2, affection: 2 }),
     ], { minStage: 4, periods: ["soirée"], mood: "calm" }),
     scene("iriana-convoi", "Une halte sans protocole", "Le convoi s’est immobilisé pour relever les chevaux. Iriana tient elle-même sa tasse de voyage, sans serviteur à qui la rendre. « Une cour entière saurait interpréter ma façon de boire. Ici, personne ne regarde. Je trouve cela presque suspect. »", [
       I("iri-convoi-s", "Monter la garde pendant qu’elle profite de cette minute anonyme.", "sangFroid", "Vous protégez la pause sans la transformer en nouvelle cérémonie. C’est une compétence diplomatique rare.", { trust: 3 }),
@@ -162,20 +159,20 @@ export const AMBIENT_LINES: Record<string, AmbientDialogue[]> = {
       I("iri-akuhn-s", "Lui rappeler que comprendre une blessure n’oblige pas à excuser les crimes commis avec elle.", "sangFroid", "Oui. La nuance ne doit pas devenir une absolution. Elle doit seulement empêcher la prochaine erreur d’être commode.", { trust: 3 }),
       I("iri-akuhn-a", "Proposer d’envoyer aux conseillers une pierre noire comme unique rapport.", "audace", "Ils produiraient quatre commissions et une guerre de protocole. Gardez cette arme en réserve.", { affection: 3 }),
     ], { locations: ["akuhn"], mood: "calm" }),
-    scene("iriana-prenom", "Un prénom pendant une minute", "Iriana ajuste machinalement sa posture, puis laisse retomber ses épaules. « Pendant une minute, aucune audience ne nous écoute. Appelez-moi Iriana — pas Majesté, pas Altesse, pas “vous là-bas avec la couronne”. »", [
-      I("iri-prenom-s", "Prononcer simplement son prénom, sans familiarité forcée.", "sangFroid", "Voilà. Une syllabe qui ne réclame rien de moi. Je ne pensais pas qu’elle pourrait sembler aussi légère.", { trust: 3 }),
-      I("iri-prenom-l", "Lui demander comment elle souhaite vous appeler en retour.", "lucidite", "Équitable. Votre nom, tel que vous l’avez choisi, sans titre que je pourrais vous imposer.", { trust: 3, affection: 1 }),
-      I("iri-prenom-a", "« Très bien, Iriana. Mais “vous là-bas” avait du charme. »", "audace", "Une insolence supportable uniquement parce que la minute n’est pas terminée. Profitez-en.", { affection: 3 }),
+    scene("iriana-prenom", "Un prénom pendant une minute", "Iriana essaie de faire signe à un domestique dans la galerie. Trois personnes se retournent en même temps. Elle baisse le bras. « Dites seulement Iriana, vous. Qu’on en finisse avec cette petite foule. »", [
+      I("iri-prenom-a", "Prononcer son prénom un peu plus bas, pour elle seule.", "audace", "C’est beaucoup mieux. Vous pouvez recommencer en passant demain.", { trust: 1, affection: 3, desire: 2 }),
+      I("iri-prenom-l", "Attendre que la galerie se vide avant de lui adresser la parole.", "lucidite", "Ils ont tous cru que j’allais leur confier une commission. Je voulais seulement qu’on ouvre un volet.", { trust: 3, affection: 1 }),
+      I("iri-prenom-s", "Ouvrir le volet qui claque au bout de la galerie.", "sangFroid", "Merci. Maintenant, si quelqu’un demande, je fais visiter le palais en personne.", { trust: 2, affection: 2 }),
     ], { mood: "calm" }),
-    scene("iriana-sceau", "La cire sans emblème", "Iriana tient un message plié et une pastille de cire encore vierge. « Tout ce que j’écris semble devoir porter l’emblème impérial. J’aimerais parfois envoyer une phrase qui n’engage aucun royaume. »", [
-      I("iri-sceau-l", "Lui proposer de signer seulement de son initiale.", "lucidite", "Un signe assez précis pour être honnête, assez petit pour ne pas devenir un décret. Cela me convient.", { trust: 3 }),
-      I("iri-sceau-s", "Lui rappeler qu’elle peut aussi garder la lettre.", "sangFroid", "Écrire sans livrer le texte… oui. Même une impératrice devrait avoir droit à un brouillon qui n’appartient qu’à elle.", { trust: 3 }),
-      I("iri-sceau-a", "Dessiner dans la cire une couronne volontairement de travers.", "audace", "C’est un outrage héraldique. Donnez-moi le message ; je refuse que votre œuvre soit perdue pour la postérité.", { affection: 3 }),
+    scene("iriana-sceau", "La cire sans emblème", "Iriana prépare un billet pour qu’on lui laisse du thé au salon. Elle a déjà fait fondre trop de cire. Une goutte rouge commence à traverser le papier.", [
+      I("iri-sceau-a", "Lui proposer de garder le billet comme souvenir.", "audace", "Vous pouvez le garder, mais il faudra m’apporter le thé. Ou venir sans. Ça ira aussi.", { trust: 1, affection: 3, desire: 2 }),
+      I("iri-sceau-l", "Faire glisser une soucoupe sous le papier.", "lucidite", "Prenez celle du bas. Celle-ci vient juste d’échapper à la cire hier.", { trust: 3, affection: 1 }),
+      I("iri-sceau-s", "Lui tendre une nouvelle feuille et plier le billet sans le sceller.", "sangFroid", "On saura donc que je bois du thé. Je m’en remettrai.", { trust: 2, affection: 2 }),
     ], { mood: "smirk" }),
-    scene("iriana-detail", "Une décision sans royaume", "Iriana vous montre deux rubans presque identiques. « Choisissez. Aucun traité ne dépendra de la couleur, personne ne perdra son rang et les chroniqueurs survivront à mon indécision. Je veux voir ce que cela fait. »", [
-      I("iri-detail-a", "Choisir le ruban le plus voyant sans produire d’argument.", "audace", "Une décision sans justification… C’est grisant. Et ce rouge est absolument déraisonnable. Parfait.", { affection: 3 }),
-      I("iri-detail-l", "Demander lequel lui donne envie de sourire avant de répondre.", "lucidite", "Le bleu. Vous avez encore déplacé la question du convenable vers le désiré. Je choisis le bleu.", { trust: 3, affection: 1 }),
-      I("iri-detail-s", "Lui proposer d’en porter un aujourd’hui et l’autre demain.", "sangFroid", "Aucun verdict définitif. Voilà une souplesse que le conseil jugerait révolutionnaire.", { trust: 3 }),
+    scene("iriana-detail", "Une décision sans royaume", "Iriana compare deux rubans devant le miroir du vestiaire. L’un s’obstine à retomber sur son col. « Lequel me tiendra tranquille jusqu’au dîner ? »", [
+      I("iri-detail-a", "Lui dire que le bleu lui plaît surtout quand elle le porte.", "audace", "Dans ce cas, je vais tâcher de ne pas l’égarer avant que vous me revoyiez.", { trust: 1, affection: 3, desire: 2 }),
+      I("iri-detail-l", "Lui montrer le fil tiré au bout du ruban rouge.", "lucidite", "Voilà pourquoi il se tord. Posez-le là. Je le raccourcirai demain.", { trust: 3, affection: 1 }),
+      I("iri-detail-s", "Lui tendre le bleu pour qu’elle essaie.", "sangFroid", "Celui-là ne pique pas. Je me demande pourquoi j’ai commencé par l’autre.", { trust: 2, affection: 2 }),
     ], { mood: "smirk" }),
     ...IRIANA_BELLIRITH_REACTIONS,
   ],
