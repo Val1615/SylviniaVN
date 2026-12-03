@@ -9,7 +9,7 @@
   const C = window.SylviniaChronique;
   if (!D || !C) return;
 
-  const GAME_VERSION = 'v0.454';
+  const GAME_VERSION = 'v0.455';
   try { window.SylviniaGameVersion = GAME_VERSION; } catch (_e) {}
   const STATE_KEY = 'tome1Chronicle';                     // capture versionnée, rangée à côté des flags (jamais dedans)
   const MIRROR_KEY = 'sylvinia_vn_chronique_tome1_v1';     // copie de la dernière chronique terminée (relectures de chapitre, Ma Chronique)
@@ -1571,7 +1571,7 @@
   }
 
   const update = document.querySelector('.menuUpdateBubble');
-  if (update) update.textContent = 'Mise à jour · ' + GAME_VERSION + ' · Projet Fluidité · validation et stabilité';
+  if (update) update.textContent = 'Mise à jour · ' + GAME_VERSION + ' · Chronique Alternative · la troisième chaise reste';
 
   window.SylviniaGenerique = {
     version: GAME_VERSION,

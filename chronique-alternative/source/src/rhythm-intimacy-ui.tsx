@@ -39,7 +39,7 @@ function cuePositions(strokes: number, count: number, shift: number) {
   return Array.from({ length: count }, (_, i) => Math.max(1, Math.round(((i + shift) / count) * strokes)));
 }
 
-export function RhythmIntimacyGame({ scene, saveKey, music, volume, format, onMood, onVoice, onFinish, onSkip, onLeave, kit, relationNote }: {
+export function RhythmIntimacyGame({ scene, saveKey, music, volume, format, onMood, onVoice, onSection, onFinish, onSkip, onLeave, kit, relationNote }: {
   scene: RhythmSceneText;
   /** Fiche personnage (lot 0) : partition tirée de la scène écrite, pièges, voix et palette. Absente : prototype de Hylee, inchangé. */
   kit?: RhythmKit;
@@ -52,6 +52,8 @@ export function RhythmIntimacyGame({ scene, saveKey, music, volume, format, onMo
   onMood?: (mood: string) => void;
   /** Scènes à plusieurs : identifiants de la personne qui reçoit le geste de la phase en cours. */
   onVoice?: (characterIds: string[]) => void;
+  /** Phase en cours (index dans la partition), à chaque entrée dans une phase : sert aux sprites propres à une phase (voie D). */
+  onSection?: (section: number) => void;
   onFinish: (result: RhythmResult) => void;
   onSkip: () => void;
   onLeave: () => void;
@@ -229,6 +231,7 @@ export function RhythmIntimacyGame({ scene, saveKey, music, volume, format, onMo
     hitRef.current = null;
     apogeeRef.current = false;
     sectionRef.current = resume ? sectionAt(resume.time) : -1;
+    if (resume) onSection?.(sectionRef.current);
     timeRef.current = resume ? resume.time : -RHYTHM_LEAD_IN;
     countdownRef.current = { start: performance.now(), from: timeRef.current };
     setResult(null);
@@ -609,6 +612,7 @@ export function RhythmIntimacyGame({ scene, saveKey, music, volume, format, onMo
           for (let s = 0; s < section; s++) (scene.sections[s] as RhythmKit["scene"]["sections"][number]).tierLines.forEach((group, g) => group.forEach((line, k) => queue(`s${s}-t${g + 1}-${k}`, line, "tier")));
         }
         if (!unlockedRef.current.has(`intro-${section}`)) { queue(`intro-${section}`, text.intro, "intro"); onMood?.(text.intimateMood); }
+        if (section !== sectionRef.current) onSection?.(section);
         if (kit?.profile.voices) sfxRef.current?.setVoice(defs[section]?.voice ?? 0);
         sectionRef.current = section;
         if (kitText?.gel) {
@@ -889,9 +893,9 @@ export function RhythmIntimacyGame({ scene, saveKey, music, volume, format, onMo
                 <i className="tete">{note.kind === "edge" ? (note.edge === "bord" ? labels.bordNote : labels.gelNote) : note.call ? "·" : ""}</i>
               </div>;
             }
-            return <div key={note.index} className={`rythme-note ${note.kind} ${note.direction || ""} ${note.motion || ""} ${note.aura ? "aura" : ""} ${active ? "tenue" : ""}`}
+            return <div key={note.index} className={`rythme-note ${note.kind} ${note.direction || ""} ${note.motion || ""} ${note.aura ? "aura" : ""} ${note.sig ? `sig-${note.sig}` : ""} ${active ? "tenue" : ""}`}
               style={{ bottom: `${from * 100}%`, height: note.duration ? `${Math.max(0, to - from) * 100}%` : undefined } as React.CSSProperties}>
-              <i className="tete">{note.kind === "slide" ? (note.direction === "left" ? "‹" : "›") : note.kind === "final" ? "✦" : note.motion === "haut" ? "˄" : note.motion === "bas" ? "˅" : ""}</i>
+              <i className="tete">{note.kind === "slide" ? (note.direction === "left" ? "‹" : "›") : note.kind === "final" ? "✦" : note.sig === "b" ? "◆" : note.sig === "v" ? "●" : note.motion === "haut" ? "˄" : note.motion === "bas" ? "˅" : ""}</i>
             </div>;
           })}
           <div className="rythme-cible"><i />{hit && sinceHit < 0.6 && <b key={hit.id} className={`rythme-onde ${hit.perfect ? "parfait" : ""}`} />}{comboActive && comboEvent && <b key={`vague-${comboEvent.id}`} className="rythme-onde combo" />}</div>

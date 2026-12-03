@@ -162,7 +162,9 @@ import { BN_FORM, BN_FORM_SPRITE } from "./bellirith-naiah-kit";
 import { BN_ANOMALY_ROUND, BN_GAME_RELATION_BONUS, bnGameAtRound, bnGameResult, createBNGame, type BNGameState } from "./bellirith-naiah-minigame";
 import { BN_INTIMACY_SCENES } from "./bellirith-naiah-intimacy";
 import { BNDossier, BNMinigameModal, BNIntimacyModal, BNDevBlock } from "./bellirith-naiah-ui";
-import { BV_KEY, BV_DATE_ID, BV_STAGE_TOTAL, BV_TITLES, BV_INTIMACY_EFFECTS, BV_ALL_FLAG_PREFIXES, BV_MAIN_SCENES, bvUnlocked, bvUnlockChecks, createBVProgress, hydrateBV, bvAvailableScenes, finishBVScene, bvSaveNever, bvCompleteNever, finishBVIntimacy, bvPendingIntimacy, bvFlags, bvScene, type BVIntimacyId } from "./bellirith-valurn-cross-quest";
+import { BV_KEY, BV_DATE_ID, BV_STAGE_TOTAL, BV_TITLES, BV_INTIMACY_EFFECTS, BV_ALL_FLAG_PREFIXES, BV_MAIN_SCENES, bvUnlocked, bvUnlockChecks, createBVProgress, hydrateBV, bvAvailableScenes, finishBVScene, bvSaveNever, bvCompleteNever, finishBVIntimacy, bvPendingIntimacy, bvFlags, bvScene, bvSaveDProgress, type BVIntimacyId } from "./bellirith-valurn-cross-quest";
+import { BVDIntimacyModal } from "./bellirith-valurn-ui-d";
+import type { BVDBranch, BVDStop } from "./bellirith-valurn-intimacy-d";
 import { createBVNever, bvNeverMusic, BV_NEVER_MUSIC, BV_NEVER_CROSSFADE_MS, bvSeedFor, bvNeverStyleFlags, bvComputeStyle, type BVNeverState, type BVTruthCtx } from "./bellirith-valurn-never-game";
 import { bvIntimacyScene } from "./bellirith-valurn-intimacy";
 import { BVDossier, BVNeverModal, BVIntimacyModal, BVDevBlock } from "./bellirith-valurn-ui";
@@ -496,7 +498,7 @@ type ModalState =
   | { kind: "valurn-market"; replay?: boolean; state?: ValurnMarketState }
   | { kind: "bn-intimacy"; id: BNIntimacyId; replay?: boolean; mode?: Intimacy; rhythm?: boolean }
   | { kind: "bv-never"; replay?: boolean; state?: BVNeverState }
-  | { kind: "bv-intimacy"; id: BVIntimacyId; replay?: boolean; mode?: Intimacy }
+  | { kind: "bv-intimacy"; id: BVIntimacyId; replay?: boolean; mode?: Intimacy; rhythm?: boolean }
   | { kind: "an-mini"; replay?: boolean; dev?: boolean }
   | { kind: "an-ext"; id: string; replay?: boolean; mode?: Intimacy; romance?: boolean }
   | { kind: "letter"; letterId: string }
@@ -520,6 +522,7 @@ const RHYTHM_DEV_ROWS: [character: string, title: string, level: string][] = [
   ["naiah", "Naïah, l'apprentissage (lot 10)", "Normal"],
   ["hylee-naiah", "Hylee et Naïah, fourberies (lot 11)", "Doux"],
   ["bellirith-naiah", "Bellirith et Naïah, la simulation (lot 12)", "Intense"],
+  ["bellirith-valurn", "Bellirith et Valurn, la troisième chaise (voie D)", "Normal"],
 ];
 const RHYTHM_DEV_PLACES: Record<string, string> = {
   "date-allenna-field": "Terrain", "date-allenna-terrace": "Terrasse", "date-lineva-ramparts": "Remparts", "date-lineva-quarters": "Quartiers",
@@ -535,6 +538,7 @@ function rhythmDevLabel(anchor: { character: string; context: string; routeId: s
   if (anchor.character === "bellirith") return `${BELLIRITH_DEV_INTIMACIES.find((entry) => entry.dateId === anchor.context)?.label || anchor.context}${anchor.context === "date-bellirith-final" ? ` · ${anchor.routeId === "bellirith-duel-steal" ? "voler" : "retourner"}` : ""}`;
   const place = RHYTHM_DEV_PLACES[anchor.context] || anchor.context;
   if (anchor.character === "bellirith-naiah") return place;
+  if (anchor.character === "bellirith-valurn") return "La troisième chaise reste";
   const rest = anchor.routeId.replace(`${anchor.context}-`, "").replace(/^(homme|femme)-/, "").replace(/-(homme|femme)$/, "").replace(/^home-\w+-(homme|femme)-/, "").replace(/^hylee-\w+-(homme|femme)-/, "").replace(/-/g, " ");
   return `${place} · ${rest}`;
 }
@@ -3481,7 +3485,22 @@ export default function Home() {
     setModal({ kind: "bv-intimacy", id: target, replay: replay || Boolean(mode), ...(mode ? { mode } : {}) });
   }
 
-  function closeBVIntimacy(completed: boolean) {
+  /** Voie D : cadence choisie, puis jeu terminé ou passé (une reprise ne relance jamais le jeu). */
+  function saveBVDProgress(branch: BVDBranch, rhythmDone: boolean) {
+    updateGame(current => {
+      const q = current.crossQuestSeries[BV_KEY]; if (!q?.bv) return current;
+      const progress = bvSaveDProgress(q, branch, rhythmDone);
+      return progress === q ? current : { ...current, crossQuestSeries: { ...current.crossQuestSeries, [BV_KEY]: progress } };
+    });
+  }
+
+  /** Voie D, « Reprendre plus tard » depuis le jeu : la nuit reste en attente, le temps n’avance pas. */
+  function laterBVIntimacy() {
+    if (modal?.kind !== "bv-intimacy") return;
+    setModal(null);
+  }
+
+  function closeBVIntimacy(completed: boolean, stop?: BVDStop) {
     if (modal?.kind !== "bv-intimacy" || !game) return;
     const { id, replay } = modal;
     setModal(null);
@@ -3495,9 +3514,12 @@ export default function Home() {
     }
     updateGame(current => {
       const q = current.crossQuestSeries[BV_KEY]; if (!q?.bv) return current;
-      const progress = finishBVIntimacy(q, completed);
+      const progress = finishBVIntimacy(q, completed, stop);
+      const title = bvIntimacyScene(id.slice(3) as "a" | "b" | "c" | "d", current.player.sex).title;
+      // Voie D : une nuit interrompue reste au Journal comme interrompue, jamais racontée comme menée à terme.
+      const entry = completed ? `Quêtes croisées · Bellirith & Valurn · ${title}` : id === "bv-d" ? `Quêtes croisées · Bellirith & Valurn · ${title} · interrompue` : undefined;
       return { ...current, flags: unique([...current.flags, ...bvFlags(progress)]), crossQuestSeries: { ...current.crossQuestSeries, [BV_KEY]: progress },
-        journal: completed ? [...current.journal, `Quêtes croisées · Bellirith & Valurn · ${bvIntimacyScene(id.slice(3) as "a" | "b" | "c", current.player.sex).title}`] : current.journal };
+        journal: entry ? [...current.journal, entry] : current.journal };
     });
     advancePeriod();
   }
@@ -4091,7 +4113,7 @@ export default function Home() {
           journal: firstTime ? [...current.journal, `Quêtes croisées · Bellirith & Valurn · ${title}`] : current.journal };
       });
       const launch = dialogue.chosen.launchesIntimacy;
-      if (launch === "bv-a" || launch === "bv-b" || launch === "bv-c") { setDialogue(null); setModal({ kind: "bv-intimacy", id: launch }); return; }
+      if (launch === "bv-a" || launch === "bv-b" || launch === "bv-c" || launch === "bv-d") { setDialogue(null); setModal({ kind: "bv-intimacy", id: launch }); return; }
       if (sceneId === "cross-bv-03") {
         updateGame(current => {
           const q = current.crossQuestSeries[BV_KEY]; if (!q?.bv || q.bv.never || !bvAvailableScenes(q, current.day).never) return current;
@@ -5450,6 +5472,11 @@ export default function Home() {
     if (target.kind === "bellirith-ambient") { startAmbientById(target.character, target.ambientId); return; }
     if (target.kind === "rythme-perso") {
       // Fiches personnages (lots 1, 4 à 6) : la scène choisie s'ouvre directement sur le jeu, en souvenir (aucune mutation).
+      if (target.character === "bellirith-valurn") {
+        // Voie D : la nuit s'ouvre directement sur le jeu (cadence « leur rendre la pareille »), en souvenir, dans le mode réglé.
+        setModal({ kind: "bv-intimacy", id: "bv-d", replay: true, mode: game.player.intimacy, rhythm: true });
+        return;
+      }
       if (target.character === "bellirith-naiah") {
         // Quête croisée Bellirith et Naïah (lot 12) : la nuit choisie s'ouvre sur le jeu, en souvenir, dans le mode d'intimité réglé.
         setModal({ kind: "bn-intimacy", id: target.routeId as BNIntimacyId, replay: true, mode: game.player.intimacy, rhythm: true });
@@ -5876,7 +5903,7 @@ export default function Home() {
     .slice(0, 4);
   const spontaneousEvent = availableSpontaneousEvent(game);
   const localRumor = availableRumor(game);
-  const soundtrack = modal?.kind === "an-mini" ? "captive" : modal?.kind === "an-ext" ? anExtension(modal.id)?.music || "intimate" : modal?.kind === "bv-never" ? bvNeverMusic(modal.replay ? modal.state : game.crossQuestSeries[BV_KEY]?.bv?.never) : modal?.kind === "bv-intimacy" ? bvIntimacyScene(modal.id.slice(3) as "a" | "b" | "c", game.player.sex).music : modal?.kind === "valurn-market" ? "capital-market" : modal?.kind === "bn-minigame" ? "infernal-trade" : modal?.kind === "bn-intimacy" ? BN_INTIMACY_SCENES[modal.id].music : modal?.kind === "hylee-search" ? "forbidden" : modal?.kind === "anchor-operation" ? "serres-operation" : dialogue?.scene.music ? dialogue.scene.music : modal?.kind === "alpha-hunt"
+  const soundtrack = modal?.kind === "an-mini" ? "captive" : modal?.kind === "an-ext" ? anExtension(modal.id)?.music || "intimate" : modal?.kind === "bv-never" ? bvNeverMusic(modal.replay ? modal.state : game.crossQuestSeries[BV_KEY]?.bv?.never) : modal?.kind === "bv-intimacy" ? bvIntimacyScene(modal.id.slice(3) as "a" | "b" | "c" | "d", game.player.sex).music : modal?.kind === "valurn-market" ? "capital-market" : modal?.kind === "bn-minigame" ? "infernal-trade" : modal?.kind === "bn-intimacy" ? BN_INTIMACY_SCENES[modal.id].music : modal?.kind === "hylee-search" ? "forbidden" : modal?.kind === "anchor-operation" ? "serres-operation" : dialogue?.scene.music ? dialogue.scene.music : modal?.kind === "alpha-hunt"
     ? "alpha-chases"
     : musicForContext(game.spot, { locationId: game.location, intimacy: modal?.kind === "intimacy" || modal?.kind === "group-intimacy", prologue: dialogue?.scene.kind === "intro" });
   if (soundtrack !== currentSoundtrack) setCurrentSoundtrack(soundtrack);
@@ -6015,7 +6042,13 @@ export default function Home() {
         background={backgroundUrl(spotById(BN_INTIMACY_SCENES[modal.id].background)?.background || "forbidden_forest")} format={(text) => replacePlayer(text, game.player)}
         onStop={() => closeBNIntimacy(false)} onFinish={() => closeBNIntimacy(true)} />}
       {modal?.kind === "bv-never" && bvNeverModalState && <BVNeverModal key={modal.replay ? "bv-r" : "bv-l"} state={bvNeverModalState} ctx={bvTruthCtx()} replay={modal.replay} background={backgroundUrl(spotById("algratal-music-room")?.background || "algratal_music_room")} format={(text) => replacePlayer(text, game.player)} onChange={setBVNeverState} onClose={() => setModal(null)} onFinish={finishBVNever} />}
-      {modal?.kind === "bv-intimacy" && <BVIntimacyModal key={`${modal.id}-${modal.mode || "jeu"}-${modal.replay ? "r" : "l"}`} id={modal.id} mode={modal.mode || game.player.intimacy} sex={game.player.sex} replay={modal.replay}
+      {modal?.kind === "bv-intimacy" && modal.id === "bv-d" && <BVDIntimacyModal key={`bv-d-${modal.mode || "jeu"}-${modal.replay ? "r" : "l"}-${modal.rhythm ? "rythme" : ""}`} mode={modal.mode || game.player.intimacy} sex={game.player.sex} replay={modal.replay}
+        music={game.settings.music} volume={(game.settings.volume ?? DEFAULT_SETTINGS.volume) / 100}
+        resume={modal.rhythm ? { branch: "pareille" } : !modal.replay && game.crossQuestSeries[BV_KEY]?.bv?.dBranch ? { branch: game.crossQuestSeries[BV_KEY]!.bv!.dBranch!, rhythmDone: game.crossQuestSeries[BV_KEY]!.bv!.dRhythmDone } : undefined}
+        background={backgroundUrl(spotById(bvIntimacyScene("d", game.player.sex).background)?.background || "algratal_music_room")} format={(text) => replacePlayer(text, game.player)}
+        onProgress={modal.replay ? undefined : saveBVDProgress} onLater={laterBVIntimacy}
+        onStop={(_chapter, reason) => closeBVIntimacy(false, reason)} onFinish={() => closeBVIntimacy(true)} />}
+      {modal?.kind === "bv-intimacy" && modal.id !== "bv-d" && <BVIntimacyModal key={`${modal.id}-${modal.mode || "jeu"}-${modal.replay ? "r" : "l"}`} id={modal.id} mode={modal.mode || game.player.intimacy} sex={game.player.sex} replay={modal.replay}
         background={backgroundUrl(spotById(bvIntimacyScene(modal.id.slice(3) as "a" | "b" | "c", game.player.sex).background)?.background || "forbidden_forest")} format={(text) => replacePlayer(text, game.player)}
         onStop={() => closeBVIntimacy(false)} onFinish={() => closeBVIntimacy(true)} />}
       {modal?.kind === "an-mini" && <ANMinigame key={modal.replay ? "an-r" : "an-l"} initial={modal.dev ? newANMini() : game.crossQuestSeries[AN_KEY]?.an?.mini || newANMini()} replay={modal.replay} onSave={saveANMini} onClose={() => setModal(null)} onFinish={finishANMini} />}

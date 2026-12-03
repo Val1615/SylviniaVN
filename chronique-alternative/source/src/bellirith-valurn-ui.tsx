@@ -5,7 +5,7 @@ import type { DialogueLine } from "./game-data";
 import type { IntimacyMode, PlayerSex } from "./date-scenes";
 import { spritePath } from "./sprite-system";
 import { intimateSpritePath } from "./intimate-sprite-system";
-import { BV_OBJECTIVES, BV_STAGE_TOTAL, BV_TITLES, BV_SCENE_TITLES, BV_DATE_STAGE, bvAvailableScenes, type BVIntimacyId } from "./bellirith-valurn-cross-quest";
+import { BV_OBJECTIVES, BV_STAGE_TOTAL, BV_TITLES, BV_SCENE_TITLES, BV_DATE_STAGE, bvAvailableScenes, bvVoieDStatus, type BVIntimacyId } from "./bellirith-valurn-cross-quest";
 import {
   BV_NEVER_MODE_LABELS, BV_PRESSION_MAX, bvIvresseSeuils, createBVNever, bvActorAt, bvPressionLevel, bvAnswer, bvDrinksAt, bvIvresse, bvNpcTurn, bvPlayerOptions, bvPlayerTurn, bvRecordView, bvTransition,
   type BVActor, type BVAnswer, type BVMode, type BVNeverState, type BVTruthCtx,
@@ -24,6 +24,7 @@ export const BV_INTIMACY_LABELS: Record<BVIntimacyId, string> = {
   "bv-a": "Bellirith, seule",
   "bv-b": "Valurn, seul",
   "bv-c": "Deux portes, une seule règle",
+  "bv-d": "La troisième chaise reste",
 };
 
 /* ------------------------------------------------------------------------ */
@@ -45,9 +46,13 @@ export function BVDossier({ progress, day, onScene, onNever, onIntimacy }: {
   const actions: ReactNode[] = [];
   if (available.never) actions.push(<button key="never" className="primary-action" onClick={() => onNever(false)}>{never && never.log.length ? `Reprendre la soirée · tour ${never.round} · ${BV_NEVER_MODE_LABELS[never.mode || "complete"]}` : "Rejoindre la table"}</button>);
   for (const id of available.scenes) actions.push(<button key={id} className={actions.length ? "secondary-action" : "primary-action"} onClick={() => onScene(id)}>{bv.checkpoint?.sceneId === id ? "Reprendre" : "Vivre"} · « {BV_SCENE_TITLES[id] || id} »{done ? <small> · facultatif</small> : null}</button>);
-  if (pendingIntimacy) actions.push(<button key="intim" className="secondary-action" onClick={() => onIntimacy(false)}>Retrouver la nuit promise · « {BV_INTIMACY_LABELS[bv.intimacy!]} »<small> · facultatif</small></button>);
+  if (pendingIntimacy) actions.push(<button key="intim" className="secondary-action" onClick={() => onIntimacy(false)}>{bv.intimacy === "bv-d" && bv.dBranch ? "Reprendre la nuit" : "Retrouver la nuit promise"} · « {BV_INTIMACY_LABELS[bv.intimacy!]} »<small> · facultatif</small></button>);
+  // Voie D : trois états distincts, jamais confondus (choisie, terminée, interrompue).
+  const dStatus = bvVoieDStatus(progress);
+  const dLabel = dStatus === "terminee" ? "nuit menée à son terme" : dStatus === "interrompue" ? "nuit interrompue, et restée telle" : "voie choisie, nuit pas encore vécue";
+  const dNote = dStatus ? <p className="bv-wait bv-d-statut" data-bv-d-status={dStatus}>La troisième chaise reste · {dLabel}</p> : null;
   const waiting = available.waitTomorrow ? <p className="bv-wait">La soirée est encore trop proche. Les lendemains se vivent le jour suivant.</p> : null;
-  const current = done ? undefined : { title: BV_TITLES[stage], objective: BV_OBJECTIVES[stage], action: <div className="bn-dossier-actions">{actions}{waiting}</div> };
+  const current = done ? undefined : { title: BV_TITLES[stage], objective: BV_OBJECTIVES[stage], action: <div className="bn-dossier-actions">{actions}{waiting}{dNote}</div> };
   const lived = Object.keys(bv.choices);
   return <CrossQuestDossier
     className="bv-dossier"
@@ -60,7 +65,7 @@ export function BVDossier({ progress, day, onScene, onNever, onIntimacy }: {
     completed={done ? {
       title: "La série est accomplie",
       description: "Les retombées continuent d’arriver au fil des jours. Chaque étape reste relisible sans effet.",
-      status: <div className="bn-dossier-actions">{actions.length ? actions : <span>Aucune retombée en attente.</span>}</div>,
+      status: <div className="bn-dossier-actions">{actions.length ? actions : <span>Aucune retombée en attente.</span>}{dNote}</div>,
     } : undefined}
     mechanic={stage >= BV_DATE_STAGE ? {
       title: "Je n’ai jamais",
@@ -71,6 +76,7 @@ export function BVDossier({ progress, day, onScene, onNever, onIntimacy }: {
     milestones={[
       ...lived.map((id) => ({ id, title: BV_SCENE_TITLES[id] || id, detail: "Relecture protégée", onReplay: () => onScene(id, true) })),
       ...(bv.intimacyStatus === "lived" && bv.intimacy ? [{ id: "intim", title: BV_INTIMACY_LABELS[bv.intimacy], detail: "Souvenir intime · aucun gain", onReplay: () => onIntimacy(true), actionLabel: "Revivre" }] : []),
+      ...(dStatus === "interrompue" ? [{ id: "intim-d", title: BV_INTIMACY_LABELS["bv-d"], detail: "Interrompue : la nuit s’est arrêtée là où vous l’avez voulu" }] : []),
     ]}
   />;
 }

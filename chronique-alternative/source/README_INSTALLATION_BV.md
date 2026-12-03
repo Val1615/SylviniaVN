@@ -27,6 +27,12 @@ Branche : `content/croisee-bellirith-valurn`, créée depuis `main` (610bddb).
 - `package.json` : `test:bv-cross` ajouté à la chaîne `npm test`.
 - `build/` : bundle régénéré.
 
+## Voie D « La troisième chaise reste » (v0.455)
+
+Voir `docs/BV_VOIE_D.md`. Fichiers : `bellirith-valurn-voie-d.ts` (déblocage, relance), `bellirith-valurn-intimacy-d.ts`
+(scène, deux corps), `bellirith-valurn-ui-d.tsx` (fenêtre, choix de cadence, jeu de rythme), `bellirith-valurn-sprites-d.ts`,
+`rhythm-bubbles-bellirith-valurn.ts`, et `assets/sprites-intimate/valurn/` (sept PNG octet pour octet).
+
 ## Vérification
 
 ```

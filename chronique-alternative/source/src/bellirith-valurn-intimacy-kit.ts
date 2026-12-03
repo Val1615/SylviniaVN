@@ -16,7 +16,8 @@ import type { IntimacyMode, PlayerSex } from "./date-scenes";
 export type BVSpeaker = "B" | "V" | "P";
 export type BVLine = string | readonly [speaker: BVSpeaker, text: string, mood?: string];
 export type BVChapter = readonly BVLine[];
-export type BVVoie = "a" | "b" | "c";
+/** "d" : la troisième chaise reste (bellirith-valurn-intimacy-d.ts), la seule voie à trois. */
+export type BVVoie = "a" | "b" | "c" | "d";
 
 export type BVIntimacyScene = {
   id: `bv-${BVVoie}-${PlayerSex}`;

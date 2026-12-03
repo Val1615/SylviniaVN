@@ -53,6 +53,8 @@ export type RhythmNote = {
   call?: boolean;
   /** Relais de sommets (scènes à plusieurs) : tenue qui clôt le sommet d'une personne au milieu de la scène. */
   relay?: boolean;
+  /** Voie D (Bellirith et Valurn) : signature de la note, marquée d'un pictogramme (◆ Bellirith, ● Valurn), jamais par la seule couleur. */
+  sig?: "b" | "v";
 };
 
 export type RhythmSectionDef = {
@@ -92,7 +94,7 @@ export type RhythmSectionDef = {
 };
 export type RhythmShakeAxis = "vertical" | "profondeur";
 export type RhythmGesture = "main" | "bouche" | "langue" | "frottement" | "penetration";
-export type RhythmMotifStep = { kind: "tap" | "hold" | "slide"; beats: number; motion?: "haut" | "bas"; direction?: "left" | "right" };
+export type RhythmMotifStep = { kind: "tap" | "hold" | "slide"; beats: number; motion?: "haut" | "bas"; direction?: "left" | "right"; sig?: "b" | "v" };
 
 export const RHYTHM_TRACK = "intimate";
 /** Décompte avant le premier coup, en secondes. */
@@ -167,7 +169,7 @@ export function buildRhythmChart(difficulty: RhythmDifficulty, sections: RhythmS
         const auraAt = (n: number) => Boolean(section.aura && n >= section.aura.at && n < section.aura.at + section.aura.strokes);
         const auraOn = auraAt(i);
         if (i > 0) { const previous = motif[(i - 1) % motif.length]; time += previous.beats * beat / (auraAt(i - 1) && previous.kind === "tap" ? section.aura!.factor : 1); }
-        const extra = { ...(step.motion ? { motion: step.motion } : {}), ...(step.direction ? { direction: step.direction } : {}), ...(auraOn && step.kind === "tap" ? { aura: true } : {}) };
+        const extra = { ...(step.motion ? { motion: step.motion } : {}), ...(step.direction ? { direction: step.direction } : {}), ...(step.sig ? { sig: step.sig } : {}), ...(auraOn && step.kind === "tap" ? { aura: true } : {}) };
         push({ time, duration: step.kind === "hold" ? step.beats * beat : 0, kind: step.kind, section: sectionIndex, beat, ...extra });
         // Leurre : entre deux pas d'au moins un battement, jamais après une tenue ni pendant un glissé.
         if (section.baits && !auraOn && step.kind === "tap" && step.beats >= 1 && (i + 1) % section.baits === 0 && i < section.strokes - 1) push({ time: time + step.beats * beat / 2, duration: 0, kind: "bait", section: sectionIndex, beat });

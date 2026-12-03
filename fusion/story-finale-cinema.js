@@ -277,7 +277,7 @@
   }
 
   const update = document.querySelector('.menuUpdateBubble');
-  if (update) update.textContent = 'Mise à jour · v0.454 · Projet Fluidité · validation et stabilité';
+  if (update) update.textContent = 'Mise à jour · v0.455 · Chronique Alternative · la troisième chaise reste';
 
   window.SylviniaFinaleCinema = {
     src: SRC,
