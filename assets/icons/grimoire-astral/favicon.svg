@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="104" height="104" viewBox="0 0 104 104" role="img" aria-labelledby="titre">
+<title id="titre">Grimoire astral · Sylvinia</title>
+<defs><linearGradient id="fond" x2="0.72" y2="1"><stop stop-color="#222b4d"/><stop offset="1" stop-color="#13172c"/></linearGradient><linearGradient id="mark" x2="0.58" y2="1"><stop stop-color="#ffeece"/><stop offset="1" stop-color="#d3ac69"/></linearGradient></defs>
+<rect x="3" y="3" width="98" height="98" rx="23" fill="url(#fond)"/>
+<rect x="4.3" y="4.3" width="95.4" height="95.4" rx="22.2" fill="none" stroke="#d3ac69" stroke-width="2.6" stroke-opacity=".67"/>
+<path fill="url(#mark)" d="M17 37c12-4 24-2 31 6v39c-7-7-19-10-31-7V37Zm70 0v38c-12-3-24 0-31 7V43c7-8 19-10 31-6Z"/><path d="M25 51c6-1 11 0 15 2m25 0c4-2 9-3 15-2M25 62c6-1 11 0 15 2m25 0c4-2 9-3 15-2" fill="none" stroke="#685745" stroke-width="3.7" stroke-linecap="round"/><path fill="#fff2c6" d="m52 16 4 8 8 4-8 4-4 8-4-8-8-4 8-4Z"/></svg>
