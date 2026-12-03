@@ -29,20 +29,6 @@ export const ROUTE_CONTEXTUAL_CHOICES: Record<string, ContextualRouteChoices> = 
   // Hylee : les réponses divergentes font partie des scènes écrites.
 
 
-  "iriana-0": R(C("Lui remettre le fragment et renoncer aux limites qu’elle vient précisément de vous demander de formuler.", "Après l’audience, je vous ai offert un espace pour négocier. Vous venez de le remplir par une obéissance que je n’ai ni demandée ni méritée.", "sangFroid")),
-  "iriana-1": R(C("Jouer toute la mélodie à sa place pour lui rendre le souvenir de sa mère.", "Vous pouvez reproduire des notes. Vous ne pouvez ni me rendre ma mère, ni décider que cette imitation me consolera.", "resonance")),
-  "iriana-2": R(C("Lui promettre de garder toutes ses vulnérabilités secrètes, quoi qu’elles puissent mettre en danger.", "Une promesse absolue est une autre forme de contrôle. Je vous demande du discernement, pas une loyauté qui refuse déjà de penser.", "sangFroid")),
-  "iriana-3": R(
-    C("Proposer un essai discret de la clause avec votre fragment, sans attendre la procédure de sécurité.", "Vous appelez cela un essai sans activation parce que cette expression rend le risque plus présentable. Je viens précisément de refuser que votre vie devienne le matériau de ma révocation.", "audace"),
-    C("Reporter la discussion personnelle et vous limiter ce soir à la garde des preuves.", "Très bien. L’enquête demeure ; la proximité attendra sans devenir une dette politique.", "sangFroid"),
-    C("Lui dire que votre place restera celle d’un allié et d’un ami, pas d’un amant.", "Cette réponse ne diminue pas la valeur de votre témoignage. Elle modifie seulement ce que j’avais commencé à espérer hors des archives.", "lucidite"),
-  ),
-  "iriana-4": R(
-    C("Lui demander quel titre vous recevrez si vous acceptez de rester.", "Je venais de déposer la couronne. Vous l’avez replacée entre nous avant même de répondre à la femme.", "audace"),
-    C("Lui dire que vous voulez rester avec elle sans poursuivre l’intimité ce soir.", "J’entends la limite. La couronne restera où elle est ; je n’ai pas besoin de la remettre pour respecter votre réponse.", "sangFroid"),
-    C("Lui offrir une confiance privée et durable, mais sans relation amoureuse.", "Alors votre place n’aura ni titre amoureux ni rang inférieur. Elle sera simplement différente de celle que j’avais imaginée.", "lucidite"),
-  ),
-
   "tia-0": R(C("La flatter en affirmant que l’Empire ne peut se tromper sous son règne.", "Un Empire incapable d’erreur n’a plus besoin d’archives, seulement de fidèles. Je vous ai convoqué·e pour vos faits, pas pour votre révérence.", "lucidite")),
   "tia-1": R(C("Dissimuler l’erreur de protocole afin de lui éviter une faiblesse publique.", "Une erreur cachée devient un précédent sans auteur. Vous prétendez protéger ma fonction en lui retirant la possibilité de se corriger.", "sangFroid")),
   "tia-2": R(C("Lui assurer qu’Iriana comprendra un jour que toute cette discipline était nécessaire.", "Vous distribuez à ma petite-fille un pardon qu’elle ne m’a pas offert. Je vous demandais un examen, pas une absolution anticipée.", "lucidite")),

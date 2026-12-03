@@ -25,6 +25,7 @@ Les notes sont des traces de travail, pas des ordres d’exécution ni des valid
 
 | Sujet | État | Prochain relais |
 |---|---|---|
+| [Chroniques Alternatives · Iriana](chroniques-alternatives-iriana.md) | Fil solo, confidences et moments libres en revue | Rendez-vous et quête croisée à cadrer séparément avec Valentin |
 | [Chroniques Alternatives · Bellirith et Valurn](chroniques-alternatives-bellirith-valurn.md) | A à D livrées ; texte dédié de D et continuité du rythme à reprendre | Sésha (anciennement Grok) pour le texte ; Sillage pour l’intégration et les vérifications |
 
 ## Laisser une passation

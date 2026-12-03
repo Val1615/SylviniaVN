@@ -1,0 +1,16 @@
+# Chroniques Alternatives · Iriana
+
+## 3 décembre 2026 · Sillage
+
+**Livré dans la branche `refonte/iriana-alamma` :** *Le nom de son père*, cinq épisodes facultatifs à partir d’*Audience sans témoin*. Les objets et le public de l’audience sont propres à cette quête ; ils ne changent ni l’origine du fragment, ni la campagne. Les choix pris à l’inventaire et à l’atelier modifient les épisodes suivants. La restitution est le dénouement public ; la confidence de la dernière scène appartient à Iriana et ne dépend ni du Désir, ni des confidences annexes.
+
+- [Fil d’Iriana](../chronique-alternative/source/src/iriana-routes.ts) : le nouveau fil se lit dans l’historique `iriana-alamma-*`. L’ancien rang relationnel reste conservé pour ne pas fermer les rendez-vous ou effacer les gains d’une partie existante. Les anciennes étapes ne débloquent pas la révélation du nouveau fil.
+- [Confidences](../chronique-alternative/source/src/iriana-confidences.ts) : 20, 40, 60, 80 d’estime (affection + confiance), au rythme des quatre premières étapes. Commande d’écoute distincte du bouton **Parler**. Elowan et les circonstances précises de la mort de la mère ne sont pas développés.
+- [Moments libres](../chronique-alternative/source/src/ambient-dialogues.ts) et [ajouts](../chronique-alternative/source/src/iriana-ambient.ts) : 22 moments de base, en plus des réactions conditionnelles liées à Bellirith. Le flirt est une réponse distincte ; une réponse amicale peut donner autant d’estime. Le moment partagé avec Valurn montre un lien déjà établi sans en expliquer le pacte.
+- Rendez-vous et campagne inchangés. Les anciennes discussions explicites sur le trio sont gardées dans le code pour un chantier ultérieur, mais ne s’invitent plus dans le fil solo. Le signal réservé `iv-cross-quest-open` n’est pas posé par ce changement. Les anciens choix et souvenirs déjà enregistrés restent dans la sauvegarde.
+
+**Sources :** Bible maîtresse V1.1 consultée (§19–27 pour l’écriture, §32, §49–50, et passage sur les connaissances en Acte I) ; Tome I, entretien privé autour d’Alamma et de Valurn ; scènes et routines déjà en jeu. La répartition des connaissances en CA suit la clarification de Valentin ; ne pas recopier le casting de la révélation du roman. Le pacte d’Alamma et le pacte entre Iriana et Valurn sont deux sujets distincts. En cas de doute sur leur mécanique, demander confirmation avant d’en fixer le détail.
+
+**Vérifications :** compilation du jeu et catalogue Studio, `npm run test:iriana` (cinq épisodes sans flirt ni confidence facultative, paliers, ancienne sauvegarde), `test:act-one`, `test:heritages`, `test:calendar`, `test:valurn`. Interface vérifiée sous Chromium à 390 et 720 px : accès au moment libre malgré une confidence disponible, dernière scène et sauvegarde sans Désir. Voir [flow_iriana.py](../chronique-alternative/source/scripts/e2e/flow_iriana.py).
+
+**Suite :** rendez-vous et éventuelle quête croisée Iriana–Valurn à traiter séparément avec Valentin. Cette note n’autorise pas à les démarrer.

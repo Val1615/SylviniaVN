@@ -145,11 +145,6 @@ export const SCENE_CLOSURES: Record<string, DialogueLine[]> = {
   // Routes de Remerii
 
   // Routes d'Iriana
-  "iriana-0": [N("L’antichambre retrouve son silence. Iriana rassemble les relevés, mais vous laisse la copie où ses hypothèses demeurent visibles à côté des faits."), C("Iriana", "Revenez avec des objections. Après l’audience, c’est la seule forme de loyauté dont j’aie réellement besoin.", "calm")],
-  "iriana-1": [N("La mesure suspendue ne reçoit aucun accord final. Iriana laisse le silence porter ce que le protocole aurait immédiatement classé."), C("Iriana", "Je voulais une réponse nette. Je découvre que certaines vérités respirent mieux avant de conclure.", "troubled")],
-  "iriana-2": [N("La ville demeure sous la terrasse. Iriana reste près de vous sans transformer la distance choisie entre vos épaules en nouvelle frontière officielle."), C("Iriana", "Vous avez vu l’endroit où l’on pourrait me blesser et vous n’en avez fait ni arme ni promesse. Je m’en souviendrai.", "troubled")],
-  "iriana-3": [N("L’annexe reçoit deux scellés et une phrase qui n’emprunte aucun mot au pacte. La clause existe toujours ; son droit à une victime, lui, vient d’être refusé."), C("Iriana", "Je chercherai comment rompre l’héritage d’Alamma sans le transmettre à une autre personne. Cette limite ne sera plus négociable dans mon silence.", "stern")],
-  "iriana-4": [N("La couronne reste sur le velours lorsque Iriana vous raccompagne à travers l’alcôve. Elle ne la reprend qu’après vous avoir laissé franchir la porte librement."), C("Iriana", "Ce que je viens de choisir n’engage ni l’Empire ni ma lignée. C’est précisément pourquoi je le tiendrai.", "calm")],
 
   // Routes de Valurn
 

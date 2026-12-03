@@ -1,3 +1,4 @@
+import { irianaRouteStage, irianaRouteVariant } from "./iriana-routes";
 "use client";
 /* eslint-disable @next/next/no-img-element -- sprites and map assets use dynamic canon paths */
 
@@ -609,6 +610,7 @@ const AUTHORED_DATE_CHARACTERS = new Set(["hylee", "remerii", "naiah", "valurn"]
 const DEDICATED_HOME_DATE_CHARACTERS = new Set(["hylee", "remerii", "naiah"]);
 
 const STAGE_LABELS = ["Inconnu·e", "Première impression", "Complicité", "Confidence", "Attirance", "Lien accompli"];
+const stageLabel = (character: string, stage: number) => character === "iriana" && stage === 4 ? "Lien de confiance" : STAGE_LABELS[stage];
 const BOND_THRESHOLDS = [0, 5, 14, 26, 40, 48, 56];
 const SAVE_KEY = "sylvinia-liens-autosave";
 const DEFAULT_PLAYER: Player = {
@@ -1037,8 +1039,7 @@ function routeNarrativeObjective(scene: RouteScene, game: GameState): string | u
   }
   const missingFlags = routeFlagRequirements(scene).filter((flag) => !game.flags.includes(flag));
   if (!missingFlags.length) return undefined;
-  if (scene.id === "amanea-3" || scene.id === "iriana-3") return "Le canal d’archives entre les deux camps doit d’abord être sécurisé dans le fil principal.";
-  if (scene.id === "iriana-4") return "Iriana doit d’abord dissocier sa confidence de toute dette affective. Retrouvez-la au Salon de musique d’Al’Gratal.";
+  if (scene.id === "amanea-3") return "Le canal d’archives entre les deux camps doit d’abord être sécurisé dans le fil principal.";
   if (scene.id === "amanea-4") return "Amanea doit d’abord poser avec vous les limites qu’impose le secret de Naïah. Retrouvez-la sur la terrasse d’Akuhn’Nabad.";
   if (scene.id === "draven-4") {
     if (!game.flags.includes("lineva-mother-truth-resolved")) return "Lineva doit encore décider comment annoncer à Draven la mort de sa mère. Retrouvez-les sur les quais de Forthaven.";
@@ -1138,7 +1139,8 @@ function secretConversationReady(secret: SecretConversation, game: GameState, re
   // Chaque couche de passé répond à une scène réellement vécue : une forte
   // relation obtenue par cadeaux ou moments libres ne peut plus sauter le
   // premier chapitre de la route ni révéler plusieurs niveaux à l’avance.
-  if (!game.settings.unlockAll && !["hylee", "remerii"].includes(secret.character) && relation.stage < secret.tier / 20) return false;
+  const stage = secret.character === "iriana" ? irianaRouteStage(game.history) : relation.stage;
+  if (!game.settings.unlockAll && !["hylee", "remerii"].includes(secret.character) && stage < secret.tier / 20) return false;
   if (!game.settings.unlockAll && relation.trust < (secret.minTrust || 0)) return false;
   if (!game.settings.unlockAll && relation.affection + relation.trust < secret.tier) return false;
   if (!game.settings.unlockAll && game.day < (secret.minDay || 1)) return false;
@@ -1389,7 +1391,7 @@ function relationshipNarrativeProgress(game: GameState, characterId: string) {
   return {
     scenes,
     total: scenes.length,
-    completed: Math.min(scenes.length, characterId === "valurn" ? historyCount : Math.max(historyCount, relationStage)),
+    completed: Math.min(scenes.length, ["valurn", "iriana"].includes(characterId) ? historyCount : Math.max(historyCount, relationStage)),
   };
 }
 
@@ -1947,6 +1949,7 @@ function waitDurationLabel(game: GameState, target: { day: number; period: numbe
 /** Valurn : la quête courante se lit dans l’historique, la relation garde son stade (sauvegardes v18). */
 function sceneFor(characterId: string, stage: number, history?: readonly string[]) {
   if (characterId === "valurn" && history) stage = valurnQuestStage(history);
+  if (characterId === "iriana" && history) stage = irianaRouteStage(history);
   return ROUTE_SCENES.find((scene) => scene.character === characterId && scene.stage === stage);
 }
 
@@ -2161,6 +2164,7 @@ function flagsSharedByEveryChoice(choices: ChoiceData[]) {
 function relationRouteVariant(route: RouteScene, game: GameState) {
   let playable = remeriiRouteVariant(hyleeRouteVariant(route, game.knowledge, game.flags), game.knowledge, game.flags);
   if (route.character === "valurn") playable = valurnRouteVariant(playable, game.flags, game.relationships.valurn);
+  if (route.character === "iriana") playable = irianaRouteVariant(playable, game.flags);
   if (route.id === "remerii-0" && !game.flags.some(flag => flag.startsWith("hylee-return-choice:"))) {
     // Rattrapage d'une sauvegarde antérieure, sans inventer un second retour.
     playable = { ...playable, intro: [{ speaker: "Narration", text: "Ce souvenir reprend juste après votre retour auprès d’Hylee, dans les rues d’Al’Gratal. Remerii avait encore une question avant votre promenade à la fontaine." }, ...playable.intro] };
@@ -2875,7 +2879,7 @@ export default function Home() {
       });
       return;
     }
-    const secret = availableSecretForCharacter(characterId, game);
+    const secret = characterId === "iriana" ? undefined : availableSecretForCharacter(characterId, game);
     if (secret) {
       const scene: SceneView = {
         id: secret.id,
@@ -5971,7 +5975,7 @@ export default function Home() {
         <V2Hud game={game} tab={v2Tab} onTab={(next) => goTab(next)} badges={badges} unread={unread} onRegistre={() => setV2Dialog({ kind: "registre" })} onPause={() => setV2Dialog({ kind: "pause" })} music={game.settings.music} onToggleMusic={toggleMusic} soundtrackLabel={soundtrackLabel} />
         <main id="scene" className={`scene scene-${sceneName}`} tabIndex={-1} key={`${v2Tab}-${linksView}`}>
           {v2Tab === "place" && <V2Lieu game={game} location={currentLocation} spot={currentSpot} spots={currentSpots} present={presentCharacters} visible={visibleCharacters} visitors={upcomingVisitors} event={spontaneousEvent} rumor={localRumor}
-            onTalk={openCharacterScene} onGift={(id) => setModal({ kind: "gift", character: id })} onDate={(id) => setModal({ kind: "date-planner", character: id })} onFiche={openFiche}
+            onTalk={openCharacterScene} onConfidence={(id) => startSecretConversation(id)} onGift={(id) => setModal({ kind: "gift", character: id })} onDate={(id) => setModal({ kind: "date-planner", character: id })} onFiche={openFiche}
             onActivity={performActivity} onJob={openJob} onWait={v2Wait} onWaitFor={() => setV2Dialog({ kind: "wait" })} onMap={() => locateOnMap(game.location, game.spot)} onSpot={(spotId) => travel(currentLocation.id, spotId)} onEvent={openSpontaneousEvent} onRumor={hearRumor}
             onEnsemble={(id) => setLifeModal({ kind: "ensemble", character: id })} onInvite={(id) => setLifeModal({ kind: "inviter", character: id })} onJoin={(inviteId) => setLifeModal({ kind: "rdv", inviteId })} />}
           {v2Tab === "map" && <V2Carte game={game} visible={visibleCharacters} selectedLocation={selectedLocation} selectedSpot={selectedSpot} onSelectLocation={setSelectedLocation} onSelectSpot={setSelectedSpot} onTravel={(locationId, spotId) => { void playTransition("encre").then(() => travel(locationId, spotId)); }} onPlace={() => goTab("place")} />}
@@ -6339,7 +6343,7 @@ function RelationsView({ game, setModal, setSelectedLocation, setSelectedSpot, s
       <section className="atlas-relation-hero">
         <div className="atlas-relation-aura" />
         <img src={selectedCharacter.portrait} alt={selectedCharacter.name} />
-        <div className="atlas-relation-name"><p>{selectedCharacter.role}</p><h2>{selectedCharacter.name}</h2><span>{STAGE_LABELS[selectedRelation.stage]} · rang {selectedRelation.stage}/5</span></div>
+        <div className="atlas-relation-name"><p>{selectedCharacter.role}</p><h2>{selectedCharacter.name}</h2><span>{stageLabel(selectedCharacter.id, selectedRelation.stage)} · rang {selectedRelation.stage}/5</span></div>
       </section>
       <section className="atlas-relation-dossier">
         <header><div><p className="eyebrow">Dossier relationnel</p><h2>{selectedCharacter.name}</h2></div><button type="button" onClick={() => setModal({ kind: "character", character: selectedCharacter.id })}>Dossier complet</button></header>
@@ -6348,7 +6352,7 @@ function RelationsView({ game, setModal, setSelectedLocation, setSelectedSpot, s
         <article className="atlas-relation-objective"><span>Présence actuelle</span><strong>{selectedSchedule.traveling ? `Escale · ${selectedSpotData?.name}` : `${selectedLocationData?.name} · ${selectedSpotData?.shortName}`}</strong><p>{selectedSchedule.action}</p><small>{selectedNext ? selectedObjective || (game.day < selectedNext.dayMin ? `Prochaine scène au jour ${selectedNext.dayMin}` : selectedNeeded ? `Encore ${selectedNeeded} points de lien requis.` : ROUTE_SPOTS[selectedNext.id] !== selectedSchedule.spot ? `La prochaine scène vous attend à ${spotById(ROUTE_SPOTS[selectedNext.id])?.name}.` : !ROUTE_PERIODS[selectedNext.id]?.includes(PERIODS[game.period].id) ? `Moment requis : ${ROUTE_PERIODS[selectedNext.id]?.map((id) => PERIODS.find((entry) => entry.id === id)?.label).join(" ou ")}.` : "Une scène importante est disponible ici.") : "Fil accompli · les rencontres libres restent disponibles."}</small></article>
         <div className="atlas-relation-actions"><button onClick={() => { setSelectedLocation(selectedSchedule.location); setSelectedSpot(selectedSchedule.spot); setTab("map"); }}>◇ Localiser</button>{selectedHasDatePlanner && <button className="date-action" onClick={() => setModal({ kind: "date-planner", character: selectedCharacter.id })}>♡ Rendez-vous</button>}{selectedNext && selectedNarrativeReady && !selectedNeeded && selectedRouteTarget && <button onClick={() => onWaitForRoute(selectedNext.id)}>Attendre · {waitDurationLabel(game, selectedRouteTarget)}</button>}</div>
       </section>
-      <nav className="atlas-relation-strip" aria-label="Personnages rencontrés">{unlockedCharacters.map((character) => { const relation = game.relationships[character.id]; return <button type="button" key={character.id} className={character.id === selectedCharacter.id ? "active" : ""} onClick={() => setSelectedCharacterId(character.id)} style={{ "--character": character.color } as React.CSSProperties}><img src={character.portrait} alt="" /><span><strong>{character.name}</strong><small>{STAGE_LABELS[relation.stage]}</small></span></button>; })}</nav>
+      <nav className="atlas-relation-strip" aria-label="Personnages rencontrés">{unlockedCharacters.map((character) => { const relation = game.relationships[character.id]; return <button type="button" key={character.id} className={character.id === selectedCharacter.id ? "active" : ""} onClick={() => setSelectedCharacterId(character.id)} style={{ "--character": character.color } as React.CSSProperties}><img src={character.portrait} alt="" /><span><strong>{character.name}</strong><small>{stageLabel(character.id, relation.stage)}</small></span></button>; })}</nav>
     </div>}
   </section>;
 }
@@ -7164,7 +7168,7 @@ function DeveloperPanel({ game, updateGame, onOpenIntimacy }: DeveloperPanelProp
     {!game.housing.propertyId && <p className="dev-help">Installez un logis de test pour faire apparaître les continuations domestiques.</p>}
 
     <h3>Étapes relationnelles</h3>
-    <div className="dev-routes">{CHARACTERS.map((character) => <label key={character.id}><span>{character.name}</span><select value={game.relationships[character.id].stage} onChange={(event) => updateGame((current) => ({ ...current, relationships: { ...current.relationships, [character.id]: { ...current.relationships[character.id], stage: Number(event.target.value), met: true, affection: Math.max(current.relationships[character.id].affection, Number(event.target.value) * 10), trust: Math.max(current.relationships[character.id].trust, Number(event.target.value) * 10) } } }))}>{[0, 1, 2, 3, 4, 5].map((stage) => <option key={stage} value={stage}>{stage} · {STAGE_LABELS[stage]}</option>)}</select></label>)}</div>
+    <div className="dev-routes">{CHARACTERS.map((character) => <label key={character.id}><span>{character.name}</span><select value={game.relationships[character.id].stage} onChange={(event) => updateGame((current) => ({ ...current, relationships: { ...current.relationships, [character.id]: { ...current.relationships[character.id], stage: Number(event.target.value), met: true, affection: Math.max(current.relationships[character.id].affection, Number(event.target.value) * 10), trust: Math.max(current.relationships[character.id].trust, Number(event.target.value) * 10) } } }))}>{[0, 1, 2, 3, 4, 5].map((stage) => <option key={stage} value={stage}>{stage} · {stageLabel(character.id, stage)}</option>)}</select></label>)}</div>
   </div>;
 }
 
@@ -8063,7 +8067,7 @@ function GameModal({ onRhythmRelation, modal, game, onClose, onActivityClose, bu
         <div className="fen-vn-texte">
           <p className="dossier-desc">{characterDescriptor(character)}</p>
           <blockquote className="fen-citation">« {character.tagline} »</blockquote>
-          <div className="dossier-rang"><span className="surtitre">Rang de lien</span><b>{STAGE_LABELS[relation.stage]}</b></div>
+          <div className="dossier-rang"><span className="surtitre">Rang de lien</span><b>{stageLabel(character.id, relation.stage)}</b></div>
           <div className="stats"><V2Stat cls="aff" label="Affection" value={relation.affection} /><V2Stat cls="conf" label="Confiance" value={relation.trust} /><V2Stat cls="des" label="Désir" value={relation.desire} /></div>
           <h3 className="fen-h">Ce que vous savez</h3><p className="texte">{character.bio}</p>
           {discoveredKnowledge.length > 0 && <div className="dossier-decouvertes">{discoveredKnowledge.map((entry, index) => entry && <article key={entry.id} style={{ "--i": index } as React.CSSProperties}><strong>{entry.title}</strong><p>{entry.summary}</p></article>)}</div>}
@@ -8370,7 +8374,8 @@ function presenceInteraction(game: GameState, character: CharacterData) {
   const place = characterPlace(character, game.day, game.period, game.flags, game.housing);
   const special = routeAvailableAtPlace(nextScene, game);
   const queuedSocial = chooseSocialScene(character.id, game);
-  const confidence = availableSecretForCharacter(character.id, game);
+  const availableConfidence = availableSecretForCharacter(character.id, game);
+  const confidence = character.id === "iriana" ? undefined : availableConfidence;
   const homeInteraction = propertyById(game.housing.propertyId)?.spot === game.spot && game.housing.residents.includes(character.id);
   const label = !relation.met
     ? "Première rencontre"
@@ -8387,7 +8392,7 @@ function presenceInteraction(game: GameState, character: CharacterData) {
               : "Moment libre";
   const action = confidence && !homeInteraction && !queuedSocial?.oneTime && !special ? "Écouter" : special || queuedSocial?.oneTime ? "Vivre la scène" : "Parler";
   const hasDatePlanner = DATE_SCENES.some((date) => date.character === character.id) || Boolean(HOME_DATE_PROFILES[character.id]);
-  return { relation, place, label, action, hasDatePlanner, important: Boolean(special || queuedSocial?.oneTime) };
+  return { relation, place, label, action, hasDatePlanner, optionalConfidence: character.id === "iriana" ? availableConfidence : undefined, important: Boolean(special || queuedSocial?.oneTime) };
 }
 
 function v2SlotDetails(slot: number | "auto") {
@@ -8857,6 +8862,7 @@ type V2LieuProps = {
   event?: SpontaneousEvent;
   rumor?: RumorTemplate;
   onTalk: (id: string) => void;
+  onConfidence: (id: string) => void;
   onGift: (id: string) => void;
   onDate: (id: string) => void;
   onFiche: (id: string) => void;
@@ -8874,7 +8880,7 @@ type V2LieuProps = {
   onJoin?: (inviteId: string) => void;
 };
 
-function V2Lieu({ game, location, spot, spots, present, visible, visitors, event, rumor, onTalk, onGift, onDate, onFiche, onActivity, onJob, onWait, onWaitFor, onMap, onSpot, onEvent, onRumor, onEnsemble, onInvite, onJoin }: V2LieuProps) {
+function V2Lieu({ game, location, spot, spots, present, visible, visitors, event, rumor, onTalk, onConfidence, onGift, onDate, onFiche, onActivity, onJob, onWait, onWaitFor, onMap, onSpot, onEvent, onRumor, onEnsemble, onInvite, onJoin }: V2LieuProps) {
   const [selectedId, setSelectedId] = useState<string | undefined>(present[0]?.id);
   const [expanded, setExpanded] = useState(false);
   useEffect(() => { setExpanded(false); }, [spot.id]);
@@ -8913,23 +8919,24 @@ function V2Lieu({ game, location, spot, spots, present, visible, visitors, event
     {character && info && <figure className="lieu-perso" key={character.id} style={{ "--c": character.color } as React.CSSProperties} aria-label={character.name}>
       <div className="halo" />
       <img className="sprite entree respire" src={spritePath(character.id, character.defaultMood, character.defaultMood)} alt={character.name} onError={(e) => { const img = e.currentTarget; if (!img.dataset.fallback) { img.dataset.fallback = "1"; img.src = character.portrait; } }} />
-      <figcaption className="plaque-nom"><V2RangLosange stage={info.relation.stage} /><span className="pn-txt"><b>{character.name}</b><small>{character.role} · {STAGE_LABELS[info.relation.stage]}</small></span>{!info.relation.met && <em className="neuf">Nouveau</em>}</figcaption>
+      <figcaption className="plaque-nom"><V2RangLosange stage={info.relation.stage} /><span className="pn-txt"><b>{character.name}</b><small>{character.role} · {stageLabel(character.id, info.relation.stage)}</small></span>{!info.relation.met && <em className="neuf">Nouveau</em>}</figcaption>
       <p className="bulle">{mood ? moodLine(character.id, mood) || `${info.place.action}…` : `${info.place.action}…`}</p>
     </figure>}
     <aside className="commandes" aria-label="Actions">
       <div className="pres">
         <span className="surtitre">Présences <b>{present.length}</b></span>
-        {character && info && <div className="pn-mini" style={{ "--c": character.color } as React.CSSProperties}><V2RangLosange stage={info.relation.stage} /><span className="pn-txt"><b>{character.name}{mood && <V2Humeur mood={mood} character={character.id} />}</b><small>{character.role} · {STAGE_LABELS[info.relation.stage]}</small><em>{info.place.action}…</em></span></div>}
+        {character && info && <div className="pn-mini" style={{ "--c": character.color } as React.CSSProperties}><V2RangLosange stage={info.relation.stage} /><span className="pn-txt"><b>{character.name}{mood && <V2Humeur mood={mood} character={character.id} />}</b><small>{character.role} · {stageLabel(character.id, info.relation.stage)}</small><em>{info.place.action}…</em></span></div>}
         {present.length > 0 ? <div className="pres-liste">{present.map((entry) => <button type="button" key={entry.id} className={`pres-btn ${entry === character ? "on" : ""}`} style={{ "--c": entry.color } as React.CSSProperties} aria-pressed={entry === character} aria-label={entry.name} onClick={() => { sfx("survol"); setSelectedId(entry.id); }}><img src={entry.portrait} alt="" /><span>{entry.name}</span>{!game.relationships[entry.id].met && <i className="point-neuf" />}</button>)}</div>
           : <p className="pres-vide">Le lieu est calme pour l’instant.</p>}
       </div>
       <ul className={`cmd ${expanded ? "deplie" : ""}`}>
         {character && info && <>
           {item({ key: "parler", icon: "❝", label: `${info.action} · ${character.name}`, sub: info.label, onClick: () => onTalk(character.id) }, info.important ? "cmd-important" : "", true)}
+          {info.optionalConfidence && item({ key: "confidence", icon: "❦", label: "Écouter sa confidence", sub: info.optionalConfidence.title, onClick: () => onConfidence(info.optionalConfidence!.id) })}
           {item({ key: "offrir", icon: "❖", label: "Offrir un présent", onClick: () => onGift(character.id) })}
           {canShare && onEnsemble && item({ key: "ensemble", icon: "✦", label: "Activité ensemble", sub: game.settings.noTimeCost ? "Activité partagée" : "Activité partagée · 1 période", onClick: () => onEnsemble(character.id) })}
           {info.hasDatePlanner && item({ key: "rdv", icon: "♡", label: "Proposer un rendez-vous", onClick: () => onDate(character.id) })}
-          {item({ key: "fiche", icon: "✦", label: "Fiche de lien", sub: `${STAGE_LABELS[info.relation.stage]} · rang ${info.relation.stage}/5`, onClick: () => onFiche(character.id) })}
+          {item({ key: "fiche", icon: "✦", label: "Fiche de lien", sub: `${stageLabel(character.id, info.relation.stage)} · rang ${info.relation.stage}/5`, onClick: () => onFiche(character.id) })}
         </>}
         {activities.length > 0 && <li className="cmd-sep"><span>Activités</span></li>}
         {activities.map((cmd, index) => item(cmd, index >= 2 ? "cmd-extra" : ""))}
@@ -9055,11 +9062,11 @@ function V2Liens({ game, onView, onFiche }: { game: GameState; onView: (view: V2
     <div className="galerie">{ordered.map((character, index) => {
       const relation = game.relationships[character.id];
       if (!characterUnlocked(game, character)) return <div className="lien-carte verrou" key={character.id} style={{ "--i": index } as React.CSSProperties}><div className="lc-img lc-inconnu" aria-hidden="true">?</div><div className="lc-bas"><b className="lc-nom">???</b><small>{character.id === "tia" && game.day >= character.unlockDay ? "Accès impérial requis" : `Pas encore rencontré·e`}</small></div></div>;
-      return <button type="button" className="lien-carte" key={character.id} data-fiche={character.id} style={{ "--c": character.color, "--i": index } as React.CSSProperties} aria-label={`${character.name}, ${STAGE_LABELS[relation.stage]}`} onClick={() => onFiche(character.id)}>
+      return <button type="button" className="lien-carte" key={character.id} data-fiche={character.id} style={{ "--c": character.color, "--i": index } as React.CSSProperties} aria-label={`${character.name}, ${stageLabel(character.id, relation.stage)}`} onClick={() => onFiche(character.id)}>
         <div className="lc-img"><img src={character.portrait} alt="" /></div>
         <V2RangLosange stage={relation.stage} />
         {!relation.met && <em className="neuf">À rencontrer</em>}
-        <div className="lc-bas"><b className="lc-nom">{character.name}</b><small>{STAGE_LABELS[relation.stage]}</small>
+        <div className="lc-bas"><b className="lc-nom">{character.name}</b><small>{stageLabel(character.id, relation.stage)}</small>
           <span className="lc-jauges"><i className="aff" style={{ "--v": `${Math.min(100, relation.affection)}%` } as React.CSSProperties} /><i className="conf" style={{ "--v": `${Math.min(100, relation.trust)}%` } as React.CSSProperties} /><i className="des" style={{ "--v": `${Math.min(100, relation.desire)}%` } as React.CSSProperties} /></span></div>
       </button>;
     })}</div>
@@ -9108,7 +9115,7 @@ function V2Fiche({ game, characterId, onView, onFiche, onGift, onDate, onLocate,
       <h1 className="titre-jeu geant">{character.name}</h1>
       <div className="rang-bloc">
         <svg className="anneau" viewBox="0 0 128 128" aria-hidden="true"><circle cx="64" cy="64" r="54" className="a-fond" /><circle cx="64" cy="64" r="54" className="a-val" style={{ "--circ": circ, "--off": circ * (1 - relation.stage / 5) } as React.CSSProperties} />{[0, 1, 2, 3, 4].map((k) => <circle key={k} cx={64 + 54 * Math.sin(((k + 1) / 5) * 2 * Math.PI)} cy={64 - 54 * Math.cos(((k + 1) / 5) * 2 * Math.PI)} r="4" className={`a-cran ${k < relation.stage ? "on" : ""}`} />)}<text x="64" y="76" textAnchor="middle" className="a-num">{ROMAINS[relation.stage]}</text></svg>
-        <div className="rang-txt"><small>Rang de lien</small><b>{STAGE_LABELS[relation.stage]}</b>{mood && <V2Humeur mood={mood} character={character.id} />}<span className="coeurs">{[1, 2, 3, 4, 5].map((k) => <i key={k} className={k <= relation.stage ? "on" : ""}>♥</i>)}</span></div>
+        <div className="rang-txt"><small>Rang de lien</small><b>{stageLabel(character.id, relation.stage)}</b>{mood && <V2Humeur mood={mood} character={character.id} />}<span className="coeurs">{[1, 2, 3, 4, 5].map((k) => <i key={k} className={k <= relation.stage ? "on" : ""}>♥</i>)}</span></div>
       </div>
       <div className="stats"><V2Stat cls="aff" label="Affection" value={relation.affection} /><V2Stat cls="conf" label="Confiance" value={relation.trust} /><V2Stat cls="des" label="Désir" value={relation.desire} /></div>
       {nextScene ? <div className="prochain"><span className="surtitre">Prochaine scène · {nextScene.title}</span><ul>
@@ -9196,7 +9203,7 @@ function V2Trio({ game, onView, onStart }: { game: GameState; onView: (view: V2L
     const character = CHARACTERS.find((entry) => entry.id === id)!;
     const relation = game.relationships[id];
     const conditions: [string, number, number, string?][] = HN_DATE_IDS.includes(selected.id) ? [["Rang", relation.stage, selected.minStage, `${ROMAINS[relation.stage]} / ${ROMAINS[selected.minStage]}`]] : [["Rang", relation.stage, selected.minStage, `${ROMAINS[relation.stage]} / ${ROMAINS[selected.minStage]}`], ["Affection", relation.affection, selected.minAffection], ["Confiance", relation.trust, selected.minTrust], ["Désir", relation.desire, selected.minDesire]];
-    return <div className="slot" key={id} style={{ "--c": character.color } as React.CSSProperties}><div className="halo" /><img className="slot-sprite entree" src={spritePath(character.id, character.defaultMood, character.defaultMood)} alt={character.name} onError={(e) => { const img = e.currentTarget; if (!img.dataset.fallback) { img.dataset.fallback = "1"; img.src = character.portrait; } }} /><div className="slot-plaque"><b>{character.name}</b><small>{STAGE_LABELS[relation.stage]}</small><ul>{conditions.map(([name, value, min, text]) => <li key={name} className={game.settings.unlockAll || value >= min ? "ok" : "ko"}><span>{name}</span><b>{text || `${value} / ${min}`}</b></li>)}</ul></div></div>;
+    return <div className="slot" key={id} style={{ "--c": character.color } as React.CSSProperties}><div className="halo" /><img className="slot-sprite entree" src={spritePath(character.id, character.defaultMood, character.defaultMood)} alt={character.name} onError={(e) => { const img = e.currentTarget; if (!img.dataset.fallback) { img.dataset.fallback = "1"; img.src = character.portrait; } }} /><div className="slot-plaque"><b>{character.name}</b><small>{stageLabel(character.id, relation.stage)}</small><ul>{conditions.map(([name, value, min, text]) => <li key={name} className={game.settings.unlockAll || value >= min ? "ok" : "ko"}><span>{name}</span><b>{text || `${value} / ${min}`}</b></li>)}</ul></div></div>;
   };
   return <div className="trio">
     <V2SceneTete surtitre="Relations croisées" titre="À trois"><V2SousOnglets game={game} active="trio" onView={onView} /></V2SceneTete>
@@ -9688,7 +9695,7 @@ function V2RankUp({ character, from, to, leaving, onClose }: { character: Charac
   return <div className={`rang-up ${leaving ? "sort" : ""}`} style={{ "--c": character.color } as React.CSSProperties} onClick={onClose} role="status">
     <div className="ru-bande b1" /><div className="ru-bande b2" /><div className="ru-eclat" />
     <img className="ru-portrait" src={character.portrait} alt="" />
-    <div className="ru-txt"><small>{character.name}</small><b>Rang supérieur</b><span><s>{STAGE_LABELS[from]}</s> ▸ {STAGE_LABELS[to]}</span><em>{ROMAINS[to]}</em></div>
+    <div className="ru-txt"><small>{character.name}</small><b>Rang supérieur</b><span><s>{stageLabel(character.id, from)}</s> ▸ {stageLabel(character.id, to)}</span><em>{ROMAINS[to]}</em></div>
     {Array.from({ length: 18 }, (_, k) => <i key={k} className="ru-coeur" style={{ "--x": `${Math.round(Math.cos((k / 18) * 6.28) * (180 + (k % 3) * 60))}px`, "--y": `${Math.round(Math.sin((k / 18) * 6.28) * (120 + (k % 4) * 40))}px`, "--d": `${(k % 5) * 60}ms` } as React.CSSProperties}>♥</i>)}
   </div>;
 }

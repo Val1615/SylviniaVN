@@ -1,3 +1,4 @@
+import { IRIANA_ROUTES } from "./iriana-routes.ts";
 import { HYLEE_ROUTES } from "./hylee-relation.ts";
 import { NAIAH_ROUTES } from "./naiah-relation.ts";
 import { REMERII_ROUTES } from "./remerii-relation.ts";
@@ -249,8 +250,8 @@ export const CHARACTERS: CharacterData[] = [
   },
   {
     id: "iriana", name: "Iriana", role: "Princesse impériale", ageNote: "Adulte", portrait: "/assets/portraits/iriana.jpg", color: "#dbc875", unlockDay: 2, defaultMood: "calm",
-    tagline: "Elle transforme chaque conversation en échiquier pour ne plus jamais être le pion.",
-    bio: "Brillante, calculatrice et glaciale en apparence, Iriana poursuit seule une quête dangereuse : révoquer le pacte conclu par son père avec un démon. Elle se rapproche de Valurn pour ses connaissances, puis pour des raisons que leurs arrangements libres rendent difficiles à nommer.",
+    tagline: "Avant de signer, je voudrais entendre la personne qui est venue pour ça.",
+    bio: "Princesse impériale et fille d’Alamma, Iriana reçoit les délégations au palais d’Al’Gratal. Elle a demandé à Valurn d’examiner le fragment de portail avant de vous confier deux pistes à vérifier. Au palais, elle reçoit volontiers les gens sans leurs conseillers.",
     wound: "Être traitée comme une ressource dynastique, utile seulement tant qu’elle sert le calcul d’un autre.",
     appreciates: "La franchise sans insolence, la compétence, et ceux qui lui laissent réellement le choix.",
     giftLikes: ["partition", "encrier", "rose"],
@@ -424,81 +425,7 @@ export const ROUTE_SCENES: RouteScene[] = [
 
   ...REMERII_ROUTES,
 
-  // IRIANA
-  routeScene("iriana", 0, 2, "Les termes après l’audience", "algratal", "throne_room", "stern", [
-    line("Narration", "L’audience impériale est terminée depuis une heure. Dans une antichambre débarrassée des greffiers, Iriana a conservé seulement les relevés que Valurn, elle et vous avez réellement examinés."),
-    line("Iriana", "La cour dispose déjà de trois versions de votre arrivée. Deux vous transforment en menace. La troisième en miracle. Aucune ne cite ce que vous avez dit."),
-    line("{player}", "Vous m’avez donc fait revenir pour corriger le procès-verbal ?"),
-    line("Iriana", "Pour décider si nous pouvons travailler après la cérémonie. Devant Tia, je devais protéger l’Empire. Ici, je dois vous dire ce que cette protection risque de vous coûter."),
-    line("Narration", "Elle pousse vers vous la copie du rapport de Valurn. Les mots structure démoniaque sont soulignés, tandis que le nom d’Alamma demeure suivi d’un point d’interrogation."),
-    line("Iriana", "La ressemblance est réelle. La conclusion ne l’est pas encore. Forthaven et Naïah sont deux pistes, pas deux réponses préparées pour vous."),
-    line("{player}", "Et si aucune des deux ne mène à mon origine ?"),
-    line("Iriana", "Nous aurons évité deux crises sans résoudre votre mystère. Ce ne serait pas un échec, seulement une frustration que je partage déjà."),
-    line("Narration", "Elle retire sa couronne et la pose sur le dossier d’une chaise. Le geste ne la rend pas moins prudente ; il retire seulement le public de la négociation."),
-    line("Iriana", "Je veux enquêter avec vous. Avant de vous donner mes itinéraires, donnez-moi les limites selon lesquelles vous accepterez de marcher."),
-  ], [
-    choice("i0-a", "« Je chercherai avec vous, mais je ne deviendrai ni votre preuve ni votre appât. »", "audace", [line("Iriana", "Une limite posée avant la mission. Vous avez donc compris ce que je n’avais pas encore dit."), line("{player}", "Que vous aviez déjà une mission en tête ?"), line("Iriana", "Trois. Celle que je vous proposerai dépendait de votre réponse."), line("Narration", "Elle retire enfin sa main de la seconde page. Un trajet discret vers les relevés du portail y est déjà tracé."), line("Iriana", "Nous commencerons ici, sans exposition publique ni contrainte magique. Vous ne serez pas mon appât."), line("{player}", "Et ma preuve ?"), line("Iriana", "Seulement si vous décidez de parler. Je sais obtenir un consentement par pression ; je préfère ne pas avoir à prétendre ensuite qu’il était libre."), line("Narration", "Son honnêteté ne ressemble pas à de la douceur. Elle ressemble à une arme déposée bien en vue.")], { stats: { audace: 1 }, affection: 5, trust: 4, confluence: 3, flags: ["story-iriana-contact"] }),
-    choice("i0-l", "Distinguer ce que les relevés prouvent de ce qu’Iriana et Saidin supposent.", "lucidite", [line("{player}", "Le portail a réagi à une structure démoniaque. Rien ne prouve qu’Alamma l’a ouvert, que j’en viens ou que mon arrivée puisse rompre votre pacte."), line("Narration", "Iriana vous laisse finir, puis retourne l’un des rapports. Dans la marge, les mêmes trois conclusions sont déjà barrées de sa main."), line("Iriana", "Bien. Vous venez d’éviter le piège le plus élémentaire."), line("{player}", "Vous me testiez."), line("Iriana", "Je vérifiais si votre mémoire absente vous poussait à remplir les vides avec de l’assurance. La cour produit déjà assez de spécialistes de ce genre."), line("Narration", "Elle vous tend cette fois les deux pages."), line("Iriana", "L’hypothèse demeure. Son rang, non. Si Saidin vous parle comme si l’avenir était acquis, rappelez-lui que je vous ai appris quelque chose d’utile.")], { stats: { lucidite: 1 }, trust: 7, affection: 3, confluence: 3, flags: ["story-iriana-contact"] }),
-    choice("i0-s", "Demander un droit de retrait et l’accès aux mêmes informations qu’elle.", "sangFroid", [line("{player}", "Je peux refuser une étape, quitter l’enquête et lire tout document utilisé pour décider du risque que je prends."), line("Iriana", "Vous ne demandez pas l’égalité de pouvoir. Vous exigez l’égalité devant les faits qui vous concernent."), line("Narration", "Elle descend de l’estrade. Même au même niveau que vous, elle conserve cette manière irritante d’occuper la pièce comme si elle l’avait dessinée."), line("Iriana", "Accordé. Les copies non annotées vous seront remises ; mes hypothèses resteront lisibles à côté, pas mêlées au texte."), line("{player}", "Et si je pars ?"), line("Iriana", "Je chercherai à vous en dissuader. Je ne vous arrêterai pas."), line("Narration", "Elle vous observe pour voir si la distinction suffit."), line("Iriana", "Ne me remerciez pas. Vous venez d’obtenir des conditions raisonnables d’une femme qui avait intérêt à ne pas les offrir. Souvenez-vous-en plutôt.")], { stats: { sangFroid: 1 }, trust: 7, affection: 3, confluence: 3, flags: ["story-iriana-contact"] }),
-  ]),
-  routeScene("iriana", 1, 6, "Une mesure suspendue", "algratal", "music_room", "troubled", [
-    line("Narration", "Dans la salle de musique, Iriana joue les sept premières notes d’une mélodie puis maintient son doigt au-dessus de la huitième. Vous attendez. Elle recommence exactement de la même manière."),
-    line("Iriana", "Vous n’allez pas me demander de terminer ?"),
-    line("{player}", "Vous vouliez vérifier si je le ferais."),
-    line("Iriana", "Je voulais savoir combien de silence il vous faut avant de croire qu’il vous appartient."),
-    line("Narration", "Elle cède la moitié du banc sans vous inviter explicitement. Sur le pupitre, une partition porte les annotations rondes et pressées d’une autre main."),
-    line("Iriana", "Ma mère jouait cette mesure. Je pourrais la reproduire parfaitement et ne rien retrouver d’elle. Alors je m’arrête avant la note qui prouverait seulement que ma mémoire obéit."),
-    line("Narration", "Son pouce frotte une petite tache de peinture séchée sur le bord du clavier."),
-    line("Iriana", "La précision est parfois la forme la plus élégante de l’échec. Ne répétez pas cette phrase à Tia ; elle en ferait un débat de six heures.")
-  ], [
-    choice("i1-r", "Écouter le silence de l’instrument plutôt que réclamer la mélodie.", "resonance", [line("Narration", "Vous laissez la huitième note absente. Dans le bois, les sept premières continuent de vibrer ; une seconde résonance, plus ancienne, répond depuis la tache de peinture."), line("Iriana", "Elle peignait les décors du palais et venait jouer sans se laver les mains. Tia trouvait cela négligé."), line("{player}", "Vous avez conservé la tache."), line("Iriana", "J’ai fait remplacer le clavier deux fois et cette touche jamais. Une incohérence administrative soigneusement entretenue."), line("Narration", "Elle pose sa paume sur le bois, au-dessus de votre main sans la toucher."), line("Iriana", "Vous n’avez pas forcé la note manquante. Cela me donne presque envie de la jouer."), line("Narration", "Elle ne le fait pas. Elle vous confie pourtant le nom de la chanson.")], { stats: { resonance: 1 }, trust: 7, affection: 4, confluence: 4 }, { stat: "resonance", value: 6 }),
-    choice("i1-l", "« Vous ne cherchez peut-être pas la musique, mais celle que vous étiez en l’écoutant. »", "lucidite", [line("Iriana", "Cette enfant n’existe plus."), line("{player}", "Elle existe assez pour avoir choisi cette salle et cette heure."), line("Narration", "Iriana baisse les yeux vers la partition. Son expression ne s’adoucit pas ; elle devient plus attentive, comme lorsque quelqu’un a déplacé une pièce qu’elle croyait fixe."), line("Iriana", "Elle s’asseyait sous le piano pour éviter les précepteurs."), line("{player}", "Vous ?"), line("Iriana", "Je vous interdis d’avoir l’air aussi ravi·e."), line("Narration", "Elle relève sa jupe, glisse pieds nus sous l’instrument et vous adresse un regard de défi depuis le sol."), line("Iriana", "Vous disposez de cinq minutes avant que je nie l’intégralité de cette scène.")], { stats: { lucidite: 1 }, trust: 8, affection: 4, confluence: 3 }),
-    choice("i1-a", "Jouer volontairement une note fausse pour briser la perfection du moment.", "audace", [line("Narration", "La note grince avec une assurance criminelle. Iriana ferme les yeux comme si vous veniez d’insulter toute sa lignée."), line("Iriana", "C’était atroce."), line("{player}", "Mais vous avez cessé de retenir votre souffle."), line("Iriana", "Je respire afin de survivre à votre technique."), line("Narration", "Vous jouez une seconde fausse note. Elle rabat votre main sur le clavier, mais son rire lui échappe avant la réprimande."), line("Iriana", "Ne recommencez jamais."), line("{player}", "Jamais ?"), line("Iriana", "Pas sans moi. Il faudra au moins quelqu’un de compétent pour limiter les dégâts.")], { stats: { audace: 1 }, affection: 7, trust: 3, desire: 2, confluence: 3 }),
-  ]),
-  routeScene("iriana", 2, 10, "La princesse derrière le calcul", "algratal", "terrace", "sad", [
-    line("Narration", "Sur la terrasse, Iriana vous sert le vin sans demander si vous en voulez. Lorsque vous n’y touchez pas, elle échange discrètement vos coupes."),
-    line("{player}", "Vous pensiez que je soupçonnais du poison ?"),
-    line("Iriana", "Je voulais savoir si vous le soupçonniez. Ce n’est pas la même chose."),
-    line("Narration", "En contrebas, Al’Gratal ressemble à un royaume qu’on pourrait tenir entre deux doigts. Iriana garde les siens autour de votre ancienne coupe."),
-    line("Iriana", "Mon père m’a appris une règle utile : l’amour devient une arme dès que l’autre sait où il se trouve."),
-    line("Iriana", "Depuis, j’observe les gens au moment précis où ils découvrent quelque chose de tendre. Le regard indique presque toujours ce qu’ils comptent en faire."),
-    line("Narration", "Elle se tourne enfin vers vous, froide en apparence et beaucoup trop attentive pour être indifférente."),
-    line("Iriana", "Je préférerais que vous ne découvriez jamais où frapper. Je crains qu’il soit déjà trop tard.")
-  ], [
-    choice("i2-s", "« Je peux rester assez loin pour ne pas vous encercler, assez près pour répondre. »", "sangFroid", [line("Iriana", "Vous proposez une frontière sans exiger qu’elle demeure fixe."), line("{player}", "Vous venez encore d’analyser ma phrase."), line("Iriana", "C’est plus fort que moi. Je travaille à rendre le vice supportable."), line("Narration", "Elle boit dans la coupe échangée, puis vient se placer à votre côté. Son épaule touche la vôtre parce qu’elle a calculé la distance — et choisi de la réduire."), line("Iriana", "Voilà où je vous veux pour l’instant."), line("{player}", "Dois-je rédiger un plan de terrasse ?"), line("Iriana", "Non. Je me réserve le droit de déplacer la frontière sans consulter les architectes.")], { stats: { sangFroid: 1 }, trust: 9, affection: 5, confluence: 3 }),
-    choice("i2-l", "« Vous me montrez déjà l’endroit en me demandant de ne pas le voir. »", "lucidite", [line("Iriana", "Je sais."), line("Narration", "Elle ne feint ni surprise ni indignation. Cela rend l’aveu plus dangereux."), line("{player}", "Vous vouliez savoir ce que j’en ferais."), line("Iriana", "Oui. Et maintenant vous savez que c’était un test, ce qui vous permettrait d’offrir la réponse parfaite."), line("{player}", "Vous rendez la confiance épuisante."), line("Iriana", "Je n’ai jamais prétendu être reposante."), line("Narration", "Un vrai sourire traverse enfin son visage."), line("Iriana", "Vous n’avez ni frappé ni promis que vous ne le feriez jamais. Vous êtes resté·e assez honnête pour m’agacer. C’est un résultat encourageant.")], { stats: { lucidite: 1 }, trust: 10, affection: 5, desire: 2, confluence: 3 }),
-    choice("i2-a", "« Je suis plus intéressé·e par l’endroit où vous aimeriez être touchée. »", "audace", [line("Narration", "Le silence devient soudain beaucoup plus chaud. Iriana ne recule pas ; elle vous détaille avec la lenteur d’une négociatrice qui vient de recevoir une offre inattendue."), line("Iriana", "Une formulation dangereuse."), line("{player}", "Vous pouvez refuser."), line("Iriana", "Je pourrais. Je peux aussi vous laisser attendre assez longtemps pour que votre audace devienne de la nervosité."), line("Narration", "Elle boit une gorgée sans quitter vos yeux. Vous tenez trois secondes avant de sourire."), line("Iriana", "Là. Cette expression. C’est celle que je voulais."), line("{player}", "Et la réponse ?"), line("Iriana", "Plus tard. Je souhaite vérifier si votre patience possède autant d’attrait que votre bouche.")], { stats: { audace: 1 }, trust: 5, affection: 7, desire: 6, confluence: 3 }, { stat: "audace", value: 7 }),
-  ]),
-  routeScene("iriana", 3, 15, "La clause sans victime", "algratal", "war_room", "stern", [
-    line("Narration", "Dans la salle de guerre, Iriana a disposé le pacte d’Alamma sous trois plaques de verre. Des conseillers attendent derrière la porte ; elle les fait patienter depuis quarante-sept minutes et paraît en tirer une satisfaction mesurée."),
-    line("Iriana", "Dans la marge, la même syntaxe de Chaos que sous le faux ordre encadre une clause de révocation."),
-    line("Narration", "Elle pousse la traduction vers vous. Le texte autorise le transfert de sa dette vers une âme de valeur comparable."),
-    line("Iriana", "Mon père avait le goût des violences qui deviennent respectables une fois numérotées. Plusieurs membres du Conseil appelleront ceci une issue. Deux ont déjà demandé, avec une délicatesse admirable, si votre âme pouvait être estimée."),
-    line("{player}", "Que leur avez-vous répondu ?"),
-    line("Iriana", "Que la prochaine personne à employer le mot “estimer” devant moi servirait de référence au calcul."),
-    line("Narration", "Elle laisse passer votre surprise, puis ajoute sans sourire :"),
-    line("Iriana", "Je plaisantais. Ils n’en sont pas tout à fait certains."),
-    line("Iriana", "Je ne livrerai personne à ma place. Il nous faut maintenant écrire ce refus de façon qu’aucun régent, aucun héritier — et aucun moment futur de mon propre désespoir — ne puisse le contourner.")
-  ], [
-    choice("i3-l", "Séparer le mécanisme décrit par la clause de la décision politique d’Iriana.", "lucidite", [line("{player}", "Le pacte décrit un mécanisme. Il ne donne ni consentement, ni légitimité, ni ordre de l’utiliser."), line("Narration", "Iriana recopie la clause. Sous le langage tortueux d’Alamma, elle écrit une phrase d’une sécheresse brutale."), line("Iriana", "“Aucune âme ne sera substituée à la mienne.”"), line("{player}", "Sans exception ?"), line("Iriana", "Une exception est une victime qui n’a pas encore de nom."), line("Narration", "Elle signe, puis vous tend la plume."), line("Iriana", "Deux faits demeureront séparés : cette voie existe, et mon règne l’interdit. Si je tente un jour de les confondre, vous me remettrez ce document sous les yeux. Sans m’épargner.")], { stats: { lucidite: 1 }, trust: 10, affection: 5, confluence: 7, flags: ["story-pact-clause", "iriana-no-substitution"] }),
-    choice("i3-s", "Placer l’annexe sous une double garde qui interdit toute activation solitaire.", "sangFroid", [line("{player}", "Une copie auprès de vous, l’autre chez une archiviste sans lien avec Alamma. Aucun essai autorisé par une seule personne."), line("Iriana", "Y compris par moi."), line("{player}", "Surtout par vous. Vous savez exactement quels mots employer pour convaincre une salle."), line("Narration", "Iriana s’arrête, plume suspendue. L’accusation ne l’offense pas ; elle l’examine."), line("Iriana", "Et vous venez d’empêcher que cette compétence me serve d’exemption."), line("Narration", "Elle signe la restriction et ajoute le nom de l’archiviste avant le sien."), line("Iriana", "Je déteste les garde-fous qui fonctionnent. Ils ont la fâcheuse habitude de résister également à leur créatrice.")], { stats: { sangFroid: 1 }, trust: 11, affection: 4, confluence: 8, flags: ["story-pact-clause", "iriana-no-substitution"] }, { stat: "sangFroid", value: 8 }),
-    choice("i3-a", "Faire inscrire publiquement que la Couronne refuse toute substitution d’âme.", "audace", [line("Iriana", "Le Conseil saura qu’une issue existe. Et certains commenceront aussitôt à lui chercher une victime politiquement pratique."), line("{player}", "Dans le secret, ils la chercheraient quand même. Sans avoir à contredire votre décret."), line("Narration", "Iriana vous fixe, puis ouvre la porte elle-même. Les conseillers se redressent avant qu’elle prononce un mot."), line("Iriana", "Greffiers. Audience immédiate."), line("Narration", "Elle dicte le refus avant que la prudence politique puisse le décorer. Un conseiller tente d’interrompre ; elle l’oblige d’un regard à attendre jusqu’au dernier mot."), line("Iriana", "Que chacun entende ceci : Alamma ne choisira plus mes victimes depuis son absence. Et personne ne poursuivra son travail sous prétexte de me sauver.")], { stats: { audace: 1 }, trust: 7, affection: 7, confluence: 7, flags: ["story-pact-clause", "iriana-no-substitution"] }),
-  ]),
-  routeScene("iriana", 4, 21, "Sans ordre ni couronne", "algratal", "alcove", "calm", [
-    line("Narration", "Iriana a retiré sa couronne. Elle l’a posée exactement entre vous sur le velours de l’alcôve, puis attend de voir si vous la déplacerez."),
-    line("{player}", "Encore un test ?"),
-    line("Iriana", "Une habitude. Ce qui est beaucoup moins défendable."),
-    line("Narration", "Elle prend elle-même la couronne et la pose hors de portée. Le geste lui coûte davantage que son expression ne l’admet."),
-    line("Iriana", "Je peux vous offrir une place, un titre, une protection. Chacune de ces faveurs me donnerait aussi une manière de peser sur votre lendemain."),
-    line("{player}", "Et si je ne veux rien ?"),
-    line("Iriana", "Alors vous êtes soit très sage, soit la personne la plus difficile à acheter de cette cour. Les deux m’attirent."),
-    line("Narration", "Elle vient s’asseoir à côté de vous, pas en face. Sa main se pose sur le velours vide."),
-    line("Iriana", "Ce soir, je ne vous offre rien. Je vous demande si vous me désirez lorsque je ne commande pas — tout en sachant parfaitement que je n’ai pas cessé d’être moi.")
-  ], [
-    choice("i4-s", "« Oui. Et nous pouvons nous arrêter au premier doute. »", "sangFroid", [line("Iriana", "Le premier doute ? Nous risquons de ne jamais quitter ce canapé."), line("{player}", "Le premier doute qui demande d’arrêter."), line("Narration", "Elle incline la tête, puis énonce ce qu’elle veut et ce qu’elle refuse avec la précision d’une négociation — jusqu’à ce qu’elle s’entende elle-même."), line("Iriana", "Je transforme encore le désir en traité."), line("{player}", "Au moins, celui-ci a deux signataires."), line("Narration", "Son rire est bas, presque surpris. Elle pose votre main à sa taille."), line("Iriana", "Alors signez ici. Et approchez comme la personne que j’ai choisie, pas comme un sujet qui attend la suite du protocole.")], { stats: { sangFroid: 1 }, affection: 10, trust: 11, desire: 8, confluence: 6 }),
-    choice("i4-l", "Lui demander ce qu’elle choisirait si personne ne devait jamais l’apprendre.", "lucidite", [line("Iriana", "Question mal posée."), line("{player}", "Pourquoi ?"), line("Iriana", "Parce que je le saurai. Vous aussi. L’absence de public n’abolit pas les conséquences."), line("Narration", "Elle laisse le silence vous corriger avant de reprendre."), line("Iriana", "Je vous choisirais néanmoins. Ici. Sans essayer d’assurer demain pendant quelques heures."), line("{player}", "C’est presque imprudent."), line("Iriana", "Ne gâchez pas l’événement en le commentant."), line("Narration", "Elle pose sa main sur votre joue et vous attire avec une franchise qu’elle ne cherche plus à transformer en avantage.")], { stats: { lucidite: 1 }, affection: 10, trust: 10, desire: 9, confluence: 6 }, { stat: "lucidite", value: 9 }),
-    choice("i4-a", "Écarter la couronne et l’embrasser avant qu’elle ne reconstruise un discours.", "audace", [line("Narration", "Vous écartez la couronne. Iriana suit le mouvement des yeux, prête une seconde à commenter votre symbolisme. Votre baiser lui en retire le temps."), line("Narration", "Elle vous le rend avec une intensité longtemps tenue en laisse, puis vous arrête d’une main contre la poitrine."), line("Iriana", "Je suppose que c’était votre manière de dire oui."), line("{player}", "Je peux le dire aussi."), line("Iriana", "Faites-le. Je ne collectionne pas les ambiguïtés lorsqu’elles me concernent."), line("{player}", "Oui, Iriana."), line("Narration", "Cette fois, elle sourit comme quelqu’un qui a obtenu exactement ce qu’elle voulait et qui refuse de prétendre le contraire."), line("Iriana", "Beaucoup mieux.")], { stats: { audace: 1 }, affection: 11, trust: 8, desire: 11, confluence: 6 }),
-  ], true),
+  ...IRIANA_ROUTES,
 
   // TIA FARAE · accès tardif, d’abord institutionnel puis progressivement personnel
   routeScene("tia", 0, 18, "L’institution vous reçoit", "algratal", "algratal_council", "neutral", [
@@ -1022,7 +949,6 @@ export const ROUTE_SCENES: RouteScene[] = [
 export const ROUTE_KNOWLEDGE_ORDER: Record<string, readonly string[]> = {
   hylee: [],
   remerii: [],
-  iriana: ["knows_iriana_mother_tenderness", "knows_iriana_tia_control", "knows_iriana_alamma_abuse", "knows_iriana_mother_death"],
   valurn: [],
   naiah: [],
   lineva: ["knows_lineva_scars", "knows_lineva_draven_childhood", "knows_lineva_forthaven_burden", "knows_lineva_mother_dead"],
@@ -1043,8 +969,6 @@ export function routeKnowledgeRequirements(scene: Pick<RouteScene, "character" |
 
 export const ROUTE_FLAG_REQUIREMENTS: Record<string, readonly string[]> = {
   "amanea-3": ["story-shadow-channel"],
-  "iriana-3": ["story-shadow-channel"],
-  "iriana-4": ["iriana-private-choice"],
   "valurn-q6": ["valurn-market-done"],
   "amanea-4": ["amanea-pact-boundary"],
   "draven-4": ["lineva-mother-truth-resolved", "lineva-draven-grief-shared"],
@@ -1055,6 +979,11 @@ export function routeFlagRequirements(scene: Pick<RouteScene, "id">): string[] {
 }
 
 export const ROUTE_HISTORY_REQUIREMENTS: Record<string, readonly string[]> = {
+  "iriana-alamma-0": ["campaign-imperial-audience"],
+  "iriana-alamma-1": ["iriana-alamma-0"],
+  "iriana-alamma-2": ["iriana-alamma-1"],
+  "iriana-alamma-3": ["iriana-alamma-2"],
+  "iriana-alamma-4": ["iriana-alamma-3"],
   "naiah-0": ["campaign-naiah-promise"],
   "naiah-1": ["naiah-0"],
   "naiah-2": ["naiah-1"],

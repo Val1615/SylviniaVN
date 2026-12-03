@@ -394,13 +394,13 @@
    "key": "ambient-dialogues",
    "label": "Moments libres dialogues",
    "group": "Monde et systèmes",
-   "hash": "675189940b22d47c",
-   "scenes": 131,
+   "hash": "0b3a81da59c74484",
+   "scenes": 130,
    "counts": {
-    "s": 1129,
+    "s": 1124,
     "t": 0,
-    "n": 600,
-    "a": 222
+    "n": 619,
+    "a": 223
    },
    "collections": [
     {
@@ -1916,13 +1916,13 @@
    "key": "game-data",
    "label": "Jeu données",
    "group": "Monde et systèmes",
-   "hash": "048c69c0d0d4c53c",
-   "scenes": 157,
+   "hash": "bf17217f3cf855cf",
+   "scenes": 142,
    "counts": {
-    "s": 1824,
+    "s": 1648,
     "t": 0,
-    "n": 455,
-    "a": 164
+    "n": 389,
+    "a": 149
    },
    "collections": [
     {
@@ -1948,7 +1948,7 @@
     {
      "id": "game-data:a1kfi9c6",
      "path": "ROUTE_SCENES",
-     "len": 39
+     "len": 35
     },
     {
      "id": "game-data:a1hqzl0a",
@@ -3169,24 +3169,24 @@
    "key": "heritages-data",
    "label": "Héritages données",
    "group": "Monde et systèmes",
-   "hash": "5819b808c82ec90c",
-   "scenes": 177,
+   "hash": "49ed6dd218c2df37",
+   "scenes": 164,
    "counts": {
-    "s": 1731,
+    "s": 1554,
     "t": 9,
-    "n": 419,
-    "a": 210
+    "n": 399,
+    "a": 200
    },
    "collections": [
     {
      "id": "heritages-data:a1atb7qc",
      "path": "KNOWLEDGE_ENTRIES",
-     "len": 43
+     "len": 41
     },
     {
      "id": "heritages-data:a1f4n0ku",
      "path": "SECRET_CONVERSATIONS",
-     "len": 35
+     "len": 31
     },
     {
      "id": "heritages-data:a1ypiife",
@@ -5229,6 +5229,81 @@
      "id": "intimacy-scenes:a0l9zyff",
      "path": "INTIMACY_PROFILES.draven.afterglow",
      "len": 2
+    }
+   ]
+  },
+  {
+   "key": "iriana-ambient",
+   "label": "Iriana · moments libres",
+   "group": "Iriana",
+   "hash": "48d2842dc85f8b52",
+   "scenes": 5,
+   "counts": {
+    "s": 52,
+    "t": 0,
+    "n": 25,
+    "a": 17
+   },
+   "collections": [
+    {
+     "id": "iriana-ambient:a16ev4ae",
+     "path": "IRIANA_AMBIENT_LINES",
+     "len": 4
+    }
+   ]
+  },
+  {
+   "key": "iriana-confidences",
+   "label": "Iriana · confidences",
+   "group": "Iriana",
+   "hash": "12f8091577cae0f7",
+   "scenes": 11,
+   "counts": {
+    "s": 80,
+    "t": 0,
+    "n": 20,
+    "a": 22
+   },
+   "collections": [
+    {
+     "id": "iriana-confidences:a0fm81ha",
+     "path": "IRIANA_KNOWLEDGE",
+     "len": 5
+    },
+    {
+     "id": "iriana-confidences:a0hrn677",
+     "path": "IRIANA_CONFIDENCES",
+     "len": 4
+    }
+   ]
+  },
+  {
+   "key": "iriana-routes",
+   "label": "Iriana · routes",
+   "group": "Iriana",
+   "hash": "3924d6a51e651b35",
+   "scenes": 19,
+   "counts": {
+    "s": 156,
+    "t": 0,
+    "n": 26,
+    "a": 18
+   },
+   "collections": [
+    {
+     "id": "iriana-routes:a0ijq5zs",
+     "path": "disclosure",
+     "len": 8
+    },
+    {
+     "id": "iriana-routes:a1xvglc2",
+     "path": "endingChoices",
+     "len": 3
+    },
+    {
+     "id": "iriana-routes:a1cbjipk",
+     "path": "IRIANA_ROUTES",
+     "len": 5
     }
    ]
   },
@@ -7722,10 +7797,10 @@
    "key": "route-contextual-choices",
    "label": "Route contextuels choix",
    "group": "Monde et systèmes",
-   "hash": "5e26e5503fc87c78",
+   "hash": "896e87e4d68b61b3",
    "scenes": 2,
    "counts": {
-    "s": 112,
+    "s": 94,
     "t": 1,
     "n": 0,
     "a": 0
@@ -7736,13 +7811,13 @@
    "key": "scene-closures",
    "label": "Scène clôtures",
    "group": "Monde et systèmes",
-   "hash": "1d06a60f77f5653e",
+   "hash": "883b8084920a35c8",
    "scenes": 1,
    "counts": {
-    "s": 414,
+    "s": 404,
     "t": 0,
     "n": 0,
-    "a": 196
+    "a": 191
    },
    "collections": [
     {
@@ -8301,31 +8376,6 @@
      "len": 2
     },
     {
-     "id": "scene-closures:a14dseal",
-     "path": "SCENE_CLOSURES.iriana-0",
-     "len": 2
-    },
-    {
-     "id": "scene-closures:a143sslm",
-     "path": "SCENE_CLOSURES.iriana-1",
-     "len": 2
-    },
-    {
-     "id": "scene-closures:a13tt6wn",
-     "path": "SCENE_CLOSURES.iriana-2",
-     "len": 2
-    },
-    {
-     "id": "scene-closures:a13jtl7o",
-     "path": "SCENE_CLOSURES.iriana-3",
-     "len": 2
-    },
-    {
-     "id": "scene-closures:a139tzip",
-     "path": "SCENE_CLOSURES.iriana-4",
-     "len": 2
-    },
-    {
      "id": "scene-closures:a03wbe8c",
      "path": "SCENE_CLOSURES.naiah-0",
      "len": 2
@@ -8731,19 +8781,19 @@
    "key": "social-scenes",
    "label": "Sociales scènes",
    "group": "Monde et systèmes",
-   "hash": "ab575128f7fcd662",
-   "scenes": 24,
+   "hash": "30dc3443ce862452",
+   "scenes": 23,
    "counts": {
-    "s": 378,
+    "s": 375,
     "t": 0,
-    "n": 189,
-    "a": 115
+    "n": 186,
+    "a": 111
    },
    "collections": [
     {
      "id": "social-scenes:a17ux6xe",
      "path": "SOCIAL_SCENES",
-     "len": 24
+     "len": 23
     }
    ]
   },
@@ -9035,10 +9085,10 @@
    "key": "world-data",
    "label": "Monde données",
    "group": "Monde et systèmes",
-   "hash": "c5236264a61bdfd6",
-   "scenes": 95,
+   "hash": "6d2be5c709e169a3",
+   "scenes": 96,
    "counts": {
-    "s": 262,
+    "s": 263,
     "t": 0,
     "n": 0,
     "a": 30
