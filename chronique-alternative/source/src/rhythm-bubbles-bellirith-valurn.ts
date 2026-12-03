@@ -14,12 +14,12 @@ const B = (text: string, intimateMood: string): DialogueLine => ({ speaker: "Bel
 const V = (text: string): DialogueLine => ({ speaker: "Valurn", text });
 
 const voice: DialogueLine[] = [
-  B("Pas sur le temps. Jamais sur le temps.", "teasing"),
-  V("Un, deux. Je compte pour trois."),
-  B("Tu me cherches au mauvais endroit. Exprès ?", "smug"),
-  V("Et là, je déplace le temps fort. Suivez."),
-  B("Encore. Garde ta mesure, j’aime la casser.", "sultry"),
-  V("Vous tenez. Je n’avais pas prévu ça."),
+  B("Attends, c’est à toi.", "teasing"),
+  V("Un, deux. Où en étais-je ?"),
+  B("Tu fais ça exprès ?", "smug"),
+  V("Maintenant. Vous y êtes ?"),
+  B("Reprends. J’avais la tête ailleurs.", "sultry"),
+  V("Ah, vous m’avez eu."),
 ];
 
 export const BELLIRITH_VALURN_RHYTHM_BUBBLES: RhythmCharacterBubbles = {

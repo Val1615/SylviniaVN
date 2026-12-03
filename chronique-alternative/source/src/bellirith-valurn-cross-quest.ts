@@ -1,7 +1,7 @@
 import type { CrossQuestProgress } from "./cross-quests";
 import { BV_ENDING_CHOICES, BV_FALLOUT_IDS, BV_Q6_CHOICES, bvBuildScene, type BVEnding, type BVQ6Tone, type BVRelation, type BVSceneContext, type BVSceneData, type BVStyle } from "./bellirith-valurn-scenes";
 import { bvHydrateNever, bvNeverStyleFlags, type BVNeverState } from "./bellirith-valurn-never-game";
-import type { BVDBranch, BVDStop } from "./bellirith-valurn-intimacy-d";
+import { isBVDVariant, type BVDBranch, type BVDStop, type BVDVariant } from "./bellirith-valurn-intimacy-d";
 
 /**
  * Quête croisée Bellirith / Valurn : état durable, déblocage, progression.
@@ -60,10 +60,14 @@ export type BVState = {
   ending?: BVEnding;
   intimacy?: BVIntimacyId;
   intimacyStatus?: "lived" | "stopped";
+  /** Voie D : préférence locale à cette nuit. */
+  dVariant?: BVDVariant;
   /** Voie D : cadence choisie au moment de reprendre la main (reprise directe au jeu de rythme). */
   dBranch?: BVDBranch;
   /** Voie D : jeu de rythme terminé ou passé ; une reprise repart à la retombée, jamais au jeu (pas de double lancement). */
   dRhythmDone?: boolean;
+  /** Jeu passé en faveur du texte : à la reprise, lire les séquences jouables, sans rouvrir le jeu. */
+  dRhythmSkipped?: boolean;
   /** Voie D interrompue : par « Arrêter ici », après « Une seconde », ou par le bouton d’interruption. */
   dStop?: BVDStop;
   q6Tone?: BVQ6Tone;
@@ -119,8 +123,10 @@ export function hydrateBV(progress: CrossQuestProgress): CrossQuestProgress {
       style: STYLES.has(source.style as BVStyle) ? source.style : never?.completed ? never.style : undefined,
       ending, intimacy,
       intimacyStatus: intimacy && (source.intimacyStatus === "lived" || source.intimacyStatus === "stopped") ? source.intimacyStatus : undefined,
+      ...(intimacy === "bv-d" && isBVDVariant(source.dVariant) ? { dVariant: source.dVariant } : {}),
       ...(intimacy === "bv-d" && D_BRANCHES.has(source.dBranch as BVDBranch) ? { dBranch: source.dBranch } : {}),
       ...(intimacy === "bv-d" && D_BRANCHES.has(source.dBranch as BVDBranch) && source.dRhythmDone === true ? { dRhythmDone: true } : {}),
+      ...(intimacy === "bv-d" && isBVDVariant(source.dVariant) && D_BRANCHES.has(source.dBranch as BVDBranch) && source.dRhythmDone === true && source.dRhythmSkipped === true ? { dRhythmSkipped: true } : {}),
       ...(intimacy === "bv-d" && source.intimacyStatus === "stopped" && D_STOPS.has(source.dStop as BVDStop) ? { dStop: source.dStop } : {}),
       q6Tone: q6Pick ? Q6_BY_CHOICE[q6Pick] : undefined,
       completed: stage >= BV_STAGE_TOTAL,
@@ -202,15 +208,22 @@ export function finishBVIntimacy(progress: CrossQuestProgress, completed: boolea
   return { ...progress, bv: { ...bv, intimacyStatus: completed ? "lived" : "stopped", ...dStop } };
 }
 
+/** Première sélection de la nouvelle mise en scène. Un ancien checkpoint sans variante est repris avant l’accord. */
+export function bvSaveDVariant(progress: CrossQuestProgress, variant: BVDVariant): CrossQuestProgress {
+  const bv = progress.bv;
+  if (bv?.intimacy !== "bv-d" || bv.intimacyStatus || bv.dVariant || !isBVDVariant(variant)) return progress;
+  return { ...progress, bv: { ...bv, dVariant: variant, dBranch: undefined, dRhythmDone: undefined, dRhythmSkipped: undefined } };
+}
+
 /**
  * Voie D : la cadence est choisie (reprise directe au jeu de rythme après « Reprendre plus tard »), puis le jeu
  * est terminé ou passé (reprise à la retombée). Idempotente, jamais en arrière, rien après la fin de la nuit.
  */
-export function bvSaveDProgress(progress: CrossQuestProgress, branch: BVDBranch, rhythmDone = false): CrossQuestProgress {
+export function bvSaveDProgress(progress: CrossQuestProgress, branch: BVDBranch, rhythmDone = false, rhythmSkipped = false): CrossQuestProgress {
   const bv = progress.bv;
-  if (bv?.intimacy !== "bv-d" || bv.intimacyStatus || !D_BRANCHES.has(branch)) return progress;
+  if (bv?.intimacy !== "bv-d" || bv.intimacyStatus || !bv.dVariant || !D_BRANCHES.has(branch) || (bv.dBranch && bv.dBranch !== branch)) return progress;
   if (bv.dBranch === branch && (bv.dRhythmDone || !rhythmDone)) return progress;
-  return { ...progress, bv: { ...bv, dBranch: bv.dBranch || branch, ...(rhythmDone || bv.dRhythmDone ? { dRhythmDone: true } : {}) } };
+  return { ...progress, bv: { ...bv, dBranch: bv.dBranch || branch, ...(rhythmDone ? { dRhythmDone: true, ...(rhythmSkipped ? { dRhythmSkipped: true } : {}) } : {}) } };
 }
 
 /** Voie D, trois états distincts : choisie (en attente), terminée, interrompue. */

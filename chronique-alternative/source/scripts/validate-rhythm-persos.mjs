@@ -387,7 +387,8 @@ try {
     const ui = await read("src/rhythm-intimacy-ui.tsx");
     assert.match(ui, /note\.sig === "b" \? "◆" : note\.sig === "v" \? "●"/, "signatures marquées par un pictogramme");
     const dUi = await read("src/bellirith-valurn-ui-d.tsx");
-    assert.match(dUi, /saveKey=\{`\$\{rhythmKit\.scene\.id\}:\$\{replay \? "souvenir" : "chronique"\}`\}/, "voie D : sauvegardes Chronique et Souvenir séparées");
+    assert.match(dUi, /const rhythmSaveKey = rhythmKit \? `\$\{rhythmKit\.scene\.id\}:\$\{replay \? "souvenir" : "chronique"\}`/, "voie D : sauvegardes Chronique et Souvenir séparées");
+    assert.match(dUi, /saveKey=\{rhythmSaveKey\}/);
     assert.ok(!/onRelation/.test(dUi), "voie D : aucun effet de relation par le score");
     assert.ok(!(await read("src/rhythm-bubbles-bellirith-valurn.ts")).includes("\u2014"), "voie D : pas de tiret cadratin");
   }

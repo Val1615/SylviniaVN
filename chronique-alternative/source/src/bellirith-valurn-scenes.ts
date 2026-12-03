@@ -531,26 +531,26 @@ function registerFor(ctx: BVSceneContext, who: "bellirith" | "valurn"): Register
  */
 function dMorningBellirith(ctx: BVSceneContext): DialogueLine[] {
   if (ctx.intimacyStatus === "lived") return [
-    B("Une chose, avant que tu demandes. Mon frère te dira que c’est moi qui ai perdu contenance la première. Il ment. Il a cessé de compter, et Valurn ne cesse jamais de compter.", "smirk"),
-    B("Moi, j’ai gardé la tête. J’ai seulement oublié de la garder droite. Nuance.", "seductive"),
+    B("S’il te dit que j’ai perdu contenance la première, il ment. Je lui ai demandé l’heure et il m’a donné le nombre de chaises.", "smirk"),
+    B("Tu veux que je te raconte le reste ? Pas ici. Elle a de bonnes oreilles, la parfumeuse.", "teasing"),
   ];
   if (ctx.intimacyStatus === "stopped") return [
-    B("Tu as dit stop, et nous avons arrêté. Je ne vais pas te raconter une nuit qui n’a pas eu lieu : elle s’est arrêtée là où tu l’as voulu.", "thoughtful"),
-    B("Avant ton « assez », quelqu’un avait déjà perdu contenance, et ce n’était pas moi. Mon frère prétendra le contraire. Mon frère prétend beaucoup de choses.", "smirk"),
+    B("Tu as voulu arrêter. On a arrêté. Tu ne m’as rien promis d’autre.", "thoughtful"),
+    B("Tiens, goûte ça. J’ai payé pour cette fichue boîte, je ne vais pas la manger toute seule.", "smirk"),
   ];
-  return [B("Tu as relevé notre mise, hier. La nuit n’a pas encore eu lieu ; elle attend que tu la choisisses, et moi aussi, ce qui ne m’arrive jamais.", "teasing")];
+  return [B("Tu voulais nous faire rester hier. La chaise est toujours là, si un jour tu veux reprendre la conversation.", "teasing")];
 }
 
 function dMorningValurn(ctx: BVSceneContext): DialogueLine[] {
   if (ctx.intimacyStatus === "lived") return [
-    V("Ma sœur vous a sans doute dit que j’ai perdu contenance le premier. Elle se trompe d’une seconde, et cette seconde était la sienne : je l’ai vue fermer les yeux avant moi.", "amused"),
-    V("Je tiens les comptes, c’est une maladie de famille, du côté que je préfère. Sur ce point, mes registres sont formels.", "charming"),
+    V("Ma sœur dit que j’ai perdu contenance ? Elle se trompe. Elle m’a demandé l’heure devant une pendule arrêtée.", "amused"),
+    V("Je vous offrirais bien un verre. D’eau, cette fois. J’ai mal à la tête rien qu’en y pensant.", "charming"),
   ];
   if (ctx.intimacyStatus === "stopped") return [
-    V("Vous avez dit « assez », et nous nous sommes arrêtés. Je le note ici, pour que personne, pas même ma sœur, ne raconte une autre fin.", "neutral"),
-    V("Quant à savoir qui avait perdu contenance avant votre « assez » : elle. Elle prétendra l’inverse. Elle prétend toujours l’inverse.", "amused"),
+    V("Vous avez voulu qu’on s’arrête. Je n’attends pas d’explication, {player}.", "neutral"),
+    V("Vous voulez quand même rester un moment ? Je comptais jouer, mais j’ai déjà mal à la tête.", "amused"),
   ];
-  return [V("Vous avez relevé notre mise. Rien n’est encore arrivé, et rien n’arrivera que vous n’ayez choisi.", "charming")];
+  return [V("Nous n’avons pas fini la conversation d’hier. Vous pouvez me dire que vous l’avez finie, vous. Je le comprendrai.", "charming")];
 }
 
 function morningBellirith(ctx: BVSceneContext): BVSceneData {

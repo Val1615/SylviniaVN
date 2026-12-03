@@ -981,7 +981,7 @@
    "key": "bellirith-valurn-cross-quest",
    "label": "Bellirith × Valurn · croisée quête",
    "group": "Bellirith × Valurn",
-   "hash": "1388d8517cd391ed",
+   "hash": "e200d88d8deb77ce",
    "scenes": 9,
    "counts": {
     "s": 30,
@@ -1065,24 +1065,34 @@
    "key": "bellirith-valurn-intimacy-d",
    "label": "Bellirith × Valurn · intimité d",
    "group": "Bellirith × Valurn",
-   "hash": "26c499c4ba3a57fa",
-   "scenes": 3,
+   "hash": "c27c9039f9eb89cc",
+   "scenes": 11,
    "counts": {
-    "s": 101,
-    "t": 3,
+    "s": 124,
+    "t": 0,
     "n": 0,
-    "a": 2
+    "a": 4
    },
    "collections": [
     {
-     "id": "bellirith-valurn-intimacy-d:a0y1f1dg",
-     "path": "OPENING_D",
-     "len": 12
+     "id": "bellirith-valurn-intimacy-d:a0ks08sn",
+     "path": "BV_D_APPROACH",
+     "len": 6
     },
     {
-     "id": "bellirith-valurn-intimacy-d:a0xig3iw",
-     "path": "POSITIONS_D",
-     "len": 8
+     "id": "bellirith-valurn-intimacy-d:a1ayn09z",
+     "path": "BV_D_DECLINE",
+     "len": 4
+    },
+    {
+     "id": "bellirith-valurn-intimacy-d:a0b45ggn",
+     "path": "REST",
+     "len": 3
+    },
+    {
+     "id": "bellirith-valurn-intimacy-d:a1cmnuve",
+     "path": "END",
+     "len": 4
     }
    ]
   },
@@ -1695,10 +1705,90 @@
    ]
   },
   {
+   "key": "bellirith-valurn-rhythm-abc",
+   "label": "Bellirith × Valurn · rhythm abc",
+   "group": "Bellirith × Valurn",
+   "hash": "178cb5dde04326f4",
+   "scenes": 4,
+   "counts": {
+    "s": 34,
+    "t": 0,
+    "n": 0,
+    "a": 13
+   },
+   "collections": [
+    {
+     "id": "bellirith-valurn-rhythm-abc:a1vpgsld",
+     "path": "PASSAGES.a",
+     "len": 1
+    },
+    {
+     "id": "bellirith-valurn-rhythm-abc:a1uvhzig",
+     "path": "PASSAGES.b",
+     "len": 1
+    },
+    {
+     "id": "bellirith-valurn-rhythm-abc:a1v5hl7f",
+     "path": "PASSAGES.c",
+     "len": 2
+    },
+    {
+     "id": "bellirith-valurn-rhythm-abc:a1u17kei",
+     "path": "MOTIFS.bellirith",
+     "len": 4
+    },
+    {
+     "id": "bellirith-valurn-rhythm-abc:a0m3qj07",
+     "path": "MOTIFS.valurn",
+     "len": 4
+    },
+    {
+     "id": "bellirith-valurn-rhythm-abc:a1b8n8ps",
+     "path": "BUBBLES.bellirith.teases",
+     "len": 2
+    },
+    {
+     "id": "bellirith-valurn-rhythm-abc:a0ltuliz",
+     "path": "BUBBLES.bellirith.endings.embrasement.lines",
+     "len": 1
+    },
+    {
+     "id": "bellirith-valurn-rhythm-abc:a1bczd2w",
+     "path": "BUBBLES.bellirith.endings.accord.lines",
+     "len": 1
+    },
+    {
+     "id": "bellirith-valurn-rhythm-abc:a0rw7x0j",
+     "path": "BUBBLES.bellirith.endings.tatonnement.lines",
+     "len": 1
+    },
+    {
+     "id": "bellirith-valurn-rhythm-abc:a1yrfttd",
+     "path": "BUBBLES.valurn.teases",
+     "len": 1
+    },
+    {
+     "id": "bellirith-valurn-rhythm-abc:a0doeolw",
+     "path": "BUBBLES.valurn.endings.embrasement.lines",
+     "len": 1
+    },
+    {
+     "id": "bellirith-valurn-rhythm-abc:a0x7bab1",
+     "path": "BUBBLES.valurn.endings.accord.lines",
+     "len": 1
+    },
+    {
+     "id": "bellirith-valurn-rhythm-abc:a1h2cdgs",
+     "path": "BUBBLES.valurn.endings.tatonnement.lines",
+     "len": 1
+    }
+   ]
+  },
+  {
    "key": "bellirith-valurn-scenes",
    "label": "Bellirith × Valurn · scènes",
    "group": "Bellirith × Valurn",
-   "hash": "eed1bb9d59b2f280",
+   "hash": "78a818e16aec4326",
    "scenes": 19,
    "counts": {
     "s": 450,
@@ -1712,10 +1802,10 @@
    "key": "bellirith-valurn-voie-d",
    "label": "Bellirith × Valurn · voie d",
    "group": "Bellirith × Valurn",
-   "hash": "17406dbb5d91bdc2",
+   "hash": "5f46aebc92afc9be",
    "scenes": 11,
    "counts": {
-    "s": 18,
+    "s": 20,
     "t": 3,
     "n": 0,
     "a": 0
@@ -7138,7 +7228,7 @@
    "key": "rhythm-bubbles-bellirith-valurn",
    "label": "Bellirith × Valurn · rhythm bubbles",
    "group": "Bellirith × Valurn",
-   "hash": "395002bcdb7fa499",
+   "hash": "8f8c83679d21a05c",
    "scenes": 2,
    "counts": {
     "s": 22,

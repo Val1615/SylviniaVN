@@ -5,12 +5,10 @@ import type { IntimacyMode, PlayerSex } from "./date-scenes";
  * Format des intimités de la quête croisée Bellirith / Valurn.
  *
  * Règle canonique absolue : Bellirith et Valurn sont demi-frère et demi-sœur.
- * Aucune scène ne les réunit dans un moment intime. La voie C enchaîne deux
- * moments privés séparés, l’un après l’autre, selon les règles du joueur.
+ * Aucun rapprochement intime direct entre eux. La voie C enchaîne deux
+ * moments privés séparés ; la voie D se déroule à trois, sans changer cette limite.
  *
- * Une scène = une voie et un corps. Chaque mode compte au moins douze
- * séquences, et chaque séquence explicite porte une position nommée
- * (contrôlée par le validateur pour la variété et la densité).
+ * Les limites et le découpage de chaque voie sont contrôlés par le validateur.
  */
 
 export type BVSpeaker = "B" | "V" | "P";

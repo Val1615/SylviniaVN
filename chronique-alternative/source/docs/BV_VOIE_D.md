@@ -1,7 +1,8 @@
 # Bellirith × Valurn · voie D « La troisième chaise reste » (v0.455)
 
-Seule voie où Bellirith, Valurn et vous restez ensemble. Demi-frère et demi-sœur : leurs gestes
-intimes vont vers vous, jamais l’un vers l’autre. Rien n’est transposé du Tome II.
+Seule voie où Bellirith, Valurn et vous restez ensemble. Aucun rapprochement intime direct
+entre Bellirith et Valurn. La Bible (§11.5, §11.7, §41, §52) fixe leurs voix et leur passif ;
+la soirée de l’Athanor (Tome II) guide les réparties, sans transposer les actes, les révélations ou les souvenirs d’Iriana.
 
 ## Déblocage (`src/bellirith-valurn-voie-d.ts`)
 
@@ -40,14 +41,16 @@ Simulation (80 parties par stratégie et par format, toutes réponses reconnues 
 
 ## Écriture
 
-- **Relance** (réponse du choix D) : Bellirith cite votre dernière provocation qui l’a fait boire, Valurn pose son verre
-  au lieu de la pirouette et réclame son compte en citant la vôtre (ou sa dernière question). Le vin explique pourquoi ce soir.
-- **Accord** (ouverture) : chacun dit qu’il reste ; « une seconde » arrête tout ; votre « oui ».
+- **Relance** : la dernière provocation réellement jouée revient dans l’échange. Les trois ont bu ; le verre confondu, la mauvaise addition et la réponse trop franche le montrent.
+- **Choix avant l’accord** : se rapprocher de la personne principale, des deux, ou en rester là. Le choix reste local à la scène.
+- **Accord** : chacun dit qu’il reste ; « une seconde » arrête tout.
+- **Homme** : Bellirith au centre dans les deux versions ; rapprochement réciproque joueur-Valurn dans la version bi seulement.
+- **Femme** : Valurn prend l’initiative auprès des deux ; rapprochement réciproque joueuse-Bellirith dans la version bi seulement.
 - **Vous perdez le fil** (séquences 1 à 3), puis **vous reprenez la main** : leur rendre la pareille, ralentir,
   « Une seconde » (tout s’arrête, vous décidez de reprendre ou d’en rester là), ou arrêter.
 - **Vous imposez votre cadence** (séquences 4 à 6, jouées au jeu de rythme en Explicite et Suggestif).
 - **Retombée** (7 et 8) : silence, souffles, répartie qui revient.
-- **Fondu au noir** : l’accord, puis trois lignes jusqu’à la retombée, sans choix ni jeu.
+- **Fondu au noir** : l’approche, le choix de rapprochement et l’accord, puis l’ellipse ; pas de choix de cadence ni de jeu.
 - **Interruption** : jamais racontée comme si elle avait continué (Journal « interrompue », lendemains adaptés).
 - **Lendemains** : interrogés séparément, chacun soutient que l’autre a perdu contenance le premier.
 - Brûlure de Valurn : une seule mention neutre, flanc gauche, sans origine.
@@ -56,11 +59,11 @@ Simulation (80 parties par stratégie et par format, toutes réponses reconnues 
 
 - Phases : prise en main (courte, votre cadence), croisement des cadences, retombée (tempo qui redescend avant l’appui final).
 - Signatures marquées par un pictogramme et une forme : ◆ Bellirith à contretemps (long, court, plein),
-  ● Valurn en pulsation régulière puis contre-pied (court, long). Fenêtres identiques pour toutes les notes ;
+  ● Valurn en pulsation régulière puis contre-pied (court, long). La phase centrale adapte l’ordre au personnage qui mène et ses répliques à la variante. Fenêtres identiques pour toutes les notes ;
   l’écart minimal entre deux coups reste au-dessus de deux fenêtres « Bien » à chaque difficulté.
 - Aucun piège, aucune pénalité de relation (le score ne remplace aucun choix). Un raté amène une pique ou une reprise douce.
 - Passer : la scène continue en narration. Interrompre : la nuit s’arrête. « Reprendre plus tard » : la nuit reste en attente
-  et reprend directement au jeu ; une fois le jeu fini ou passé, une reprise repart à la retombée (pas de double lancement).
+  et reprend directement au jeu ; après une partie finie, une reprise repart à la retombée ; après un passage en version écrite, elle reprend au premier temps écrit (pas de double lancement).
 - Sauvegardes séparées `…:chronique` et `…:souvenir`. Les souvenirs n’ont aucun effet.
 - Valurn n’a pas de banque de voix : il reste silencieux plutôt que d’emprunter une autre voix.
 
@@ -82,9 +85,15 @@ de l’image en voie D. Valurn n’entre pas dans `INTIMATE_SPRITE_MOODS` : ses 
 
 ## Sauvegardes
 
-`BVState` gagne `dBranch`, `dRhythmDone` et `dStop`, tous optionnels et refusés hors voie D à l’hydratation.
+`BVState` conserve `dVariant`, `dBranch`, `dRhythmDone`, `dRhythmSkipped` et `dStop`, optionnels et refusés hors voie D à l’hydratation.
 Trois états : voie choisie (en attente), terminée (`bv-intimacy:bv-d`), interrompue (`bv-d:interrompue`).
-Les anciennes sauvegardes se relisent telles quelles.
+Une ancienne sauvegarde D terminée garde son statut. Une ancienne nuit en attente sans variante repasse par le choix avant l’accord.
+
+## Voies A, B et C
+
+A garde Bellirith seule ; B garde Valurn seul, avec les PNG torse nu dans les séquences correspondantes.
+C conserve le passage de Bellirith à Valurn, au salon de musique, sans réunion des deux.
+Le rythme se joue avec le personnage présent et reste facultatif. En fondu au noir, aucun lancement.
 
 ## Tests
 

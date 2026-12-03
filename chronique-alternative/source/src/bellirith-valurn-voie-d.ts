@@ -114,19 +114,21 @@ export function bvDRelance(never: BVNeverState | undefined): DialogueLine[] {
   const toV = bvDProvocation(never, "valurn");
   const fromV = bvDRiposte(never, "valurn");
   return [
-    T("Personne ne bouge vers la porte. Bellirith fait tourner son verre d’eau entre deux doigts, comme s’il contenait encore du vin, et vous regarde par-dessus le bord."),
+    T("Bellirith attrape votre verre par erreur, goûte l’eau puis le repose trop près du bord. Vous le rattrapez. Elle rit avant même de s’excuser."),
     toB
-      ? B(`La partie est finie, et je n’ai pas oublié ta dernière flèche. « ${toB} » Tu l’as tirée en me regardant. J’ai bu. Tu me dois un tour.`, "seductive")
-      : B("La partie est finie, et je n’ai pas oublié tes flèches. Tu les tirais en me regardant. Tu me dois un tour.", "seductive"),
-    T("D’habitude, c’est l’instant où Valurn trouve une pirouette : une heure tardive, un rendez-vous fictif, une révérence qui ferme la porte avec élégance. Ce soir, il pose son verre sur le guéridon, bien à plat, et ne se lève pas."),
+      ? B(`Tu te rappelles ? « ${toB} » J’ai encore envie de te répondre.`, "seductive")
+      : B("Tu m’as bien eue tantôt. Ne fais pas cette tête : j’ai dit tantôt, pas tout le temps.", "seductive"),
+    V("Il restait un tour. Où est mon verre ?", "amused"),
+    P("Dans votre main."),
+    T("Valurn regarde sa main. Vous commencez à rire et renversez trois gouttes sur la table en vous resservant."),
     toV
-      ? V(`Si l’on solde les comptes, je réclame le mien. « ${toV} » Vous l’avez dit pour me faire boire, et vous avez réussi. Je n’aime pas rester créancier.`, "amused")
+      ? V(`Oui. Bon. Quand vous avez dit : « ${toV} », j’ai bu pour ne pas avoir à vous répondre.`, "amused")
       : fromV
-        ? V(`Si l’on solde les comptes, je réclame le mien. Je vous ai demandé : « ${fromV} » Vous ne m’avez pas répondu tout à fait. Je n’aime pas rester créancier.`, "amused")
-        : V("Si l’on solde les comptes, je réclame le mien. Vous m’avez fait boire plus souvent qu’à mon tour. Je n’aime pas rester créancier.", "amused"),
-    B("Il renchérit. Mon frère renchérit au lieu de fuir. Note l’heure, {player}, elle ne reviendra pas.", "smirk"),
-    T("Le vin n’explique pas tout. Il explique pourquoi c’est ce soir : la phrase qu’ils auraient gardée pour eux à jeun, ils la posent sur la table, et l’eau qu’ils viennent de boire leur laisse les yeux assez nets pour en mesurer le poids."),
-    P("Vous voulez encore jouer ? Alors c’est moi qui fixe la mise. Et vous allez devoir la tenir, tous les deux."),
-    V("Fixez. Nous écoutons. C’est rare, profitez-en.", "charming"),
+        ? V(`J’aurais dû vous laisser finir quand j’ai demandé : « ${fromV} » On ne faisait plus grand cas des règles, à la fin.`, "amused")
+        : V("J’ai bu pour ne pas avoir à vous répondre. Ça a plutôt bien marché jusqu’au dernier verre.", "amused"),
+    B("Tu avais déjà ce sourire avant le vin. Tu faisais juste plus d’efforts pour le cacher.", "smirk"),
+    V("Je ne vais pas me donner ce mal ce soir.", "charming"),
+    P("Alors restez. Tous les deux. Je vais chercher une chaise qui ne penche pas."),
+    B("Celle-là ne penche pas. Pose-la et viens, va.", "seductive"),
   ];
 }

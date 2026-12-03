@@ -39,7 +39,7 @@ function cuePositions(strokes: number, count: number, shift: number) {
   return Array.from({ length: count }, (_, i) => Math.max(1, Math.round(((i + shift) / count) * strokes)));
 }
 
-export function RhythmIntimacyGame({ scene, saveKey, music, volume, format, onMood, onVoice, onSection, onFinish, onSkip, onLeave, kit, relationNote }: {
+export function RhythmIntimacyGame({ scene, saveKey, music, volume, format, onMood, onVoice, onSection, onFinish, onSkip, onLeave, kit, relationNote, persistOnUnmount }: {
   scene: RhythmSceneText;
   /** Fiche personnage (lot 0) : partition tirée de la scène écrite, pièges, voix et palette. Absente : prototype de Hylee, inchangé. */
   kit?: RhythmKit;
@@ -57,6 +57,8 @@ export function RhythmIntimacyGame({ scene, saveKey, music, volume, format, onMo
   onFinish: (result: RhythmResult) => void;
   onSkip: () => void;
   onLeave: () => void;
+  /** Par défaut, fermer conserve la partie. Une vraie interruption peut refuser cette sauvegarde. */
+  persistOnUnmount?: () => boolean;
 }) {
   const [prefs, setPrefs] = useState<RhythmPrefs>(loadRhythmPrefs);
   const defs = kit?.sections || RHYTHM_SECTIONS;
@@ -142,7 +144,8 @@ export function RhythmIntimacyGame({ scene, saveKey, music, volume, format, onMo
 
   useEffect(() => () => {
     // Fermeture de la scène en pleine partie : l'état est conservé pour « Reprendre plus tard ».
-    if (phaseRef.current === "play" || phaseRef.current === "paused") { if (phaseRef.current === "play") stopClock(); persist(); }
+    if (phaseRef.current === "play") stopClock();
+    if ((phaseRef.current === "play" || phaseRef.current === "paused") && (persistOnUnmount?.() ?? true)) persist();
     duck(false);
     audioRef.current?.pause();
     sfxRef.current?.close();
@@ -872,12 +875,12 @@ export function RhythmIntimacyGame({ scene, saveKey, music, volume, format, onMo
     {(phase === "play" || phase === "countdown" || phase === "paused") && <>
       <div className="rythme-vignette" aria-hidden="true" />
       <div className="rythme-combo-voile" aria-hidden="true" />
-      <div className="rythme-couloir" aria-hidden="true">
+      <div className="rythme-couloir">
         <div className="rythme-entete">
           <span className="rythme-section">{sectionText.label}</span>
           <span className="rythme-cadence">{sectionText.cadence}</span>
         </div>
-        <div className="rythme-piste">
+        <div className="rythme-piste" aria-hidden="true">
           <div className="rythme-progres" style={{ height: `${progress * 100}%` }} />
           {visible.map((note) => {
             const head = Math.max(0, (note.time - t) / windows.approach);
@@ -900,7 +903,7 @@ export function RhythmIntimacyGame({ scene, saveKey, music, volume, format, onMo
           })}
           <div className="rythme-cible"><i />{hit && sinceHit < 0.6 && <b key={hit.id} className={`rythme-onde ${hit.perfect ? "parfait" : ""}`} />}{comboActive && comboEvent && <b key={`vague-${comboEvent.id}`} className="rythme-onde combo" />}</div>
         </div>
-        <div className="rythme-jauge" title="Plaisir"><b /><span>{Math.round(gauge)}</span>{[1, 2, 3].map((n) => <em key={n} className={n <= tiers ? "atteint" : ""} />)}</div>
+        <div className="rythme-jauge" title="Plaisir" aria-hidden="true"><b /><span>{Math.round(gauge)}</span>{[1, 2, 3].map((n) => <em key={n} className={n <= tiers ? "atteint" : ""} />)}</div>
         {resistance && resistance.total > 0 && <div className="rythme-resistance" title={labels.resistance} style={{ "--resistance": `${resistance.gauge}%` } as React.CSSProperties}><b /><span>{labels.resistance}</span></div>}
         {edgeNow && <div className={`rythme-silence-bandeau ${edgeNow.edge}`}>{edgeNow.edge === "bord" ? labels.bordBanner : labels.gel}</div>}
         {callNow && <div className="rythme-silence-bandeau appel">{labels.call}</div>}

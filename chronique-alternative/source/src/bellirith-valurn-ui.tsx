@@ -12,6 +12,10 @@ import {
 } from "./bellirith-valurn-never-game";
 import { bvIntimacyScene } from "./bellirith-valurn-intimacy";
 import { bvIntimateVisible, bvRenderChapters, bvRenderOpening } from "./bellirith-valurn-intimacy-kit";
+import { bvLegacyRhythm, bvLegacyValurnMood, type BVRhythmPassage } from "./bellirith-valurn-rhythm-abc";
+import { bvDValurnSpritePath } from "./bellirith-valurn-sprites-d";
+import { RhythmIntimacyGame } from "./rhythm-intimacy-ui";
+import { storeRhythmSave } from "./rhythm-intimacy-engine";
 import { ROMAINS } from "./ui/v2/common";
 import { SceneBacklog, SceneControls, useRollback, useSceneBacklog, useSceneShortcuts } from "./scene-controls";
 import { actingCharacterIds } from "./narrative-system";
@@ -257,22 +261,33 @@ export function BVNeverModal({ state, ctx, replay = false, background, format, o
 
 export const BV_MODE_LABELS: Record<IntimacyMode, string> = { tendre: "Tendre", suggestif: "Suggestif", explicite: "Explicite · sans coupure", ellipse: "Fondu au noir" };
 
-export function BVIntimacyModal({ id, mode, sex, replay = false, background, format, onStop, onFinish }: {
-  id: BVIntimacyId; mode: IntimacyMode; sex: PlayerSex; replay?: boolean; background: string; format: Format;
+type BVLegacyReadStep = "opening" | "chapters" | "done";
+type BVLegacyStep = BVLegacyReadStep | "rhythm" | "rhythm-paused";
+type BVLegacySnapshot = { step: BVLegacyReadStep; chapter: number; lineIndex: number };
+
+export function BVIntimacyModal({ id, mode, sex, replay = false, background, valurnBackground, format, music = true, volume = 0.7, onStop, onFinish }: {
+  id: BVIntimacyId; mode: IntimacyMode; sex: PlayerSex; replay?: boolean; background: string; valurnBackground?: string; format: Format;
+  music?: boolean; volume?: number;
   onStop: (chapter: number) => void; onFinish: () => void;
 }) {
   const scene = bvIntimacyScene(id.slice(3) as "a" | "b" | "c", sex);
   const opening = useMemo(() => bvRenderOpening(scene), [scene]);
   const chapters = useMemo(() => bvRenderChapters(scene, mode), [scene, mode]);
-  const [step, setStep] = useState<"opening" | "chapters" | "done">("opening");
+  const passages = useMemo(() => bvLegacyRhythm(scene, chapters, mode), [scene, chapters, mode]);
+  const played = useRef(new Set<number>());
+  const keepRhythmCheckpoint = useRef(true);
+  const [step, setStep] = useState<BVLegacyStep>("opening");
   const [chapter, setChapter] = useState(0);
   const [lineIndex, setLineIndex] = useState(0);
+  const [rhythmSection, setRhythmSection] = useState(0);
+  const kit = step === "rhythm" || step === "rhythm-paused" ? passages.find((entry) => entry.start === chapter) : undefined;
+  const saveKey = (passage: BVRhythmPassage) => `${passage.scene.id}:${replay ? "souvenir" : "chronique"}`;
   const lines = step === "opening" ? opening : step === "chapters" ? chapters[chapter] || [] : [];
   const line = lines[lineIndex];
   const sectionRef = useRef<HTMLElement>(null);
-  const rollback = useRollback<{ step: "opening" | "chapters" | "done"; chapter: number; lineIndex: number }>();
+  const rollback = useRollback<BVLegacySnapshot>();
   const lineKey = `${step}|${chapter}|${lineIndex}|${line?.speaker}|${line?.text}`;
-  const { backlog, backlogOpen, setBacklogOpen, backlogRef, rewind } = useSceneBacklog(`${id}:${mode}:${replay ? "r" : "l"}`, lineKey, line, step !== "done", format, ["bellirith", "valurn"]);
+  const { backlog, backlogOpen, setBacklogOpen, backlogRef, rewind } = useSceneBacklog(`${id}:${mode}:${replay ? "r" : "l"}`, lineKey, line, step === "opening" || step === "chapters", format, ["bellirith", "valurn"]);
   function back() {
     const previous = rollback.pop();
     if (!previous) return;
@@ -280,35 +295,71 @@ export function BVIntimacyModal({ id, mode, sex, replay = false, background, for
     setStep(previous.step); setChapter(previous.chapter); setLineIndex(previous.lineIndex);
   }
   useSceneShortcuts(sectionRef, { backlogOpen, openBacklog: () => setBacklogOpen(true), canBack: rollback.canBack, onBack: back });
+  function enterChapter(next: number) {
+    setChapter(next);
+    setLineIndex(0);
+    if (passages.some((entry) => entry.start === next) && !played.current.has(next)) {
+      rollback.clear();
+      keepRhythmCheckpoint.current = true;
+      setRhythmSection(0);
+      setStep("rhythm");
+      return;
+    }
+    setStep("chapters");
+  }
   function advance() {
-    if (step === "done") return;
+    if (step !== "opening" && step !== "chapters") return;
     rollback.record({ step, chapter, lineIndex });
     if (lineIndex < lines.length - 1) { setLineIndex(lineIndex + 1); return; }
-    if (step === "opening") { setStep("chapters"); setChapter(0); setLineIndex(0); return; }
-    if (step === "chapters" && chapter < chapters.length - 1) { setChapter(chapter + 1); setLineIndex(0); return; }
+    if (step === "opening") { enterChapter(0); return; }
+    if (chapter < chapters.length - 1) { enterChapter(chapter + 1); return; }
     setStep("done");
   }
-  // Qui est présent : jamais Bellirith et Valurn ensemble dans un moment intime.
-  const present: ("bellirith" | "valurn")[] = step === "opening"
+  function leaveRhythm(passage: BVRhythmPassage, completed: boolean) {
+    played.current.add(passage.start);
+    keepRhythmCheckpoint.current = false;
+    storeRhythmSave(undefined, saveKey(passage));
+    setLineIndex(0);
+    setChapter(completed ? passage.returnChapter : passage.start);
+    setStep("chapters");
+  }
+  const visualChapter = kit?.scene.sections[rhythmSection]?.chapter ?? chapter;
+  function interrupt() {
+    if (step === "done") { onFinish(); return; }
+    keepRhythmCheckpoint.current = false;
+    for (const passage of passages) storeRhythmSave(undefined, saveKey(passage));
+    onStop(step === "opening" ? -1 : visualChapter);
+  }
+  // Deux partenaires dans le prélude public de C, mais chacun a ensuite sa
+  // propre pièce, son image et son jeu. Aucun sprite dans la galerie ou au réveil.
+  const present: ("bellirith" | "valurn")[] = kit ? [kit.character] : step === "opening"
     ? scene.voie === "a" ? ["bellirith"] : scene.voie === "b" ? ["valurn"] : ["bellirith", "valurn"]
-    : scene.voie === "a" ? ["bellirith"] : scene.voie === "b" ? ["valurn"] : chapter < 6 ? ["bellirith"] : chapter === 6 ? [] : ["valurn"];
+    : scene.voie === "a" ? ["bellirith"] : scene.voie === "b" ? ["valurn"] : chapter < 6 ? ["bellirith"] : chapter === 6 || chapter >= 11 ? [] : ["valurn"];
   const sprite = (who: "bellirith" | "valurn", index: number) => {
-    const nude = who === "bellirith" && step === "chapters" && bvIntimateVisible(scene, mode, chapter);
-    // Valurn n’a pas de sprites intimes : en explicite, après le dévoilement, il n’est pas représenté.
-    if (who === "valurn" && mode === "explicite" && step === "chapters" && chapter >= scene.revealChapter) return null;
-    const src = nude ? intimateSpritePath("bellirith", scene.bellirithMoods[chapter]) : spritePath(who, who === "bellirith" ? "seductive" : "charming", who === "bellirith" ? "seductive" : "charming");
-    const speaking = Boolean(line && actingCharacterIds(line, present).includes(who));
-    return <div key={who} className={`group-intimacy-sprite ${index === 0 ? "first" : "second"} ${speaking ? "active" : "quiet"}`} data-character={who}><img data-sprite-channel={nude ? "intimate" : "standard"} data-bv-sprite={who} src={src} alt="" /></div>;
+    const showIntimate = step === "chapters" || step === "rhythm" || step === "rhythm-paused";
+    const nude = showIntimate && who === "bellirith" && bvIntimateVisible(scene, mode, visualChapter);
+    const valurnMood = showIntimate && who === "valurn" ? bvLegacyValurnMood(scene, mode, visualChapter) : undefined;
+    const fallback = who === "bellirith" ? "seductive" : "charming";
+    const src = nude ? intimateSpritePath("bellirith", scene.bellirithMoods[visualChapter]) : valurnMood ? bvDValurnSpritePath(valurnMood) : spritePath(who, fallback, fallback);
+    const speaking = kit?.character === who || Boolean(line && actingCharacterIds(line, present).includes(who));
+    return <div key={who} className={`group-intimacy-sprite ${present.length === 1 ? "solo" : index === 0 ? "first" : "second"} ${speaking ? "active" : "quiet"}`} data-character={who}><img data-sprite-channel={nude ? "intimate" : valurnMood ? "torse-nu" : "standard"} data-bv-sprite={who} src={src} alt="" /></div>;
   };
+  const backdrop = scene.voie === "c" && step !== "opening" && visualChapter >= 7 && visualChapter < 11 ? valurnBackground || background : background;
   const sequenceLabel = step === "chapters" ? `Séquence ${chapter + 1} / ${chapters.length} · ` : step === "opening" ? "Prélude · " : "";
-  return <section ref={sectionRef} className="interactive-intimacy group-interactive-intimacy bn-intimacy bv-intimacy v2-scene v2-scene-intime" data-bv-intimacy={scene.id} style={{ backgroundImage: `linear-gradient(180deg, rgba(5,6,12,.16), rgba(5,6,12,.84)), url(${background})` }}>
+  return <section ref={sectionRef} className={`interactive-intimacy group-interactive-intimacy bn-intimacy bv-intimacy v2-scene v2-scene-intime ${step === "rhythm" ? "rythme-en-cours" : ""} ${step === "rhythm" && kit?.scene.suggestive ? "rythme-suggestif" : ""}`} data-bv-intimacy={scene.id} data-bv-step={step} data-bv-chapter={chapter} style={{ backgroundImage: `linear-gradient(180deg, rgba(5,6,12,.16), rgba(5,6,12,.84)), url(${backdrop})` }}>
     <div className="scene-top intimacy-top">
       <div className="scene-titre"><p className="eyebrow">{replay ? "Souvenir intime · aucun gain" : `Bellirith & Valurn · ${BV_MODE_LABELS[mode]}`}</p><h2>{scene.title}</h2></div>
-      <div className="scene-outils"><SceneControls canBack={rollback.canBack} onBack={back} historyCount={backlog.length} onHistory={() => setBacklogOpen(true)} /><button type="button" className="scene-outil passer" onClick={() => step === "done" ? onFinish() : onStop(step === "opening" ? -1 : chapter)}>{replay ? "Quitter le souvenir" : "Interrompre ici"}</button></div>
+      <div className="scene-outils"><SceneControls canBack={rollback.canBack} onBack={back} historyCount={backlog.length} onHistory={() => setBacklogOpen(true)} /><button type="button" className="scene-outil passer" onClick={interrupt}>{replay ? "Quitter le souvenir" : "Interrompre ici"}</button></div>
     </div>
-    <div className="group-intimacy-sprites" aria-hidden="true">{present.map((who, index) => sprite(who, index))}</div>
+    <div className="group-intimacy-sprites" style={present.length === 1 ? { gridTemplateColumns: "1fr" } : undefined} aria-hidden="true">{present.map((who, index) => sprite(who, index))}</div>
     <div className="dialogue-gradient" />
-    {step !== "done" && line && <button className={`dialogue-box intimacy-dialogue ${line.speaker === "Narration" ? "narration" : ""}`} style={{ "--c": line.speaker === "Bellirith" ? "#d9475f" : line.speaker === "Valurn" ? "#c9a46b" : "var(--or)" } as CSSProperties} onClick={advance}>
+    {step === "rhythm" && kit && <RhythmIntimacyGame key={kit.scene.id} kit={kit} scene={kit.scene} saveKey={saveKey(kit)} music={music} volume={volume} format={format}
+      persistOnUnmount={() => keepRhythmCheckpoint.current} onSection={setRhythmSection} onFinish={() => leaveRhythm(kit, true)} onSkip={() => leaveRhythm(kit, false)} onLeave={() => setStep("rhythm-paused")} />}
+    {step === "rhythm-paused" && kit && <div className="intimacy-complete"><p className="eyebrow">Jeu de rythme en pause</p><h3>{kit.scene.title}</h3>
+      <button type="button" className="btn principal primary-action" onClick={() => setStep("rhythm")}>Reprendre le jeu</button>
+      <button type="button" className="btn discret" onClick={() => leaveRhythm(kit, false)}>Lire la version écrite</button>
+    </div>}
+    {(step === "opening" || step === "chapters") && line && <button className={`dialogue-box intimacy-dialogue ${line.speaker === "Narration" ? "narration" : ""}`} style={{ "--c": line.speaker === "Bellirith" ? "#d9475f" : line.speaker === "Valurn" ? "#c9a46b" : "var(--or)" } as CSSProperties} onClick={advance}>
       <span className="speaker">{format(line.speaker)}</span>
       <p key={`${step}-${chapter}-${lineIndex}`}>{format(line.text)}</p>
       <small>{sequenceLabel}{lineIndex + 1} / {lines.length}<span className="suite-txt"> · Cliquer pour continuer</span></small><i className="dialogue-suite" aria-hidden="true">▼</i>

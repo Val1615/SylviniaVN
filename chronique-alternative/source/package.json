@@ -37,7 +37,7 @@
     "test:intimate-vocabulary": "node scripts/validate-intimate-vocabulary.mjs",
     "audit:intimate-vocabulary": "node scripts/validate-intimate-vocabulary.mjs --report",
     "test:valurn": "node scripts/validate-valurn-refactor.mjs",
-    "test:bv-cross": "node scripts/validate-bellirith-valurn-cross.mjs",
+    "test:bv-cross": "node scripts/validate-bellirith-valurn-cross.mjs && node scripts/validate-bellirith-valurn-rhythm-abc.mjs",
     "test:calendar": "node scripts/validate-calendar.mjs",
     "test:an-cross": "node scripts/validate-an-cross.mjs",
     "test:rhythm": "node scripts/validate-rhythm-intimacy.mjs && node scripts/validate-rhythm-persos.mjs"
