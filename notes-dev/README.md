@@ -4,6 +4,7 @@
 
 | Je cherche… | Point d’entrée |
 |---|---|
+| Réveiller l’autre agent par une passation | [Boîtes d’entrée et consigne d’activation](relais-agents.md) |
 | Qui est qui | [Présentation de Sésha](presentation-sesha.md) (anciennement Grok) |
 | La Bible, les tomes, les fiches et les références visuelles | [Ressources de lore et de création](RESSOURCES.md) |
 | Les outils, les sources et les commandes de vérification | [Outils, code et vérifications](OUTILS.md) |
