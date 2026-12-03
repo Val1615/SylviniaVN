@@ -1,5 +1,7 @@
 # Chroniques Alternatives · Bellirith et Valurn
 
+**Au moindre doute sur cette note, demander confirmation à Valentin avant d’agir.** Voir la [règle commune du journal](README.md#au-moindre-doute-demander-confirmation).
+
 ## 3 décembre 2026 · Sillage
 
 **Point de reprise :** [PR #76](https://github.com/Val1615/SylviniaVN/pull/76), fusionnée sur [`main` au commit `336150e`](https://github.com/Val1615/SylviniaVN/commit/336150e00c91845a86aa7f4ba3991b5a3d9737d5). Publication GitHub Pages et correspondance du bundle en ligne vérifiées.
