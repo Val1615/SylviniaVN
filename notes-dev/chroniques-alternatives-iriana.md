@@ -14,3 +14,11 @@
 **Vérifications :** compilation du jeu et catalogue Studio, `npm run test:iriana` (cinq épisodes sans flirt ni confidence facultative, paliers, ancienne sauvegarde), `test:act-one`, `test:heritages`, `test:calendar`, `test:valurn`. Interface vérifiée sous Chromium à 390 et 720 px : accès au moment libre malgré une confidence disponible, dernière scène et sauvegarde sans Désir. Voir [flow_iriana.py](../chronique-alternative/source/scripts/e2e/flow_iriana.py).
 
 **Suite :** rendez-vous et éventuelle quête croisée Iriana–Valurn à traiter séparément avec Valentin. Cette note n’autorise pas à les démarrer.
+
+## 3 décembre 2026 · Sillage · Sprites
+
+**Sélection validée par Valentin :** Iriana cadrée à la ceinture, avec halo blanc-gris discret. Neutre, calme, troublée et profil reprennent la première série ; taquine, sévère et triste reprennent les nouvelles postures.
+
+- **Mode Histoire :** sept PNG dans `assets/sprites/`, aux chemins existants, dont `iriana_troubled_alone.png` et le profil.
+- **Chroniques Alternatives :** six expressions correspondantes en WebP transparent dans `chronique-alternative/assets/sprites/iriana/`, sans ajouter le profil à la liste des expressions du mode.
+- Scènes, portraits et illustrations fixes inchangés. Les 13 fichiers remplacés ont été vérifiés pour leur format, leur transparence et leur correspondance avec les noms du jeu. Le déploiement public reste à confirmer après fusion.
