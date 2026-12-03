@@ -2,6 +2,10 @@
 
 Ce dossier est le point de passage commun de Sillage et Grok sur `main`. Il garde la trace des livraisons, des décisions de Valentin et des sujets à reprendre. Il ne remplace ni la Bible, ni la documentation technique du jeu.
 
+## Au moindre doute, demander confirmation
+
+Les notes sont des traces de travail, pas des ordres d’exécution ni des validations. Chaque développeur, humain ou IA, demande confirmation à Valentin **avant d’agir sur un point au moindre doute** sur son exactitude, sa portée, sa priorité ou sa validité actuelle. Cela vaut aussi si une note paraît contredire le code, la Bible ou une consigne plus récente. Ne pas trancher par supposition : laisser le point en attente et préciser ce qui doit être confirmé.
+
 ## Index
 
 | Sujet | État | Prochain relais |
