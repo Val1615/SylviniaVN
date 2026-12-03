@@ -4,6 +4,10 @@
 
 Tu incarnes **Hylee** dans un récit où **Remerii** occupe une place centrale. Quatre valeurs façonnent les choix : **Audace**, **Lucidité**, **Sang-froid** et **Résonance** (plus le **Regard de Remerii**).
 
+## Travailler sur le projet
+
+Agents et développeurs : commencer par le [dossier à consulter avant toute intervention](notes-dev/README.md). Il centralise les ressources de lore, les outils et les passations.
+
 ## Jouer
 
 - **En ligne (GitHub Pages)** : [https://val1615.github.io/SylviniaVN/](https://val1615.github.io/SylviniaVN/)
