@@ -142,6 +142,39 @@ try {
   assert.equal(api.game.knowledge.includes(LORE), false);
   console.log("OK · quatre paliers exacts, flirt facultatif avec gain de Désir, aucun spoiler des confidences");
   
+  const authored = (scene) => [...scene.intro, ...scene.choices.flatMap(c => c.response)].map(l => l.text).join("\n");
+  assert.ok(scenes.slice(0, 4).every(s => s.intro.length >= 11 && s.choices.every(c => s.intro.length + c.response.length >= 20)), "Chaque acte a plusieurs temps avant le choix");
+  assert.ok(scenes.slice(0, 4).every(s => !authored(s).includes("scellé mon âme")));
+  const flagsFrom = (scene, index) => scene.choices[index].effects.flags;
+  const workshop = routes.irianaRouteVariant(scenes[1], flagsFrom(scenes[0], 1));
+  assert.match(authored(workshop), /avant même qu’Iriana ait à le demander/);
+  const proof = routes.irianaRouteVariant(scenes[2], flagsFrom(scenes[1], 0));
+  const witness = routes.irianaRouteVariant(scenes[2], flagsFrom(scenes[1], 1));
+  const dated = routes.irianaRouteVariant(scenes[2], flagsFrom(scenes[1], 2));
+  assert.match(authored(proof), /les deux pointes rentrent au même endroit/);
+  assert.match(authored(witness), /ce qu’Alamma exigeait de la pièce/);
+  assert.match(authored(dated), /réduit la recherche à deux jours/);
+  const publicScene = routes.irianaRouteVariant(scenes[3], [...flagsFrom(scenes[1], 0), ...flagsFrom(scenes[2], 0)]);
+  assert.match(authored(publicScene), /Vous posez l’essai de l’atelier/);
+  assert.ok(publicScene.choices.every(c => c.response.some(l => l.text.includes("contresigne"))));
+  assert.ok(!authored(publicScene).includes("{{"));
+  const v1Flags = ["iriana-inventory-owner-first", "iriana-hearing-mark", "iriana-hearing-receipt"];
+  for (const scene of scenes.slice(1)) {
+    const old = fresh();
+    old.flags.push(...v1Flags);
+    old.history.push(...scenes.slice(0, scene.stage).map(s => s.id));
+    Object.assign(old.relationships.iriana, { stage: scene.stage, trust: 45, affection: 45 });
+    init(place(page.hydrateGame(old), scene));
+    assert.equal(page.sceneFor("iriana", scene.stage, api.game.history)?.id, scene.id);
+    const lines = play(scene.id, c => !c.effects.desire);
+    assert.ok(!lines.includes("{{"), scene.id);
+    assert.match(lines, /sceau|empreinte/, scene.id);
+    assert.equal(api.game.knowledge.includes(LORE), scene.stage === 4);
+    assert.equal(api.game.relationships.iriana.desire, 0);
+  }
+  assert.deepEqual(scenes[4].intro.filter(l => l.cast).map(l => l.cast), [["iriana", "valurn"], ["iriana"]]);
+  console.log("OK · trois pistes de preuve, raccords jouables aux quatre points de reprise du fil V1, secret préservé");
+
   const legacy = { ...fresh(), version: 18 };
   legacy.history.push("iriana-0","iriana-1","iriana-2","iriana-3","iriana-4");
   Object.assign(legacy.relationships.iriana, { stage: 5, affection: 48, trust: 49, desire: 16 });

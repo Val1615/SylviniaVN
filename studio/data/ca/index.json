@@ -5281,24 +5281,54 @@
    "key": "iriana-routes",
    "label": "Iriana · routes",
    "group": "Iriana",
-   "hash": "3924d6a51e651b35",
-   "scenes": 19,
+   "hash": "9a1cc578446cad4c",
+   "scenes": 25,
    "counts": {
-    "s": 156,
+    "s": 247,
     "t": 0,
     "n": 26,
-    "a": 18
+    "a": 24
    },
    "collections": [
     {
-     "id": "iriana-routes:a0ijq5zs",
-     "path": "disclosure",
-     "len": 8
+     "id": "iriana-routes:a1y724vz",
+     "path": "inventory",
+     "len": 24
     },
     {
-     "id": "iriana-routes:a1xvglc2",
-     "path": "endingChoices",
+     "id": "iriana-routes:a1n7nqbw",
+     "path": "workshop",
+     "len": 21
+    },
+    {
+     "id": "iriana-routes:a0czq974",
+     "path": "drawer",
+     "len": 21
+    },
+    {
+     "id": "iriana-routes:a1pch1rv",
+     "path": "hearing",
+     "len": 11
+    },
+    {
+     "id": "iriana-routes:a0ts1dhy",
+     "path": "ending",
+     "len": 14
+    },
+    {
+     "id": "iriana-routes:a0b2xptn",
+     "path": "after0",
      "len": 3
+    },
+    {
+     "id": "iriana-routes:a0asy44o",
+     "path": "after1",
+     "len": 5
+    },
+    {
+     "id": "iriana-routes:a0bcxbim",
+     "path": "after3",
+     "len": 10
     },
     {
      "id": "iriana-routes:a1cbjipk",

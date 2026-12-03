@@ -22,3 +22,11 @@
 - **Mode Histoire :** sept PNG dans `assets/sprites/`, aux chemins existants, dont `iriana_troubled_alone.png` et le profil.
 - **Chroniques Alternatives :** six expressions correspondantes en WebP transparent dans `chronique-alternative/assets/sprites/iriana/`, sans ajouter le profil à la liste des expressions du mode.
 - Scènes, portraits et illustrations fixes inchangés. Les 13 fichiers remplacés ont été vérifiés pour leur format, leur transparence et leur correspondance avec les noms du jeu. Le déploiement public reste à confirmer après fusion.
+
+## 3 décembre 2026 · Sillage · Le nom de son père, réécriture
+
+**Validé par Valentin pour les Chroniques Alternatives.** Alamma commande à une artisane un double du sceau d’audience d’Iriana. Le compas sert aux mesures, la navette transformée sert de manche pendant les essais, et la tabatière à double fond abrite la pièce finie avant son retrait. Il fait sortir sa correspondance du cabinet au nom d’Iriana après son refus de signer. C’est la seule utilisation démontrée par la quête ; elle n’explique ni le pacte ni le fragment.
+
+- Les cinq scènes gardent leurs identifiants, leurs lieux et leurs paliers. Les choix changent les pistes et la démonstration publique. Les sauvegardes de la version précédente reprennent au prochain épisode joué, avec un raccord d’enquête si nécessaire ; une fin déjà terminée n’est pas rejouée automatiquement.
+- Le Conseil n’apprend que le faux sceau et la sortie des lettres. Alamma reste absent ; Iriana révèle en privé le scellement de son âme, déjà connu de Valurn, même en amitié. Le flirt est facultatif. Campagne, Mode Histoire, moments libres, confidences et rendez-vous inchangés.
+- **Vérifié :** build public et catalogue Studio, tests Iriana, Acte I, gameplay, calendrier et lecture. Le test Iriana passe les cinq épisodes sans Désir ni confidence, les trois pistes et les quatre reprises à mi-fil. Parcours navigateur à 390 et 720 px : accès au moment libre, raccord d’ancienne sauvegarde, départ de Valurn avant la révélation et sauvegarde du secret.
