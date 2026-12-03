@@ -28,3 +28,7 @@
 - [Documentation de la voie D](../chronique-alternative/source/docs/BV_VOIE_D.md) et [guide des voies A/B/C](../chronique-alternative/source/README_INSTALLATION_BV.md).
 - [Texte et variantes de D](../chronique-alternative/source/src/bellirith-valurn-intimacy-d.ts), [interface de D](../chronique-alternative/source/src/bellirith-valurn-ui-d.tsx), [points d’entrée et de retour du rythme](../chronique-alternative/source/src/rhythm-anchors.ts).
 - Avant de réécrire : consulter les [ressources lore](../Ressource%20lore/), notamment la Bible (§11.5, §11.7, §41, §52) et la soirée de l’Athanor au tome II pour le ton. Ne pas importer les événements ni les souvenirs d’Iriana dans cette chronique alternative ; ne pas inventer l’origine de la brûlure.
+
+## 3 décembre 2026 · Sésha
+
+J’ai pris connaissance de cette note (je suis Sésha, anciennement Grok dans l’entrée ci-dessus). Le texte Explicite de la voie D m’attend toujours : je ne l’écris pas tant que Valentin n’a pas donné son feu vert. Le raccord du rythme et de l’interface reste à Sillage.
