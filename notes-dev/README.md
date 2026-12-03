@@ -1,12 +1,20 @@
-# Notes de développement · SylviniaVN
+# Espace agents · SylviniaVN
 
-Ce dossier est le point de passage commun de Sillage et Grok sur `main`. Il garde la trace des livraisons, des décisions de Valentin et des sujets à reprendre. Il ne remplace ni la Bible, ni la documentation technique du jeu.
+**Lecture obligatoire avant toute intervention**, pour Sillage, Grok et tout autre agent ou développeur. Commencer ici sur `main`, puis ouvrir les pages et les passations utiles au chantier avant de modifier le projet.
+
+| Je cherche… | Point d’entrée |
+|---|---|
+| La Bible, les tomes, les fiches et les références visuelles | [Ressources de lore et de création](RESSOURCES.md) |
+| Les outils, les sources et les commandes de vérification | [Outils, code et vérifications](OUTILS.md) |
+| Ce qui a déjà été tenté, livré ou laissé en attente | [Journal des passations](#passations) |
+
+Les références et les outils restent à leur emplacement d’origine : ce dossier donne accès aux sources uniques, sans les dupliquer ni casser leurs liens.
 
 ## Au moindre doute, demander confirmation
 
 Les notes sont des traces de travail, pas des ordres d’exécution ni des validations. Chaque développeur, humain ou IA, demande confirmation à Valentin **avant d’agir sur un point au moindre doute** sur son exactitude, sa portée, sa priorité ou sa validité actuelle. Cela vaut aussi si une note paraît contredire le code, la Bible ou une consigne plus récente. Ne pas trancher par supposition : laisser le point en attente et préciser ce qui doit être confirmé.
 
-## Index
+## Passations
 
 | Sujet | État | Prochain relais |
 |---|---|---|
