@@ -9,6 +9,7 @@ import { BV_D_RHYTHM_VALURN, bvDValurnSpritePath, isBVDValurnMood } from "./bell
 import { storeRhythmSave } from "./rhythm-intimacy-engine";
 import { RhythmIntimacyGame, type RhythmResult } from "./rhythm-intimacy-ui";
 import { buildRhythmKit, rhythmAnchorFor, BV_D_RHYTHM_ROUTE, type RhythmKit } from "./rhythm-anchors";
+import { bvDActLabel, type BVDActor } from "./bellirith-valurn-rhythm-d";
 import { ROMAINS } from "./ui/v2/common";
 import { SceneBacklog, SceneControls, useRollback, useSceneBacklog, useSceneShortcuts } from "./scene-controls";
 import { actingCharacterIds } from "./narrative-system";
@@ -21,8 +22,9 @@ const MODE_LABELS: Record<IntimacyMode, string> = { tendre: "Tendre", suggestif:
 const BELLIRITH_INTIMATE = INTIMATE_SPRITE_MOODS.bellirith as readonly string[];
 
 /**
- * Voie D « La troisième chaise reste ». Seule scène où Bellirith et Valurn restent tous deux présents :
- * sans rapprochement intime direct entre Bellirith et Valurn. Le joueur reprend la main par un choix
+ * Voie D « La troisième chaise reste ». Seule scène où Bellirith et Valurn restent tous deux présents. En
+ * Explicite, ils ont aussi des rapports entre eux (consigne de Valentin, 7 décembre 2026), et pendant le jeu
+ * de rythme leurs sprites jouent l’acte en cours (qui fait quoi à qui). Le joueur reprend la main par un choix
  * (leur rendre la pareille, ralentir, « Une seconde », arrêter), puis le jeu de rythme couvre les séquences
  * où vous imposez votre cadence. Valurn reste habillé à l’approche puis passe torse nu au dévoilement ;
  * les deux personnages restent visibles ensemble tout au long de la voie D.
@@ -173,14 +175,19 @@ export function BVDIntimacyModal({ mode, sex, replay = false, background, format
   const revealed = shown && visualChapter >= scene.revealChapter && mode !== "ellipse";
   const bellirithNude = revealed && mode === "explicite";
   const valurnTorse = revealed && (mode === "explicite" || mode === "suggestif");
-  const valurnMood = step === "rhythm" ? BV_D_RHYTHM_VALURN[Math.min(BV_D_RHYTHM_VALURN.length - 1, rhythmSection)] : bvDValurnMoods(scene, mode)[visualChapter];
+  // Explicite : l’acte de la phase en cours (qui fait quoi à qui) règle la mise en scène des deux sprites.
+  const act = step === "rhythm" ? rhythmKit?.bvActs?.[Math.min(rhythmKit.bvActs.length - 1, rhythmSection)] : undefined;
+  const valurnMood = act ? act.valurnMood : step === "rhythm" ? BV_D_RHYTHM_VALURN[Math.min(BV_D_RHYTHM_VALURN.length - 1, rhythmSection)] : bvDValurnMoods(scene, mode)[visualChapter];
+  const roleOf = (who: BVDActor) => !act ? undefined : act.agent === who ? "agent" : act.cible === who ? "cible" : act.second && (act.second.agent === who || act.second.cible === who) ? "second" : "attente";
+  const staging = act ? (act.agent !== "joueur" && act.cible !== "joueur" ? "entre-eux" : act.agent !== "joueur" ? "vers-vous" : "par-vous") : undefined;
   const sprite = (who: "bellirith" | "valurn", index: number) => {
-    const speaking = step === "rhythm" ? rhythmActors.includes(who) : Boolean(line && actingCharacterIds(line, ["bellirith", "valurn"]).includes(who));
+    const role = roleOf(who);
+    const speaking = role ? role !== "attente" : step === "rhythm" ? rhythmActors.includes(who) : Boolean(line && actingCharacterIds(line, ["bellirith", "valurn"]).includes(who));
     let src: string; let channel: string;
-    if (who === "bellirith" && bellirithNude) { src = intimateSpritePath("bellirith", step === "rhythm" ? rhythmMood : scene.bellirithMoods[visualChapter]); channel = "intimate"; }
+    if (who === "bellirith" && bellirithNude) { src = intimateSpritePath("bellirith", act ? act.bellirithMood : step === "rhythm" ? rhythmMood : scene.bellirithMoods[visualChapter]); channel = "intimate"; }
     else if (who === "valurn" && valurnTorse && isBVDValurnMood(valurnMood)) { src = bvDValurnSpritePath(valurnMood); channel = "torse-nu"; }
     else { src = spritePath(who, lastMoods.current[who] || (who === "bellirith" ? "seductive" : "charming"), who === "bellirith" ? "seductive" : "charming"); channel = "standard"; }
-    return <div key={who} className={`group-intimacy-sprite ${index === 0 ? "first" : "second"} ${speaking ? "active" : "quiet"}`} data-character={who}>
+    return <div key={who} className={`group-intimacy-sprite ${index === 0 ? "first" : "second"} ${speaking ? "active" : "quiet"}`} data-character={who} {...(role ? { "data-bv-role": role } : {})}>
       <img data-sprite-channel={channel} data-bv-sprite={who} {...(who === "valurn" && channel === "torse-nu" ? { "data-valurn-mood": valurnMood } : {})} src={src} alt="" />
     </div>;
   };
@@ -193,7 +200,10 @@ export function BVDIntimacyModal({ mode, sex, replay = false, background, format
       <div className="scene-titre"><p className="eyebrow">{replay ? "Souvenir intime · aucun gain" : `Bellirith & Valurn · ${MODE_LABELS[mode]}`}</p><h2>{scene.title}</h2></div>
       <div className="scene-outils"><SceneControls canBack={rollback.canBack} onBack={back} historyCount={backlog.length} onHistory={() => setBacklogOpen(true)} /><button type="button" className="scene-outil passer" onClick={() => step === "done" ? onFinish() : step === "stopped-done" ? stopScene(chapter, stop || "bouton") : stopScene(step === "opening" || step === "approach" || step === "variant" ? -1 : chapter, "bouton")}>{replay ? "Quitter le souvenir" : "Interrompre ici"}</button></div>
     </div>
-    <div className="group-intimacy-sprites" aria-hidden="true">{sprite("bellirith", 0)}{sprite("valurn", 1)}</div>
+    <div className="group-intimacy-sprites" aria-hidden="true" {...(act ? { "data-bv-scene": staging, "data-bv-geste": act.geste, "data-bv-agent": act.agent, "data-bv-cible": act.cible, "data-bv-tempo": act.tempo, ...(act.second ? { "data-bv-second": act.second.geste } : {}) } : {})}>
+      {sprite("bellirith", 0)}{sprite("valurn", 1)}
+      {act && <p className="bv-d-acte" key={act.chapter}><span>{bvDActLabel(act)}</span>{act.second && <small>{format(`et ${bvDActLabel(act.second).replace(/^Vous/u, "vous")}`)}</small>}</p>}
+    </div>
     <div className="dialogue-gradient" />
     {step === "rhythm" && rhythmKit && <RhythmIntimacyGame kit={rhythmKit} scene={rhythmKit.scene} saveKey={rhythmSaveKey} persistOnUnmount={() => keepRhythmCheckpoint.current} music={music} volume={volume} format={format}
       onMood={onRhythmMood} onVoice={setRhythmActors} onSection={setRhythmSection}

@@ -581,6 +581,7 @@ try {
   const ra = await load("/src/rhythm-anchors.ts");
   const eng = await load("/src/rhythm-intimacy-engine.ts");
   const spd = await load("/src/bellirith-valurn-sprites-d.ts");
+  const rhd = await load("/src/bellirith-valurn-rhythm-d.ts");
   const isys = await load("/src/intimate-sprite-system.ts");
   const uid = await load("/src/bellirith-valurn-ui-d.tsx");
   const dCtx = { flags: ["main-story-act-1-complete", "bellirith-has-resisted"], knowledge: [], relationships: {}, dateHistory: [], groupDateHistory: [] };
@@ -721,7 +722,8 @@ try {
       assert.equal(s.bellirithMoods.length, 12);
       assert.deepEqual(s.d.explicite.temps.map((t) => t.index), [...Array(12).keys()]);
       assert.equal(s.d.explicite.temps.find((t) => t.choiceAfter).index, s.d.choiceAfter);
-      assert.deepEqual(s.d.explicite.temps.filter((t) => t.rhythm).map((t) => t.index), [...s.d.rhythmChapters]);
+      assert.deepEqual(s.d.explicite.temps.filter((t) => t.rhythm).map((t) => t.index), [...s.d.explicite.rhythmChapters]);
+      assert.deepEqual([...s.d.explicite.rhythmChapters], [3, 4, 5, 6, 7, 8], "Explicite : six actes joués");
       assert.equal(s.chapters.ellipse.length, 3);
       assert.ok(s.opening.some((l) => Array.isArray(l) && l[0] === "P" && /Oui/u.test(l[1])));
       for (const speaker of ["B", "V"]) assert.ok(s.opening.some((l) => Array.isArray(l) && l[0] === speaker && /Je reste/u.test(l[1])));
@@ -743,6 +745,23 @@ try {
     const seenX = new Set();
     for (const s of dScenes) for (const t of prose(s)) { assert.ok(!others.has(t), `${s.id} recycle : ${t}`); assert.ok(!seenX.has(t), `${s.id} répété : ${t}`); seenX.add(t); }
     // Sans rapprochement direct entre Bellirith et Valurn, et Bellirith gagne en désir quand on lui résiste.
+    // Consigne de Valentin (7 décembre 2026) : en Explicite, Bellirith et Valurn ont des rapports entre eux dans les
+    // quatre variantes ; l’orientation ne règle que vos propres rapports.
+    const sprites = new Set(["bellirith", "valurn"]);
+    for (const s of dScenes) {
+      const acts = rhd.bvDActs(s.sex, s.d.variant);
+      const parts = acts.flatMap((a) => [a, ...(a.second ? [a.second] : [])]);
+      const between = parts.filter((a) => sprites.has(a.agent) && sprites.has(a.cible) && a.geste !== "baiser" && a.geste !== "guide");
+      assert.ok(between.length >= 2, `${s.id} ${s.d.variant} : Bellirith et Valurn ont des rapports entre eux`);
+      assert.ok(between.some((a) => a.agent === "bellirith") && between.some((a) => a.agent === "valurn"), `${s.id} ${s.d.variant} : chacun agit sur l’autre`);
+      assert.ok(between.some((a) => a.geste === "rein" || a.geste === "chevauche"), `${s.id} ${s.d.variant} : pénétration entre eux`);
+      const sameSex = s.sex === "homme" ? "valurn" : "bellirith";
+      const withPlayer = parts.filter((a) => (a.agent === "joueur" && a.cible === sameSex) || (a.cible === "joueur" && a.agent === sameSex));
+      if (s.d.variant === "hetero") assert.equal(withPlayer.length, 0, `${s.id} hétéro : pas de rapport avec ${sameSex}`);
+      else assert.ok(withPlayer.length >= 1, `${s.id} bi : rapport avec ${sameSex}`);
+      // Rotation des acteurs : chacun des trois agit au moins une fois en acte principal.
+      for (const who of ["bellirith", "valurn", "joueur"]) assert.ok(acts.some((a) => a.agent === who), `${s.id} ${s.d.variant} : ${who} agit`);
+    }
     for (const s of dScenes) assert.ok(/\bNon\b|ne la suppliez pas|ne t’arrête pas|Je ne te demande pas|C’est moi qui décide/u.test(strings(s.chapters.explicite).join(" ")), `${s.id} : aucune résistance à Bellirith`);
     assert.match(strings(imd.BV_D_DECLINE).join(" "), /en rester là/u);
   });
@@ -756,31 +775,66 @@ try {
     assert.equal(bad.length, 0, bad[0]);
     assert.ok(!dCorpus.some((t) => /Iriana|Saëlis/u.test(t)));
   });
-  await check("BVD10", "Jeu de rythme : quatre séquences propres, trois phases, deux signatures et aucun piège", () => {
+  await check("BVD10", "Jeu de rythme : Suggestif en trois phases ; Explicite en six actes calés sur les gestes, aucun piège", () => {
     const ids = new Set();
+    const minGapOk = (sections, label) => {
+      for (const level of ["doux", "normal", "intense"]) {
+        const chart = eng.buildRhythmChart(level, sections);
+        const playable = chart.filter((n) => !eng.isRhythmTrap(n));
+        let minGap = Infinity;
+        for (let i = 1; i < playable.length; i++) minGap = Math.min(minGap, playable[i].time - playable[i - 1].time);
+        assert.ok(minGap >= 2 * eng.RHYTHM_DIFFICULTIES[level].good * 0.99, `${label} ${level}: ${minGap}`);
+        assert.equal(chart.filter((n) => n.kind === "final").length, 1, `${label} ${level} : un seul appui final`);
+      }
+      return eng.buildRhythmChart("normal", sections);
+    };
     for (const s of dScenes) {
       const anchor = ra.rhythmAnchorFor("bellirith-valurn", ra.BV_D_RHYTHM_ROUTE, s.sex);
       assert.ok(anchor && anchor.noBaits && anchor.returnChapter === 6);
-      for (const mode of ["explicite", "suggestif"]) {
-        const k = ra.buildRhythmKit(anchor, kit.bvRenderChapters(s, mode), s.title, mode, s.d.variant);
-        assert.ok(k);
-        ids.add(k.scene.id);
-        assert.equal(k.scene.sections[0].label, ra.BV_D_LABELS.prise);
-        assert.equal(k.scene.sections[2].label, ra.BV_D_LABELS.retombee);
-        assert.equal(k.scene.sections[1].voice[0].speaker, (s.sex === "homme") === (s.d.variant === "hetero") ? "Bellirith" : "Valurn");
-        assert.ok(k.sections.every((def) => !def.baits && !def.bord && !def.aura), "aucun piège");
-        assert.ok(k.sections[0].strokes < k.sections[1].strokes, "prise en main courte");
-        assert.ok(k.sections[2].ramp && k.sections[2].ramp.toBpm < k.sections[2].bpm, "la retombée ralentit");
-        for (const level of ["doux", "normal", "intense"]) {
-          const chart = eng.buildRhythmChart(level, k.sections);
-          const sigs = new Set(chart.filter((n) => n.section === 1).map((n) => n.sig));
-          assert.ok(sigs.has("b") && sigs.has("v"), "les deux signatures se croisent");
-          const playable = chart.filter((n) => !eng.isRhythmTrap(n));
-          let minGap = Infinity;
-          for (let i = 1; i < playable.length; i++) minGap = Math.min(minGap, playable[i].time - playable[i - 1].time);
-          assert.ok(minGap >= 2 * eng.RHYTHM_DIFFICULTIES[level].good * 0.99, `${s.sex} ${s.d.variant} ${level}: ${minGap}`);
-        }
-      }
+      // Suggestif : trois phases d’origine (prise, croisement, retombée), inchangées.
+      const sg = ra.buildRhythmKit(anchor, kit.bvRenderChapters(s, "suggestif"), s.title, "suggestif", s.d.variant);
+      assert.ok(sg && !sg.bvActs && sg.returnChapter === 6); ids.add(sg.scene.id);
+      assert.equal(sg.scene.sections[0].label, ra.BV_D_LABELS.prise);
+      assert.equal(sg.scene.sections[2].label, ra.BV_D_LABELS.retombee);
+      assert.equal(sg.scene.sections[1].voice[0].speaker, (s.sex === "homme") === (s.d.variant === "hetero") ? "Bellirith" : "Valurn");
+      assert.ok(sg.sections.every((def) => !def.baits && !def.bord && !def.aura), "aucun piège");
+      assert.ok(sg.sections[0].strokes < sg.sections[1].strokes, "prise en main courte");
+      assert.ok(sg.sections[2].ramp && sg.sections[2].ramp.toBpm < sg.sections[2].bpm, "la retombée ralentit");
+      const sgChart = minGapOk(sg.sections, `${s.id} ${s.d.variant} suggestif`);
+      const sigs = new Set(sgChart.filter((n) => n.section === 1).map((n) => n.sig));
+      assert.ok(sigs.has("b") && sigs.has("v"), "les deux signatures se croisent");
+      // Explicite : une phase par acte écrit, le motif suit le geste, la signature dit qui agit.
+      const chapters = kit.bvRenderChapters(s, "explicite");
+      const k = ra.buildRhythmKit(anchor, chapters, s.title, "explicite", s.d.variant);
+      const acts = rhd.bvDActs(s.sex, s.d.variant);
+      assert.ok(k && k.bvActs === acts); ids.add(k.scene.id);
+      assert.equal(k.sections.length, 6); assert.equal(k.start, 3); assert.equal(k.returnChapter, 9); assert.equal(k.end, 8);
+      assert.equal(k.scene.instruction, rhd.BV_D_EXPLICIT_INSTRUCTION);
+      assert.ok(k.sections.every((def) => !def.baits && !def.aura), "aucun piège");
+      const chart = minGapOk(k.sections, `${s.id} ${s.d.variant} explicite`);
+      acts.forEach((act, i) => {
+        const def = k.sections[i];
+        const motif = ra.bvDActMotif(act);
+        assert.equal(k.scene.sections[i].label, rhd.bvDActLabel(act));
+        assert.equal(k.scene.sections[i].chapter, act.chapter);
+        assert.equal(k.scene.sections[i].voice[0], act.voice);
+        assert.deepEqual(def.motif, motif.steps); assert.equal(def.bpm, motif.bpm);
+        assert.equal(def.gesture, { rein: "penetration", chevauche: "penetration", langue: "langue", bouche: "bouche", main: "main", guide: "main", baiser: "main" }[act.geste]);
+        const own = act.agent === "bellirith" ? "b" : act.agent === "valurn" ? "v" : undefined;
+        const main = motif.steps.filter((st) => st.sig === own).length;
+        assert.ok(main >= motif.steps.length / 2, `${k.scene.id} phase ${i} : la signature de celui qui agit domine`);
+        assert.ok(chart.filter((n) => n.section === i && n.kind !== "edge").length >= motif.steps.length * 2, `${k.scene.id} phase ${i} : au moins deux tours de geste`);
+        assert.equal(Boolean(def.bord), Boolean(act.bord), `${k.scene.id} phase ${i} : arrêt au bord écrit`);
+        if (act.bord) assert.ok(chart.some((n) => n.section === i && n.kind === "edge"), "silence au bord");
+        if (i === 5) assert.ok(def.ramp && !def.ramp.relay && def.ramp.toBpm > def.bpm, "montée jusqu’au sommet");
+        else assert.equal(Boolean(def.ramp?.relay), Boolean(act.relay));
+        // Le texte de l’acte est bien celui qui défile pendant la phase.
+        assert.deepEqual([k.scene.sections[i].intro, ...k.scene.sections[i].tierLines.flat()], chapters[act.chapter]);
+      });
+      // Les tempos varient avec les gestes (pas une seule cadence musicale).
+      assert.ok(new Set(k.sections.map((d) => d.bpm)).size >= 3, `${k.scene.id} : tempos variés`);
+      const allSigs = new Set(chart.map((n) => n.sig));
+      assert.ok(allSigs.has("b") && allSigs.has("v"), "les deux signatures apparaissent");
       for (const mode of ["tendre", "ellipse"]) assert.equal(ra.buildRhythmKit(anchor, kit.bvRenderChapters(s, mode), "x", mode, s.d.variant), undefined);
     }
     assert.equal(ids.size, 8, "une sauvegarde de rythme ne passe pas d’une variante à l’autre");
@@ -822,12 +876,12 @@ try {
     assert.ok(/data-bv-sprite="valurn"/u.test(opening) && /data-bv-sprite="bellirith"/u.test(opening));
     assert.ok(!/sprites-intimate\/valurn/u.test(opening), "habillé à l’accord");
     const after = html({ mode: "explicite", savedVariant: "bi", resume: { branch: "pareille", rhythmDone: true } });
-    assert.ok(/sprites-intimate\/valurn\/souffle-court\.png/u.test(after), "explicite : torse nu, reprise au temps x07 après le jeu");
+    assert.ok(/sprites-intimate\/valurn\/yeux-fermes\.png/u.test(after), "explicite : torse nu, yeux fermés, reprise aux souffles (x10) après le jeu");
     const afterSugg = html({ mode: "suggestif", savedVariant: "bi", resume: { branch: "pareille", rhythmDone: true } });
     assert.ok(/sprites-intimate\/valurn\/yeux-fermes\.png/u.test(afterSugg), "suggestif : torse nu, yeux fermés, à la retombée");
     assert.ok(/data-bv-d-step="chapters"/u.test(after), "reprise à la retombée, sans relancer le jeu");
     const skip = html({ mode: "explicite", savedVariant: "bi", resume: { branch: "pareille", rhythmDone: true, rhythmSkipped: true } });
-    assert.match(skip, /Vous vous redressez d’un coup, échappant à quatre mains/u);
+    assert.match(skip, /Valurn allonge Bellirith sur la méridienne et s’agenouille entre ses cuisses ouvertes/u);
     assert.match(skip, /data-bv-d-step="chapters"/u);
     const tendre = html({ mode: "tendre", savedVariant: "hetero", resume: { branch: "pareille", rhythmDone: true } });
     assert.ok(!/sprites-intimate/u.test(tendre), "tendre : sprites habillés");

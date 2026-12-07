@@ -4,9 +4,10 @@ import type { IntimacyMode, PlayerSex } from "./date-scenes";
 /**
  * Format des intimités de la quête croisée Bellirith / Valurn.
  *
- * Règle canonique absolue : Bellirith et Valurn sont demi-frère et demi-sœur.
- * Aucun rapprochement intime direct entre eux. La voie C enchaîne deux
- * moments privés séparés ; la voie D se déroule à trois, sans changer cette limite.
+ * Bellirith et Valurn sont demi-frère et demi-sœur (par leur père). Voies A, B et C : aucun rapprochement
+ * intime direct entre eux ; la voie C enchaîne deux moments privés séparés. Voie D, réglage Explicite
+ * (consigne de Valentin, 7 décembre 2026) : démons sans notre conception de la famille, ils ont des rapports
+ * entre eux dans les quatre variantes (bellirith-valurn-intimacy-d-explicite.ts). Tendre et Suggestif inchangés.
  *
  * Les limites et le découpage de chaque voie sont contrôlés par le validateur.
  */

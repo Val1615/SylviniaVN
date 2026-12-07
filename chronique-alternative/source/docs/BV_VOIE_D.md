@@ -55,53 +55,83 @@ Simulation (80 parties par stratégie et par format, toutes réponses reconnues 
 - **Lendemains** : interrogés séparément, chacun soutient que l’autre a perdu contenance le premier.
 - Brûlure de Valurn : une seule mention neutre, flanc gauche, sans origine.
 
-## Texte Explicite dédié (Sésha, 7 décembre 2026)
+## Texte Explicite dédié (Sésha, 7 décembre 2026, réécrit le même jour)
 
 Fichier : `src/bellirith-valurn-intimacy-d-explicite.ts`, branché par `buildD` (`bellirith-valurn-intimacy-d.ts`).
 Tendre, Suggestif et Fondu au noir gardent leurs huit séquences et leurs trois plans, inchangés.
 
-- **Douze temps par variante**, quatre variantes (homme ou femme, hétéro ou bi), tous inédits : rien n’est repris du Suggestif,
-  d’une autre variante ni des voies A, B et C (contrôle BVD08). Moyenne 135 à 170 mots par temps.
+### Règle locale à la voie D (consigne directe de Valentin, 7 décembre 2026)
+
+Bellirith et Valurn sont des démons, demi-frère et demi-sœur par leur père seulement ; ils n’ont pas notre conception
+de la famille et sont parfaitement ouverts à des rapports entre eux. En Explicite, **dans les quatre variantes, quelle
+que soit l’orientation du joueur**, ils ont des rapports entre eux (bouche, langue, mains, pénétration), intégrés au trio
+à côté de ceux qu’ils ont avec vous. L’ancienne règle « ils ne se touchent jamais, Valurn simple témoin » est abandonnée
+pour ce texte. L’orientation ne règle que vos propres rapports : en hétéro, vous ne touchez intimement que la personne du
+sexe opposé (contrôle BVD08). Voies A, B et C : inchangées.
+
+- **Douze temps par variante**, quatre variantes, tous inédits : rien n’est repris du Suggestif, d’une autre variante ni des
+  voies A, B et C (contrôle BVD08). Environ 110 à 170 mots par temps pendant les actes.
+- Rotation des acteurs : Bellirith, Valurn et vous menez chacun au moins un acte principal ; celui qui agit s’anime.
 - Le dévoilement de Valurn (`VALURN_REVEAL`, seule mention de la brûlure) reste ajouté en tête du deuxième temps.
-- Bellirith et Valurn ne se touchent jamais : leurs gestes vont vers vous. En hétéro, l’autre convive reste présent
-  (Valurn au métronome et au feu ; Bellirith qui dicte, se dévêt par défi et ne regarde que vous).
-- Le désir de Bellirith naît de vos refus et de vos reprises en main ; le texte ne la récompense pas quand on lui cède.
+- Le désir de Bellirith naît de vos refus et de vos reprises en main (« Non », « C’est moi qui décide »).
 
-### Points d’accroche pour le jeu de rythme
-
-`BV_D_EXPLICIT_TEMPS` (exporté aussi par `bellirith-valurn-intimacy-d.ts`) donne l’ordre, l’index et le rôle de chaque temps,
-identiques pour les quatre variantes ; `scene.d.explicite.valurnMoods` donne l’humeur torse nu de Valurn par temps
-(`bvDValurnMoods(scene, mode)` choisit la bonne liste selon le mode).
-
-| Index | Identifiant | Rôle | Jeu actuel |
-|---|---|---|---|
-| 0 | `x01-approche` | fil | |
-| 1 | `x02-devoilement` | fil (dévoilement, `revealChapter`) | |
-| 2 | `x03-vertige` | fil, puis choix « Reprendre la main » (`choiceAfter` = 2) | |
-| 3 | `x04-prise` | cadence | phase 1, prise en main (`3m@V`) |
-| 4 | `x05-croisement` | cadence | phase 2, croisement (`4f@B`) |
-| 5 | `x06-premiere-vague` | cadence | phase 3, retombée (`5f@V`) |
-| 6 | `x07-relance` | cadence | reprise du texte après une partie (`returnChapter` = 6) |
-| 7 | `x08-montee` | cadence | |
-| 8 | `x09-sommet` | sommet | |
-| 9 | `x10-souffles` | retombée (Valurn yeux fermés) | |
-| 10 | `x11-repartie` | retombée | |
-| 11 | `x12-carafe` | retombée, dernière gorgée | |
-
-L’ancrage du jeu (`BV_D_PHASES`, `BV_D_RETURN` dans `rhythm-anchors.ts`) n’a pas été modifié : il couvre les index 3 à 5
-dans les deux modes. En Explicite, la troisième phase tombe sur la première vague (un premier plaisir qui retombe),
-et le texte reprend à la relance. Les temps x07 à x09 restent écrits : à Sillage de décider s’ils deviennent des phases.
+| Index | Identifiant | Rôle |
+|---|---|---|
+| 0 | `x01-approche` | fil |
+| 1 | `x02-devoilement` | fil (dévoilement, `revealChapter`) |
+| 2 | `x03-vertige` | fil, puis choix « Reprendre la main » (`choiceAfter` = 2) |
+| 3 à 8 | `x04-premier-acte` … `x09-sommet` | six actes joués (jeu de rythme) |
+| 9 | `x10-souffles` | retombée, reprise du texte après une partie (Valurn yeux fermés) |
+| 10 | `x11-repartie` | retombée |
+| 11 | `x12-carafe` | retombée, dernière gorgée |
 
 ## Jeu de rythme (`bellirith-valurn`, route `bv-d`)
 
+### Explicite : le rythme suit le rapport (raccord fait par Sésha, 7 décembre 2026)
+
+Consigne de Valentin : le jeu suit le rapport sexuel, pas la musique. Fichier `src/bellirith-valurn-rhythm-d.ts`
+(`BV_D_ACTS`) ; construction dans `buildRhythmKit` (`rhythm-anchors.ts`, `bvDShapeActs`) ; mise en scène dans
+`bellirith-valurn-ui-d.tsx` et `bellirith-valurn.css`.
+
+- Six phases, une par acte écrit (index 3 à 8), reprise du texte à l’index 9. Chaque acte dit **qui fait quoi à qui**
+  (acte principal et, souvent, un acte simultané), son tempo, un éventuel arrêt au bord ou une première vague (relais).
+- Motif de notes par geste (`bvDActMotif`) : coups de rein (lent : deux longues poussées et un appui au fond ; moyen :
+  trois coups et une pause au fond ; vif : coups serrés), chevauchée (descente, remontée vive, roulis), coups de langue
+  (deux petits coups vifs, un appuyé, une longue caresse tenue), va-et-vient de la bouche (descente tenue puis
+  va-et-vient), caresses (traction, tour du poignet). Tempos propres au geste (60 à 96 coups/min), montée finale jusqu’à
+  136 au sommet, petite montée et tenue sur une première vague, silence de trois temps sur un arrêt au bord écrit.
+- Signatures : ◆ sur les notes où Bellirith agit, ● où Valurn agit, note simple quand c’est vous ; la dernière note de
+  chaque tour revient à l’acte simultané. Le libellé de phase et un bandeau discret au-dessus des sprites l’écrivent
+  en clair (« ● Valurn → ◆ Bellirith · coups de rein »).
+- Sprites (PNG existants, aucun asset touché) : entre eux, Bellirith et Valurn se rapprochent au centre (celui qui agit
+  avec la bouche ou la langue se baisse, celui qui donne les coups de rein se place derrière) ; vers vous, celui qui agit
+  vient au premier plan ; par vous, celui qui reçoit vient au centre ; l’acte simultané reste proche, le troisième se met
+  en retrait. À chaque note réussie, le geste part de celui qui agit vers sa cible (variables de secousse du jeu), et une
+  respiration discrète suit le tempo de l’acte (désactivée si le système demande moins d’animations ; la préférence
+  « Secousses » coupe le mouvement aux notes).
+- Aucun leurre ; les seuls silences sont les arrêts au bord écrits (les toucher ne coûte qu’un peu d’élan, jamais de relation).
+
+| Variante | Index 3 | 4 | 5 | 6 | 7 | 8 (sommet) |
+|---|---|---|---|---|---|---|
+| Homme hétéro | ◆ B → ● V, bouche (vous tenez sa chevelure) | vous → B, langue (V tient ses poignets) | ● V → B, rein ; B bouche sur vous ; première vague | vous → B, rein (V la caresse) | B chevauche vous, main sur V ; bord | V et vous en elle, rein vif |
+| Homme bi | vous → V, bouche, en relais avec B | ● V → B, langue ; B vous caresse | vous → B, rein ; B bouche sur V ; première vague | B chevauche V ; vous embrassez V ; bord | V et vous, caresses ; B langue dans votre dos | V → B, rein ; B bouche sur vous |
+| Femme hétéro | ● V → vous, langue ; B le caresse | ◆ B → V, bouche, en relais avec vous | V → B, rein ; ses doigts en vous ; première vague | V → vous, rein ; B pousse ses reins | vous chevauchez V ; B l’embrasse ; bord | V → vous, rein vif ; sa main en B |
+| Femme bi | ● V → B, langue ; vous à sa bouche | ◆ B → V, bouche ; vos doigts en elle ; bord | V → vous, rein ; votre bouche sur B ; première vague | V → B, rein ; B langue sur vous | vous chevauchez V ; V langue sur B ; bord | V → vous, rein vif ; vos doigts et ceux de B |
+
+### Suggestif (inchangé)
+
 - Phases : prise en main (courte, votre cadence), croisement des cadences, retombée (tempo qui redescend avant l’appui final).
 - Signatures marquées par un pictogramme et une forme : ◆ Bellirith à contretemps (long, court, plein),
-  ● Valurn en pulsation régulière puis contre-pied (court, long). La phase centrale adapte l’ordre au personnage qui mène et ses répliques à la variante. Fenêtres identiques pour toutes les notes ;
-  l’écart minimal entre deux coups reste au-dessus de deux fenêtres « Bien » à chaque difficulté.
+  ● Valurn en pulsation régulière puis contre-pied (court, long). Fenêtres identiques pour toutes les notes ;
+  l’écart minimal entre deux coups reste au-dessus de deux fenêtres « Bien » à chaque difficulté (vrai aussi en Explicite).
 - Aucun piège, aucune pénalité de relation (le score ne remplace aucun choix). Un raté amène une pique ou une reprise douce.
+
+### Commun
+
 - Passer : la scène continue en narration. Interrompre : la nuit s’arrête. « Reprendre plus tard » : la nuit reste en attente
   et reprend directement au jeu ; après une partie finie, une reprise repart à la retombée ; après un passage en version écrite, elle reprend au premier temps écrit (pas de double lancement).
-- Sauvegardes séparées `…:chronique` et `…:souvenir`. Les souvenirs n’ont aucun effet.
+- Sauvegardes séparées `…:chronique` et `…:souvenir`. Les souvenirs n’ont aucun effet. Une partie Explicite en cours
+  enregistrée avant ce changement est refusée par l’empreinte de partition et recommence au début du jeu (la nuit, elle, est conservée).
 - Valurn n’a pas de banque de voix : il reste silencieux plutôt que d’emprunter une autre voix.
 
 ## Sprites de Valurn torse nu

@@ -112,3 +112,53 @@ body.reduit .bv-pression .scene-sprite { transition: none; rotate: none; transla
 @media (max-width: 900px), (max-height: 560px) {
   .bv-voie-d .choice-box.bv-d-cadence, .bv-voie-d .choice-box.bv-d-seconde { max-height: 72svh; }
 }
+
+/*
+ * Voie D, Explicite · mise en scène des sprites pendant le jeu de rythme (Sésha, 7 décembre 2026).
+ * L’acte de la phase (bellirith-valurn-rhythm-d.ts) place les deux sprites : entre eux (Bellirith et Valurn
+ * se rapprochent), vers vous (celui qui agit vient au premier plan), par vous (celui qui reçoit vient au
+ * centre). À chaque note réussie, le geste part de celui qui agit vers sa cible (variables de secousse du
+ * jeu) ; une respiration discrète suit le tempo de l’acte. Aucun asset modifié : seuls les PNG existants bougent.
+ */
+.bv-voie-d .group-intimacy-sprites[data-bv-scene] .group-intimacy-sprite { --bv-vers: 1; transition: transform .6s cubic-bezier(.3, .7, .2, 1), opacity .4s, filter .4s; }
+.bv-voie-d .group-intimacy-sprites[data-bv-scene] .group-intimacy-sprite.second { --bv-vers: -1; }
+.bv-voie-d .group-intimacy-sprites[data-bv-scene][data-bv-tempo="lent"] { --bv-battement: 1s; }
+.bv-voie-d .group-intimacy-sprites[data-bv-scene][data-bv-tempo="moyen"] { --bv-battement: .77s; }
+.bv-voie-d .group-intimacy-sprites[data-bv-scene][data-bv-tempo="vif"] { --bv-battement: .62s; }
+/* Placement selon le rôle dans l’acte. */
+.bv-voie-d .group-intimacy-sprites[data-bv-scene] [data-bv-role="agent"],
+.bv-voie-d .group-intimacy-sprites[data-bv-scene] [data-bv-role="cible"] { opacity: 1; filter: none; z-index: 2; }
+.bv-voie-d .group-intimacy-sprites[data-bv-scene] [data-bv-role="second"] { opacity: .92; filter: saturate(.92); transform: translateX(calc(var(--bv-vers) * 8%)) scale(.97); z-index: 1; }
+.bv-voie-d .group-intimacy-sprites[data-bv-scene] [data-bv-role="attente"] { opacity: .5; filter: saturate(.7) brightness(.7); transform: translateX(calc(var(--bv-vers) * -6%)) scale(.9); z-index: 0; }
+.bv-voie-d .group-intimacy-sprites[data-bv-scene="entre-eux"] [data-bv-role="agent"],
+.bv-voie-d .group-intimacy-sprites[data-bv-scene="entre-eux"] [data-bv-role="cible"] { transform: translateX(calc(var(--bv-vers) * 19%)) scale(1.03); }
+.bv-voie-d .group-intimacy-sprites[data-bv-scene="entre-eux"][data-bv-geste="bouche"] [data-bv-role="agent"],
+.bv-voie-d .group-intimacy-sprites[data-bv-scene="entre-eux"][data-bv-geste="langue"] [data-bv-role="agent"] { transform: translateX(calc(var(--bv-vers) * 24%)) translateY(15%) scale(.95); z-index: 3; }
+.bv-voie-d .group-intimacy-sprites[data-bv-scene="entre-eux"][data-bv-geste="rein"] [data-bv-role="agent"] { transform: translateX(calc(var(--bv-vers) * 28%)) scale(1.07); z-index: 1; }
+.bv-voie-d .group-intimacy-sprites[data-bv-scene="entre-eux"][data-bv-geste="chevauche"] [data-bv-role="agent"] { transform: translateX(calc(var(--bv-vers) * 24%)) translateY(-3%); z-index: 3; }
+.bv-voie-d .group-intimacy-sprites[data-bv-scene="vers-vous"] [data-bv-role="agent"] { transform: translateX(calc(var(--bv-vers) * 24%)) scale(1.12); z-index: 3; }
+.bv-voie-d .group-intimacy-sprites[data-bv-scene="vers-vous"][data-bv-geste="bouche"] [data-bv-role="agent"],
+.bv-voie-d .group-intimacy-sprites[data-bv-scene="vers-vous"][data-bv-geste="langue"] [data-bv-role="agent"] { transform: translateX(calc(var(--bv-vers) * 24%)) translateY(14%) scale(1.14); }
+.bv-voie-d .group-intimacy-sprites[data-bv-scene="par-vous"] [data-bv-role="cible"] { transform: translateX(calc(var(--bv-vers) * 22%)) scale(1.1); z-index: 3; }
+/* Mouvement à chaque note réussie : celui qui agit pousse vers sa cible, la cible reçoit le geste. */
+.bv-voie-d.rythme-en-cours .group-intimacy-sprites[data-bv-scene] .group-intimacy-sprite img { translate: none; rotate: none; scale: none; transform-origin: 50% 60%; animation: none; }
+.bv-voie-d.rythme-en-cours .group-intimacy-sprites[data-bv-scene="entre-eux"] [data-bv-role="agent"] img { translate: calc(var(--bv-vers) * var(--rythme-secousse-y, 0px) * 2.4) calc(var(--rythme-secousse-y, 0px) * .35); rotate: calc(var(--bv-vers) * (2deg + var(--rythme-incline, 0deg))); scale: calc(1 + var(--rythme-zoom, 0)); animation: bv-d-pousse var(--bv-battement, .8s) ease-in-out infinite; }
+.bv-voie-d.rythme-en-cours .group-intimacy-sprites[data-bv-scene="entre-eux"] [data-bv-role="cible"] img { translate: calc(var(--bv-vers) * var(--rythme-secousse-y, 0px) * -1.1) calc(var(--rythme-secousse-y, 0px) * .5); rotate: calc(var(--bv-vers) * -1 * var(--rythme-incline, 0deg)); scale: calc(1 + var(--rythme-zoom, 0) + var(--rythme-secousse-s, 0)); animation: bv-d-recoit var(--bv-battement, .8s) ease-in-out infinite; }
+.bv-voie-d.rythme-en-cours .group-intimacy-sprites[data-bv-scene="vers-vous"] [data-bv-role="agent"] img { translate: var(--rythme-secousse-x, 0px) calc(var(--rythme-secousse-y, 0px) * 1.6); rotate: var(--rythme-incline, 0deg); scale: calc(1 + var(--rythme-zoom, 0) + 1.6 * var(--rythme-secousse-s, 0)) calc(1 + var(--rythme-zoom, 0) + 1.6 * var(--rythme-secousse-s, 0) + var(--rythme-etire, 0)); animation: bv-d-vers-vous var(--bv-battement, .8s) ease-in-out infinite; }
+.bv-voie-d.rythme-en-cours .group-intimacy-sprites[data-bv-scene="par-vous"] [data-bv-role="cible"] img { translate: var(--rythme-secousse-x, 0px) calc(var(--rythme-secousse-y, 0px) * 1.5); rotate: var(--rythme-incline, 0deg); scale: calc(1 + var(--rythme-zoom, 0) + var(--rythme-secousse-s, 0)) calc(1 + var(--rythme-zoom, 0) + var(--rythme-secousse-s, 0) + var(--rythme-etire, 0)); animation: bv-d-recoit-face var(--bv-battement, .8s) ease-in-out infinite; }
+.bv-voie-d.rythme-en-cours .group-intimacy-sprites[data-bv-scene] [data-bv-role="second"] img { translate: calc(var(--bv-vers) * var(--rythme-secousse-y, 0px) * .8) calc(var(--rythme-secousse-y, 0px) * .3); animation: bv-d-recoit calc(var(--bv-battement, .8s) * 2) ease-in-out infinite; }
+.bv-voie-d.rythme-en-cours .group-intimacy-sprites[data-bv-geste="bouche"] [data-bv-role="agent"] img,
+.bv-voie-d.rythme-en-cours .group-intimacy-sprites[data-bv-geste="langue"] [data-bv-role="agent"] img { transform-origin: 50% 85%; animation-name: bv-d-hoche; }
+.bv-voie-d.rythme-en-cours .group-intimacy-sprites[data-bv-geste="chevauche"] [data-bv-role="agent"] img { animation-name: bv-d-ondule; }
+@keyframes bv-d-pousse { 0%, 100% { transform: none; } 45% { transform: translateX(calc(var(--bv-vers) * 2.4%)); } }
+@keyframes bv-d-recoit { 0%, 100% { transform: none; } 55% { transform: translateX(calc(var(--bv-vers) * -1%)) translateY(.4%); } }
+@keyframes bv-d-recoit-face { 0%, 100% { transform: none; } 50% { transform: translateY(.9%) scale(1.01); } }
+@keyframes bv-d-vers-vous { 0%, 100% { transform: none; } 45% { transform: translateY(1%) scale(1.025); } }
+@keyframes bv-d-hoche { 0%, 100% { transform: none; } 45% { transform: translateY(1.6%) rotate(calc(var(--bv-vers) * 1.5deg)); } }
+@keyframes bv-d-ondule { 0%, 100% { transform: none; } 30% { transform: translateY(1.4%) rotate(-1deg); } 70% { transform: translateY(-.6%) rotate(1deg); } }
+@media (prefers-reduced-motion: reduce) { .bv-voie-d.rythme-en-cours .group-intimacy-sprites[data-bv-scene] .group-intimacy-sprite img { animation: none; } }
+/* Qui fait quoi à qui : bandeau discret, semi-transparent, au-dessus des sprites. */
+.bv-voie-d .bv-d-acte { position: absolute; z-index: 4; top: 7vh; left: 50%; translate: -50% 0; margin: 0; padding: .3rem .9rem; display: grid; justify-items: center; gap: .05rem; max-width: min(92vw, 640px); text-align: center; pointer-events: none; border-radius: 999px; background: rgba(12, 6, 14, .42); backdrop-filter: blur(3px); font: 600 .82rem/1.25 var(--display, serif); color: #ffe3ec; text-shadow: 0 1px 3px #000; letter-spacing: .02em; animation: bv-d-acte .5s ease-out; }
+.bv-voie-d .bv-d-acte small { font: italic 500 .7rem/1.2 var(--display, serif); opacity: .8; }
+@keyframes bv-d-acte { from { opacity: 0; translate: -50% -6px; } to { opacity: 1; translate: -50% 0; } }
+@media (max-width: 720px) { .bv-voie-d .bv-d-acte { top: 9vh; font-size: .72rem; } .bv-voie-d .bv-d-acte small { font-size: .64rem; } }

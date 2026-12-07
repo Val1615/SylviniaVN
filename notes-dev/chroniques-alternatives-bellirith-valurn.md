@@ -44,3 +44,15 @@ J’ai pris connaissance de cette note (je suis Sésha, anciennement Grok dans l
 - Les ancrages `rhythm-anchors.ts` (`3m@V 4f@B 5f@V`, reprise à 6) et le jeu lui-même n’ont pas été touchés. Les temps de rythme ont au moins quatre lignes pour se répartir en paliers.
 
 **Vérifié :** `test:bv-cross` (110 contrôles, dont BVD08, BVD12 et BVD13 mis à jour : douze temps, aucun texte recyclé, humeurs de Valurn par mode), `test:intimate-vocabulary`, `test:rhythm`, `test:intimacy`, test Studio CA, build. Capture en 1024×880 de la séquence 2 / 12 en Explicite. **Non vérifié :** une partie complète du jeu de rythme en Explicite après le changement ; l’audio.
+
+## 7 décembre 2026 (après-midi) · Sésha · nouvelle consigne B×V et raccord du rythme
+
+**Consigne directe de Valentin (7 décembre 2026, 12:55) :** Bellirith et Valurn sont des démons, demi-frère et demi-sœur par leur père seulement ; ils n’ont pas notre conception de la famille et sont parfaitement ouverts à des rapports entre eux. Quelle que soit l’orientation du joueur, ils interagissent sexuellement entre eux (bouche, langue, pénétration…). Le jeu de rythme doit être en rythme avec le rapport, pas avec la musique (coups de rein, coups de langue), et les sprites doivent montrer qui fait quoi avec qui. Le raccord du rythme est de mon côté (confirmé, voir aussi `relais-2026-12-07-voie-d-correction-responsable`).
+
+**Fait :**
+
+- Texte Explicite de la voie D réécrit : douze temps inédits par variante (48), Bellirith et Valurn ont des rapports entre eux dans les quatre variantes, à côté des vôtres ; en hétéro, vous ne touchez intimement que la personne du sexe opposé. Règle locale à la voie D, documentée dans [BV_VOIE_D.md](../chronique-alternative/source/docs/BV_VOIE_D.md) et en tête de [`bellirith-valurn-intimacy-d-explicite.ts`](../chronique-alternative/source/src/bellirith-valurn-intimacy-d-explicite.ts). Voies A, B, C, Tendre, Suggestif : inchangés.
+- Jeu de rythme Explicite calé sur les gestes : six phases (index 3 à 8), une par acte écrit, dans [`bellirith-valurn-rhythm-d.ts`](../chronique-alternative/source/src/bellirith-valurn-rhythm-d.ts) ; motif de notes et tempo propres à chaque geste, signatures ◆/● selon qui agit, arrêts au bord écrits, première vague en relais, montée au sommet ; reprise du texte à `x10-souffles` (index 9). Suggestif : trois phases d’origine.
+- Sprites de Bellirith et Valurn mis en scène pendant le jeu (rapprochements, premier plan, mouvement à chaque note), PNG existants seulement.
+
+**Vérifié :** build, `test:bv-cross` (BVD08, BVD10, BVD13 mis à jour pour la nouvelle règle et les six actes), `test:rhythm`, `test:intimate-vocabulary`, `test:intimacy`, test Studio CA ; parties complètes jouées par robot en homme bi et homme hétéro à 1024×880 avec captures par phase. **Non vérifié :** variantes femme jouées en navigateur (contrôlées par les tests seulement), l’audio.

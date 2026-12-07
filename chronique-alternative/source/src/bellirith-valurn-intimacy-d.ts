@@ -2,6 +2,7 @@ import type { PlayerSex } from "./date-scenes";
 import type { IntimacyMode } from "./date-scenes";
 import { b, p, v, type BVChapter, type BVIntimacyScene } from "./bellirith-valurn-intimacy-kit";
 import { BV_D_EXPLICIT, BV_D_EXPLICIT_TEMPS, type BVDTemps } from "./bellirith-valurn-intimacy-d-explicite";
+import { BV_D_EXPLICIT_RHYTHM_CHAPTERS } from "./bellirith-valurn-rhythm-d";
 
 export { BV_D_EXPLICIT_TEMPS, type BVDTemps };
 
@@ -44,10 +45,10 @@ export type BVDExtras = {
   /** Humeurs torse nu de Valurn par séquence (Tendre, Suggestif : huit séquences). */
   valurnMoods: readonly string[];
   /**
-   * Explicite : texte dédié (douze temps, bellirith-valurn-intimacy-d-explicite.ts). Mêmes choix et mêmes
-   * index de jeu (choiceAfter, rhythmChapters) que les autres modes ; seules les humeurs de Valurn diffèrent.
+   * Explicite : texte dédié (douze temps, bellirith-valurn-intimacy-d-explicite.ts). Même choix (choiceAfter) ;
+   * le jeu de rythme y couvre six actes (index 3 à 8, bellirith-valurn-rhythm-d.ts) au lieu de trois.
    */
-  explicite: { temps: readonly BVDTemps[]; valurnMoods: readonly string[] };
+  explicite: { temps: readonly BVDTemps[]; valurnMoods: readonly string[]; rhythmChapters: readonly number[] };
 };
 export type BVIntimacySceneD = BVIntimacyScene & { d: BVDExtras };
 
@@ -160,7 +161,7 @@ function buildD(sex: PlayerSex, variant: BVDVariant): BVIntimacySceneD {
       stop: { label: "Arrêter ici", detail: "La nuit s’arrête ici.", lines: [p("Je préfère qu’on s’arrête.")] },
       stopped: [b("D’accord."), v("Je vous laisse la carafe. Vous voulez que j’ouvre la porte ?"), "Le salon retrouve le bruit du feu."],
       valurnMoods: ["", "taquin", "joute", "complice", "sourire-essouffle", "souffle-court", "yeux-fermes", "provocateur"],
-      explicite: { temps: BV_D_EXPLICIT_TEMPS, valurnMoods: x.valurnMoods },
+      explicite: { temps: BV_D_EXPLICIT_TEMPS, valurnMoods: x.valurnMoods, rhythmChapters: BV_D_EXPLICIT_RHYTHM_CHAPTERS },
     },
   };
 }

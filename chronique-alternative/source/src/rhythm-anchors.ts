@@ -1,4 +1,5 @@
 import type { BVDVariant } from "./bellirith-valurn-intimacy-d";
+import { BV_D_EXPLICIT_INSTRUCTION, BV_D_EXPLICIT_RETURN, bvDActLabel, bvDActs, type BVDAct, type BVDGeste, type BVDTempo } from "./bellirith-valurn-rhythm-d";
 import type { PlayerSex } from "./date-scenes";
 /*
  * Jeu de rythme intime · ancrages des scènes écrites (lot 0, Bellirith au lot 1).
@@ -252,10 +253,14 @@ const BN_ROWS: [id: string, homme: string, femme: string, returnChapter: number]
   ["bn-simulation", "3m@N 4b@N 5f@B 6f@N 7i 8pv@N 9pv@N 10pv@N", "3m@N 4b@N 5f@B 6f@N 7i 8pv@N 9pv@N 10pv@N", 11],
 ];
 /**
- * Voie D, Bellirith et Valurn (« La troisième chaise reste ») : trois phases sur les séquences 4 à 6 (index 3 à 5),
- * celles où vous imposez votre cadence. Prise en main (courte, votre cadence), croisement des deux cadences,
- * retombée (le tempo redescend avant l'appui final). Mêmes index en Suggestif ; reprise du texte à la séquence 7.
- * Motifs propres (bvDShape) : ◆ Bellirith à contretemps, ● Valurn pulsation puis contre-pied.
+ * Voie D, Bellirith et Valurn (« La troisième chaise reste »).
+ * Suggestif : trois phases sur les séquences 4 à 6 (index 3 à 5), celles où vous imposez votre cadence. Prise en
+ * main (courte, votre cadence), croisement des deux cadences, retombée (le tempo redescend avant l'appui final) ;
+ * reprise du texte à la séquence 7. Motifs propres (bvDShape) : ◆ Bellirith à contretemps, ● Valurn pulsation.
+ * Explicite (Sésha, 7 décembre 2026, consigne de Valentin : le jeu suit le rapport, pas la musique) : six phases
+ * sur les séquences 4 à 9 (index 3 à 8), une par acte écrit (bellirith-valurn-rhythm-d.ts, qui fait quoi à qui) ;
+ * le motif de notes suit le geste de l'acte, reprise du texte à la séquence 10. Les phases sont choisies par
+ * variante (hétéro ou bi) au moment de construire le jeu (buildRhythmKit).
  */
 export const BV_D_RHYTHM_ROUTE = "bv-d";
 const BV_D_PHASES = "3m@V 4f@B 5f@V";
@@ -391,6 +396,8 @@ export type RhythmKit = {
   start: number;
   end: number;
   returnChapter: number;
+  /** Voie D, Explicite : l'acte de chaque phase (qui fait quoi à qui), pour la mise en scène des sprites. */
+  bvActs?: readonly BVDAct[];
 };
 
 const BUBBLES: Record<string, RhythmCharacterBubbles> = { bellirith: BELLIRITH_RHYTHM_BUBBLES, allenna: ALLENNA_RHYTHM_BUBBLES, lineva: LINEVA_RHYTHM_BUBBLES, "allenna-lineva": ALLENNA_LINEVA_RHYTHM_BUBBLES, remerii: REMERII_RHYTHM_BUBBLES, hylee: HYLEE_RHYTHM_BUBBLES, "hylee-remerii": HYLEE_REMERII_RHYTHM_BUBBLES, naiah: NAIAH_RHYTHM_BUBBLES, "hylee-naiah": HYLEE_NAIAH_RHYTHM_BUBBLES, "bellirith-naiah": BELLIRITH_NAIAH_RHYTHM_BUBBLES, "bellirith-valurn": BELLIRITH_VALURN_RHYTHM_BUBBLES };
@@ -406,6 +413,9 @@ export function buildRhythmKit(anchor: RhythmAnchor, chapters: DialogueLine[][],
   if (!profile || !bubbles || (mode !== "explicite" && mode !== "suggestif")) return undefined;
   // Version Suggestif écrite à part : ses propres séquences et son propre point de reprise.
   if (mode === "suggestif" && anchor.suggestif) anchor = { ...anchor, phases: anchor.suggestif.phases, returnChapter: anchor.suggestif.returnChapter };
+  // Voie D, Explicite : une phase par acte écrit, propre à la variante (hétéro ou bi).
+  const bvActs = anchor.character === "bellirith-valurn" && mode === "explicite" ? bvDActs(anchor.sex, bvDVariant) : undefined;
+  if (bvActs) anchor = { ...anchor, phases: bvActs.map(bvDActPhase), returnChapter: BV_D_EXPLICIT_RETURN };
   if (anchor.phases.some((phase) => !chapters[phase.chapter]?.length) || anchor.returnChapter > chapters.length) return undefined;
   const pen = anchor.phases.filter((phase) => gestureOf(phase.code) === "penetration");
   const penTempos = (n: number): number[] => {
@@ -538,9 +548,10 @@ export function buildRhythmKit(anchor: RhythmAnchor, chapters: DialogueLine[][],
     conclusions: bubbles.endings,
     ...(mode === "suggestif" ? { suggestive: true } : {}),
   };
-  if (anchor.character === "bellirith-valurn") bvDShape(sections, texts, profile.captionMaxMs, anchor.sex, bvDVariant);
+  if (bvActs) { bvDShapeActs(sections, texts, profile, bvActs); scene.instruction = BV_D_EXPLICIT_INSTRUCTION; }
+  else if (anchor.character === "bellirith-valurn") bvDShape(sections, texts, profile.captionMaxMs, anchor.sex, bvDVariant);
   const end = anchor.phases[last].chapter;
-  return { character: anchor.character, anchor, profile, bubbles, sections, scene, start: anchor.phases[0].chapter, end, returnChapter: anchor.returnChapter };
+  return { character: anchor.character, anchor, profile, bubbles, sections, scene, start: anchor.phases[0].chapter, end, returnChapter: anchor.returnChapter, ...(bvActs ? { bvActs } : {}) };
 }
 
 /* ---------- voie D : deux signatures rythmiques, lisibles sans la couleur ---------- */
@@ -594,3 +605,80 @@ function bvDShape(sections: RhythmSectionDef[], texts: RhythmSectionTextKit[], c
 
 /** Difficulté recommandée d'un personnage (préselectionnée tant que le joueur n'en a pas choisi une autre). */
 export function rhythmRecommendedDifficulty(character: string): RhythmDifficulty { return RHYTHM_PROFILES[character]?.difficulty || "normal"; }
+
+/* ---------- voie D, Explicite : le rythme suit le geste de chaque acte ---------- */
+const BV_D_ACT_CODE: Record<BVDGeste, RhythmPhaseCode> = { rein: "pp", chevauche: "pv", langue: "l", bouche: "b", main: "m", guide: "m", baiser: "m" };
+const VOICE_KEY = { bellirith: "B", valurn: "V" } as const;
+function bvDActPhase(act: BVDAct): RhythmPhaseAnchor {
+  const code = act.geste === "main" && act.agent === "joueur" ? "M" : BV_D_ACT_CODE[act.geste];
+  // Voix de la phase : la personne qui reçoit le geste, ou celle qui agit quand c'est vous qui recevez.
+  const voiced = act.cible !== "joueur" ? act.cible : act.agent !== "joueur" ? act.agent : undefined;
+  return { chapter: act.chapter, code, bord: Boolean(act.bord), ...(act.relay ? { relay: true } : {}), ...(voiced ? { voice: VOICE_KEY[voiced] } : {}) };
+}
+type Sig = "b" | "v" | undefined;
+const S = (step: RhythmMotifStep, sig: Sig): RhythmMotifStep => (sig ? { ...step, sig } : step);
+/** Motif de notes et tempo par geste : ce que fait le corps, battement par battement. */
+const BV_D_GESTES: Record<Exclude<BVDGeste, "baiser" | "guide">, Record<BVDTempo, { bpm: number; steps: RhythmMotifStep[]; cadence: string }>> = {
+  rein: {
+    lent: { bpm: 60, steps: [T(1.5), T(1.5), HOLD(2)], cadence: "deux longues poussées, appui au fond" },
+    moyen: { bpm: 78, steps: [T(1), T(1), T(1), HOLD(2)], cadence: "trois coups de rein, une pause au fond" },
+    vif: { bpm: 96, steps: [T(1), T(0.5), T(0.5), T(1), T(1)], cadence: "coups de rein serrés, jusqu'au sommet" },
+  },
+  chevauche: {
+    lent: { bpm: 66, steps: [T(1.5, "bas"), T(1, "haut"), HOLD(2, "bas")], cadence: "descendre, remonter, s'attarder" },
+    moyen: { bpm: 80, steps: [T(1, "bas"), T(0.5, "haut"), T(1.5, "bas"), T(1, "haut")], cadence: "descente, remontée vive, roulis lent" },
+    vif: { bpm: 92, steps: [T(1, "bas"), T(1, "haut"), T(0.5, "bas"), T(0.5, "haut"), T(1, "bas")], cadence: "ondulation pressée" },
+  },
+  langue: {
+    lent: { bpm: 70, steps: [T(1), T(1), HOLD(2)], cadence: "deux coups de langue, une caresse appuyée" },
+    moyen: { bpm: 82, steps: [T(0.5), T(0.5), T(1), HOLD(2)], cadence: "deux petits coups vifs, un appuyé, une longue caresse" },
+    vif: { bpm: 92, steps: [T(0.5), T(0.5), T(0.5), T(0.5), T(1)], cadence: "coups de langue rapides" },
+  },
+  bouche: {
+    lent: { bpm: 62, steps: [HOLD(2, "bas"), T(1, "haut"), T(1, "bas"), T(1, "haut")], cadence: "descente tenue, trois va-et-vient" },
+    moyen: { bpm: 72, steps: [T(1, "bas"), T(1, "haut"), HOLD(2, "bas")], cadence: "deux va-et-vient, gardé au fond" },
+    vif: { bpm: 84, steps: [T(1, "bas"), T(0.5, "haut"), T(0.5, "bas"), T(1, "haut")], cadence: "va-et-vient pressés" },
+  },
+  main: {
+    lent: { bpm: 60, steps: [T(1, "haut"), T(1, "bas"), HOLD(2, "haut")], cadence: "longue caresse, pression tenue" },
+    moyen: { bpm: 68, steps: [T(1, "haut"), T(1, "bas"), T(0.5, "haut"), T(0.5, "bas"), T(1, "haut")], cadence: "longue traction, tour du poignet" },
+    vif: { bpm: 80, steps: [T(0.5, "haut"), T(0.5, "bas"), T(1, "haut"), T(1, "bas")], cadence: "caresses pressées" },
+  },
+};
+const sigOf = (actor: BVDAct["agent"]): Sig => (actor === "bellirith" ? "b" : actor === "valurn" ? "v" : undefined);
+/** Motif d'un acte : la signature de celui qui agit sur chaque note, la dernière au geste simultané. */
+export function bvDActMotif(act: BVDAct) {
+  const geste = BV_D_GESTES[act.geste === "baiser" || act.geste === "guide" ? "main" : act.geste][act.tempo];
+  const own = sigOf(act.agent);
+  const other = act.second ? sigOf(act.second.agent) : undefined;
+  const steps = geste.steps.map((step, i) => S(step, i === geste.steps.length - 1 && other && other !== own ? other : own));
+  return { bpm: geste.bpm, steps, cadence: geste.cadence };
+}
+function bvDShapeActs(sections: RhythmSectionDef[], texts: RhythmSectionTextKit[], profile: RhythmProfile, acts: readonly BVDAct[]) {
+  const last = acts.length - 1;
+  acts.forEach((act, index) => {
+    const def = sections[index];
+    const text = texts[index];
+    if (!def || !text) return;
+    const { bpm, steps, cadence } = bvDActMotif(act);
+    const read = [text.intro, ...text.tierLines.flat()].reduce((sum, line) => sum + rhythmReadSeconds(line, profile.captionMaxMs), 0);
+    const cycleSeconds = steps.reduce((sum, step) => sum + step.beats, 0) * 60 / bpm;
+    def.bpm = bpm;
+    def.motif = steps;
+    def.strokes = steps.length * Math.max(2, Math.ceil(read * 1.25 / cycleSeconds));
+    def.holds = [];
+    delete def.bord; delete def.aura; delete def.baits; delete def.ramp;
+    if (act.bord) {
+      // Arrêt au bord écrit : vers 60 % de la phase, après une note simple, jamais juste avant une tenue.
+      let at = Math.floor(def.strokes * 0.6);
+      while (at > 1 && (steps[at % steps.length].kind !== "tap" || steps[(at + 1) % steps.length].kind === "hold")) at--;
+      def.bord = { at, beats: 3 };
+    }
+    if (index === last) def.ramp = { strokes: 12, toBpm: profile.bpm.ramp[1], final: 3.2 };
+    else if (act.relay) def.ramp = { strokes: 6, toBpm: Math.round(bpm * 1.25), final: 2.4, relay: true };
+    text.label = bvDActLabel(act);
+    text.cadence = index === last ? `${cadence} · montée` : act.relay ? `${cadence} · première vague` : act.bord ? `${cadence} · arrêt au bord` : cadence;
+    text.intimateMood = act.bellirithMood;
+    text.voice = [act.voice];
+  });
+}
