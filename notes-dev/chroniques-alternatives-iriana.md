@@ -30,3 +30,8 @@
 - Les cinq scènes gardent leurs identifiants, leurs lieux et leurs paliers. Les choix changent les pistes et la démonstration publique. Les sauvegardes de la version précédente reprennent au prochain épisode joué, avec un raccord d’enquête si nécessaire ; une fin déjà terminée n’est pas rejouée automatiquement.
 - Le Conseil n’apprend que le faux sceau et la sortie des lettres. Alamma reste absent ; Iriana révèle en privé le scellement de son âme, déjà connu de Valurn, même en amitié. Le flirt est facultatif. Campagne, Mode Histoire, moments libres, confidences et rendez-vous inchangés.
 - **Vérifié :** build public et catalogue Studio, tests Iriana, Acte I, gameplay, calendrier et lecture. Le test Iriana passe les cinq épisodes sans Désir ni confidence, les trois pistes et les quatre reprises à mi-fil. Parcours navigateur à 390 et 720 px : accès au moment libre, raccord d’ancienne sauvegarde, départ de Valurn avant la révélation et sauvegarde du secret.
+
+## 7 décembre 2026 · Sésha · Sprites intimes
+
+**Validé par Valentin.** Six PNG fournis par Valentin, copiés à l’octet près et seulement renommés, dans `chronique-alternative/assets/sprites-intimate/iriana/` : smirk, troubled, shy, dreamy, calm, breathless. Ils n’apparaissent qu’en mode explicite, après le dévoilement et avant la CG de retombée, sur les trois routes au logis et les trois continuations de rendez-vous. Les textes ne sont pas retouchés. Les expressions déjà taguées dans les scènes (smirk, troubled, calm) sont reprises telles quelles.
+
