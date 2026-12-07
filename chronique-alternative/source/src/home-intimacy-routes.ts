@@ -220,6 +220,7 @@ const HOME_ROUTE_SEEDS: Record<string, HomeRouteSeed[]> = {
       reprise: ["Après avoir repris souffle, Iriana refuse que la nuit s’achève sur une seule décision. Elle vous ramène dans le fauteuil, inverse les places et vous ordonne en souriant de lui montrer votre propre manière de mener."],
       closing: ["Le diadème demeure près de l’oiseau jusqu’au matin. Iriana se rhabille d’abord de votre chemise et traverse votre maison avec une souveraineté qui n’appartient plus à la cour.", ["Iriana", "Votre toit n’a pas obéi à la princesse. Il a accueilli la femme. Je reviendrai pour cette insolence.", "smirk"]],
       after: sexText("Elle garde votre cuisse entre les siennes en contemplant le fauteuil déserté.", "Elle repose contre votre épaule, votre souffle encore sensible sous sa paume."),
+      visual: { revealChapter: 2, postOrgasmChapter: 6 },
     },
     {
       id: "fenetre-sans-couronne",
@@ -238,6 +239,7 @@ const HOME_ROUTE_SEEDS: Record<string, HomeRouteSeed[]> = {
       reprise: ["Plus tard, elle rouvre une fente dans les rideaux et vous invite à revenir contre la fenêtre. Cette fois, la posture est plus calme : assis·es ensemble sur le rebord, vos gestes se prolongent sans défi jusqu’à une seconde montée."],
       closing: ["À l’aube, Iriana laisse les rideaux entrouverts. Elle regarde la ville depuis vos draps, sans couronne et sans honte, comme une femme qui a choisi son propre point de vue.", ["Iriana", "Je croyais connaître chaque fenêtre d’Al’Gratal. J’ignorais que la plus libre pouvait appartenir à quelqu’un d’autre.", "calm"]],
       after: sexText("Elle embrasse votre épaule avant de regarder le jour revenir.", "Ses doigts suivent votre flanc tandis que la ville se rallume."),
+      visual: { revealChapter: 2, postOrgasmChapter: 6 },
     },
     {
       id: "oiseau-desobeissant",
@@ -256,6 +258,7 @@ const HOME_ROUTE_SEEDS: Record<string, HomeRouteSeed[]> = {
       reprise: ["Vous croyez le jeu terminé, mais l’oiseau repart au milieu de la nuit. Iriana ouvre un œil, sourit et réclame que la nouvelle manche se joue plus lentement, côte à côte sous les draps."],
       closing: ["L’oiseau s’arrête enfin, épuisé avant vous. Iriana le remonte une dernière fois puis renonce, préférant écouter le rythme irrégulier de votre respiration.", ["Iriana", "Je le déclarerais objet d’intérêt impérial si cela ne risquait pas de le rendre sérieux.", "smirk"]],
       after: sexText("Elle cale son genou entre vos jambes et s’endort avant la prochaine note.", "Elle laisse sa joue contre votre torse, loin de tout hymne."),
+      visual: { revealChapter: 1, postOrgasmChapter: 6 },
     },
   ],
 

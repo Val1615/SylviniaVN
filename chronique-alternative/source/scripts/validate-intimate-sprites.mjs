@@ -7,8 +7,8 @@ import { createServer } from "vite";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const src = (relative) => path.join(root, "source", "src", relative);
-const extensions = { naiah: "png", bellirith: "png" };
-const fallbacks = { bellirith: "haughty" };
+const extensions = { naiah: "png", bellirith: "png", iriana: "png" };
+const fallbacks = { bellirith: "haughty", iriana: "calm" };
 const asset = (character, mood) => path.join(root, "assets", "sprites-intimate", character, `${mood}.${extensions[character] || "webp"}`);
 
 const moods = {
@@ -18,6 +18,7 @@ const moods = {
   lineva: ["teasing", "passionate", "pouting", "smirk", "annoyed", "soft"],
   naiah: ["laugh", "soft", "teasing", "stern", "inviting", "smirk"],
   bellirith: ["teasing", "haughty", "inviting", "hungry", "sultry", "smug"],
+  iriana: ["smirk", "troubled", "calm", "shy", "dreamy", "breathless"],
 };
 
 function webpDeclaresAlpha(buffer) {
@@ -47,13 +48,13 @@ for (const [character, expressions] of Object.entries(moods)) {
     const buffer = readFileSync(file);
     totalBytes += buffer.length;
     assert(buffer.length > 25_000, `${character}/${expression}: asset anormalement petit`);
-    if (character !== "naiah" && character !== "bellirith") assert(webpDeclaresAlpha(buffer), `${character}/${expression}: WebP sans canal alpha déclaré`);
+    if (character !== "naiah" && character !== "bellirith" && character !== "iriana") assert(webpDeclaresAlpha(buffer), `${character}/${expression}: WebP sans canal alpha déclaré`);
 
     const identified = spawnSync("identify", ["-format", "%[channels]|%[opaque]", file], { encoding: "utf8" });
     assert.equal(identified.status, 0, `${character}/${expression}: image placeholder illisible`);
     if (identified.status === 0) {
       const [channels, opaque] = identified.stdout.trim().split("|");
-      if (character === "bellirith") {
+      if (character === "bellirith" || character === "iriana") {
         // PNG livrés tels quels : on vérifie seulement que la transparence est bien là.
         assert(channels.includes("a"), `${character}/${expression}: canal alpha non décodé`);
         assert.equal(opaque.toLocaleLowerCase(), "false", `${character}/${expression}: alpha présent mais aucun pixel transparent`);
@@ -251,7 +252,27 @@ try {
     assert(moods.bellirith.includes(applied[0][0].intimateMoods?.bellirith), `${context}: piste Bellirith absente`);
   }
 
-  for (const character of Object.keys(moods).filter((id) => id !== "bellirith")) {
+
+  let irianaRoutes = 0;
+  for (const sex of ["homme", "femme"]) {
+    for (const route of [...individual.intimacyRoutes("iriana", sex), ...home.homeIntimacyRoutes("iriana", sex)]) {
+      assert(route.visual, `${route.id}: progression visuelle Iriana absente`);
+      const { revealChapter, postOrgasmChapter } = route.visual;
+      assert(revealChapter >= 0 && revealChapter < postOrgasmChapter, `${route.id}: seuils CG Iriana incohérents`);
+      const moodsApplied = spriteSystem.withSoloIntimateMoods(route.chapters.explicite, "iriana", route.id);
+      assert(moodsApplied.every((chapter) => chapter.every((line) => moods.iriana.includes(line.intimateMood))), `${route.id}: expression Iriana inconnue`);
+      const visualBefore = cg.soloIntimateVisualState({ character: "iriana", mode: "explicite", surface: route.id.startsWith("home-") ? "home" : "route", step: "direction-lines", chapter: Math.max(0, revealChapter - 1), revealChapter, postOrgasmChapter });
+      assert.equal(visualBefore.useIntimateSprites, false, `${route.id}: sprite nu avant le dévoilement`);
+      const visualAfter = cg.soloIntimateVisualState({ character: "iriana", mode: "explicite", surface: route.id.startsWith("home-") ? "home" : "route", step: "direction-lines", chapter: revealChapter + 1, revealChapter, postOrgasmChapter });
+      assert.equal(visualAfter.useIntimateSprites, true, `${route.id}: sprites nus absents après le dévoilement`);
+      const visualSoft = cg.soloIntimateVisualState({ character: "iriana", mode: "suggestif", surface: route.id.startsWith("home-") ? "home" : "route", step: "direction-lines", chapter: revealChapter + 1, revealChapter, postOrgasmChapter });
+      assert.equal(visualSoft.useIntimateSprites, false, `${route.id}: sprite nu hors du mode explicite`);
+      irianaRoutes += 1;
+    }
+  }
+  assert(irianaRoutes >= 12, "routes Iriana non couvertes par les sprites intimes");
+
+  for (const character of Object.keys(moods).filter((id) => id !== "bellirith" && id !== "iriana")) {
     for (const route of individual.intimacyRoutes(character, "homme")) {
       assert(route.visual, `${route.id}: progression visuelle solo absente`);
       const text = route.chapters.explicite[route.visual.revealChapter]?.map((line) => line.text).join(" ") || "";
@@ -267,4 +288,4 @@ try {
   await server.close();
 }
 
-console.log(`Sprites intimes validés: 36 assets dont 6 placeholders Naïah et 6 PNG Bellirith inchangés, 18 CG, ${exactAlphaChecks || 24} contrôles alpha, transitions CG → sprites solo et trio.`);
+console.log(`Sprites intimes validés: 42 assets dont 6 placeholders Naïah, 6 PNG Bellirith et 6 PNG Iriana inchangés, 18 CG, ${exactAlphaChecks || 24} contrôles alpha, transitions CG → sprites solo et trio.`);

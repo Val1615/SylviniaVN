@@ -13,6 +13,8 @@ export const INTIMATE_SPRITE_MOODS = {
   naiah: ["laugh", "soft", "teasing", "stern", "inviting", "smirk"],
   // Six PNG livrés pour Bellirith, copiés à l’octet près et seulement renommés.
   bellirith: ["teasing", "haughty", "inviting", "hungry", "sultry", "smug"],
+  // Six PNG livrés pour Iriana, copiés à l’octet près et seulement renommés.
+  iriana: ["smirk", "troubled", "calm", "shy", "dreamy", "breathless"],
 } as const;
 
 export type IntimateSpriteCharacter = keyof typeof INTIMATE_SPRITE_MOODS;
@@ -24,6 +26,8 @@ export const INTIMATE_SPRITE_FALLBACKS: Record<IntimateSpriteCharacter, string> 
   naiah: "soft",
   // Bellirith n’a pas d’expression « soft » : sa pose la plus posée sert de repli.
   bellirith: "haughty",
+  // Iriana n’a pas d’expression « soft » : son apaisée sert de repli.
+  iriana: "calm",
 };
 
 const INTIMATE_SPRITE_EXTENSIONS: Record<IntimateSpriteCharacter, "webp" | "png"> = {
@@ -35,6 +39,7 @@ const INTIMATE_SPRITE_EXTENSIONS: Record<IntimateSpriteCharacter, "webp" | "png"
   // Leurs noms stables permettent de remplacer les placeholders sans toucher au code.
   naiah: "png",
   bellirith: "png",
+  iriana: "png",
 };
 
 const SOLO_PHASE_TRACKS: Record<IntimateSpriteCharacter, readonly string[]> = {
@@ -44,6 +49,7 @@ const SOLO_PHASE_TRACKS: Record<IntimateSpriteCharacter, readonly string[]> = {
   lineva: ["soft", "pouting", "smirk", "soft", "teasing", "passionate", "annoyed", "passionate", "soft", "soft"],
   naiah: ["soft", "smirk", "teasing", "laugh", "soft", "inviting", "stern", "teasing", "smirk", "soft"],
   bellirith: ["haughty", "teasing", "sultry", "inviting", "teasing", "hungry", "smug", "hungry", "sultry", "smug"],
+  iriana: ["calm", "shy", "smirk", "troubled", "dreamy", "breathless", "smirk", "troubled", "calm", "calm"],
 };
 
 /**
@@ -79,6 +85,7 @@ const SOLO_ROUTE_ACCENTS: Record<IntimateSpriteCharacter, readonly [needle: stri
   lineva: [["joueuse", "teasing"], ["tendre", "soft"], ["passionnee", "passionate"], ["commandement", "annoyed"]],
   naiah: [["jeu", "teasing"], ["illusion", "smirk"], ["rire", "laugh"], ["confiance", "soft"]],
   bellirith: [],
+  iriana: [["audience", "smirk"], ["fenetre", "calm"], ["oiseau", "breathless"], ["sans-couronne", "calm"], ["protocole", "troubled"], ["valse", "smirk"]],
 };
 
 const GROUP_CONTEXTS = {
@@ -178,6 +185,15 @@ function phaseMood(characterId: IntimateSpriteCharacter, routeId: string, chapte
   return resolveIntimateSpriteMood(characterId, accent && centralBeat && (chapterIndex + lineIndex) % 2 === 1 ? accent : base);
 }
 
+function writtenIntimateMood(characterId: IntimateSpriteCharacter, line: DialogueLine) {
+  // Iriana : les scènes taguent déjà smirk, troubled et calm sur le champ mood.
+  // On les reprend telles quelles pour que l’expression écrite soit celle affichée.
+  if (characterId !== "iriana") return undefined;
+  const written = line.intimateMood || line.mood;
+  const available = INTIMATE_SPRITE_MOODS[characterId] as readonly string[];
+  return written && available.includes(written) ? written : undefined;
+}
+
 /** Adds replay-stable, explicit moods to the actual intimate route only. */
 export function withSoloIntimateMoods(
   chapters: DialogueLine[][],
@@ -187,7 +203,7 @@ export function withSoloIntimateMoods(
   if (!hasIntimateSprites(characterId)) return chapters;
   return chapters.map((chapter, chapterIndex) => chapter.map((line, lineIndex) => ({
     ...line,
-    intimateMood: phaseMood(characterId, routeId, chapterIndex, lineIndex),
+    intimateMood: writtenIntimateMood(characterId, line) || phaseMood(characterId, routeId, chapterIndex, lineIndex),
   })));
 }
 
@@ -200,7 +216,7 @@ export function withSoloIntimateEnding(
   if (!hasIntimateSprites(characterId)) return lines;
   return lines.map((line, lineIndex) => ({
     ...line,
-    intimateMood: phaseMood(characterId, routeId, chapterIndex, lineIndex),
+    intimateMood: writtenIntimateMood(characterId, line) || phaseMood(characterId, routeId, chapterIndex, lineIndex),
   }));
 }
 

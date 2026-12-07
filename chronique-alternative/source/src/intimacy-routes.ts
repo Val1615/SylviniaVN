@@ -419,6 +419,7 @@ const ROUTE_SEEDS: Record<string, RouteSeed[]> = {
       ellipse: ["Iriana tire les rideaux, dépose sa couronne de l’autre côté et prononce votre prénom dans l’obscurité. La chronique reste avec les insignes abandonnés."],
       closing: ["Elle demeure nue de tout titre bien après que vos souffles se sont apaisés. Sa main cherche la vôtre sans ordre, sans révérence et sans témoin.", ["Iriana", "Demain, je remettrai la couronne. Ne la laissez pas effacer la femme qui vous a choisi ce soir.", "calm"]],
       after: sexText("Elle pose un baiser au creux de votre épaule avant de se blottir contre vous.", "Son front repose contre votre torse, à l’endroit où votre cœur répond encore au sien."),
+      visual: { revealChapter: 3, postOrgasmChapter: 6 },
     },
     {
       id: "protocole-renverse",
@@ -436,6 +437,7 @@ const ROUTE_SEEDS: Record<string, RouteSeed[]> = {
       ellipse: ["Sa robe rejoint le diadème. Vous restez visible dans son regard jusqu’à ce qu’Iriana ferme elle-même les rideaux sur la suite."],
       closing: ["Iriana récupère son souffle avant ses insignes. Elle ne remercie pas comme après un service ; elle vous embrasse comme après une vérité.", ["Iriana", "Vous ne m’avez rien pris. Vous m’avez laissé choisir de déposer le reste.", "calm"]],
       after: sexText("Elle garde votre main contre sa taille, là où aucun ruban ne la serre plus.", "Elle laisse sa jambe reposer sur la vôtre sans corriger la position."),
+      visual: { revealChapter: 3, postOrgasmChapter: 6 },
     },
     {
       id: "valse-privee",
@@ -453,6 +455,7 @@ const ROUTE_SEEDS: Record<string, RouteSeed[]> = {
       ellipse: ["La musique poursuit seule ses tours derrière les rideaux. Lorsque le récit s’éloigne, la couronne est déjà trop loin pour rejoindre la danse."],
       closing: ["Vous regagnez le parquet pieds nus, encore enlacé·es. Iriana laisse la dernière valse s’achever sans pose finale.", ["Iriana", "Je préfère cette danse lorsqu’elle ne prouve rien à personne.", "calm"]],
       after: sexText("Elle garde sa joue contre la vôtre pendant le dernier accord.", "Elle suit votre respiration jusqu’à retrouver un tempo calme."),
+      visual: { revealChapter: 3, postOrgasmChapter: 6 },
     },
   ],
 
