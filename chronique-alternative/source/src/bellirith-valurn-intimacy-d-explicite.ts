@@ -13,6 +13,8 @@ import { b, p, v, type BVChapter } from "./bellirith-valurn-intimacy-kit";
  * langue, mains, pénétration), intégrés au trio à côté de ceux qu’ils ont avec vous. L’orientation choisie
  * ne règle que vos propres rapports : en hétéro, vous ne touchez intimement que la personne du sexe opposé.
  * Le désir de Bellirith naît toujours de vos refus et de vos reprises en main, jamais de votre docilité.
+ * En jeu, personne ne justifie leur relation : la complicité se lit dans les gestes, sans commentaire
+ * (consigne de Valentin, 7 décembre 2026).
  * La brûlure de Valurn n’est mentionnée qu’une fois, au dévoilement (VALURN_REVEAL, ajouté par
  * bellirith-valurn-intimacy-d.ts au deuxième temps).
  *
@@ -54,7 +56,7 @@ const X_HOMME_HETERO: Twelve = [
   [
     "Les mains de Valurn trouvent les agrafes au creux du dos de Bellirith et les défont une à une, lentement, comme on ouvre une lettre déjà lue. Elle se lève pour lui faciliter la tâche et reste face à vous. La soie noire glisse, s’attarde à la pointe de ses seins, cède enfin.",
     "Elle ne cache rien : peau pâle comme une cendre fraîche, hanches pleines, mèches rouges collées à la nuque par la chaleur du feu. Valurn referme les paumes sur sa poitrine, par-derrière, et la soupèse avec une familiarité qui vous coupe le souffle.",
-    b("Tu regardes ses mains. Ne fais pas cette tête, {player}. Demi-frère, et par notre père seulement. Chez nous, ça n’a jamais arrêté personne.", "teasing"),
+    b("Tu regardes ses mains. Elles connaissent le chemin. Toi, tu n’as encore rien ôté.", "teasing"),
     b("Ta chemise. Maintenant.", "haughty"),
     p("Non. Tout à l’heure."),
     "Elle plisse les yeux, puis rit, bas, et se laisse aller contre le torse nu de Valurn pour mieux vous regarder ne pas obéir.",
@@ -230,7 +232,7 @@ const X_FEMME_HETERO: Twelve = [
   [
     "Bellirith défait la ceinture de son frère d’une main experte, sans regarder ce qu’elle fait, les yeux fixés sur vous. Vous vous levez face à lui et délacez vous-même votre robe, un lacet après l’autre, en prenant tout votre temps.",
     "Le tissu tombe. Valurn vous regarde comme on regarde un incendie qu’on n’a pas allumé, avec respect et un peu d’envie. Derrière lui, Bellirith a laissé glisser sa propre robe ; nue dans le contre-jour du feu, elle enlace son frère par la taille et pose le menton sur son épaule.",
-    b("Demi-frère, {player}. Par notre père, rien de plus. Ne fais pas ces yeux-là : chez nous, on partage ce qui nous plaît.", "sultry"),
+    b("Ne fais pas ces yeux-là, {player}. Regarde-nous encore. Je veux voir ce que ça te fait.", "sultry"),
     p("Je n’ai rien dit."),
     b("Tes yeux l’ont dit pour toi.", "teasing"),
   ],
@@ -317,7 +319,7 @@ const X_FEMME_BI: Twelve = [
   [
     "Bellirith délace votre robe dans votre dos, ses griffes effleurant chaque vertèbre comme les touches d’un clavier. Valurn embrasse votre épaule à mesure qu’elle la dénude, puis votre gorge, puis l’arrondi d’un sein, avec une patience qui vous met au supplice.",
     "Le tissu glisse jusqu’à vos hanches, puis plus bas. Bellirith se dévêt d’un mouvement d’épaule, nue d’un coup, et défait la ceinture de son frère sans quitter vos yeux.",
-    b("Demi, par notre père. Et démons tous les deux. On partage, chez nous. Tu partages aussi ?", "sultry"),
+    b("Regarde. Ou viens. Je te laisse choisir par où tu entres dans le jeu.", "sultry"),
     p("Je vais d’abord regarder."),
     v("Elle va d’abord regarder. Applique-toi, ma sœur.", "amused"),
   ],

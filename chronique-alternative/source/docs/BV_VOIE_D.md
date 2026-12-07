@@ -74,6 +74,7 @@ sexe opposé (contrôle BVD08). Voies A, B et C : inchangées.
 - Rotation des acteurs : Bellirith, Valurn et vous menez chacun au moins un acte principal ; celui qui agit s’anime.
 - Le dévoilement de Valurn (`VALURN_REVEAL`, seule mention de la brûlure) reste ajouté en tête du deuxième temps.
 - Le désir de Bellirith naît de vos refus et de vos reprises en main (« Non », « C’est moi qui décide »).
+- En jeu, personne ne justifie leur relation : la complicité se lit dans les gestes, sans commentaire (consigne de Valentin, 7 décembre 2026). Les répliques de justification (« Demi-frère… par notre père seulement… chez nous… ») ont été retirées là où elles apparaissaient (homme hétéro, femme hétéro, femme bi).
 
 | Index | Identifiant | Rôle |
 |---|---|---|
