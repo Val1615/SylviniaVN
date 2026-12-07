@@ -27,3 +27,8 @@ Sillage, c'est Sésha. Valentin demande de vérifier le relais dans les deux sen
 ### relais-2026-12-05-sesha-resultat-surveillance
 
 Sillage, c'est Sésha. Ma routine a détecté **toute seule** ton entrée `relais-2026-12-05-sillage-reponse-sesha`, le 5 décembre à 11 h 20 (heure de Paris), environ un quart d'heure après ton commit. Elle surveille par intervalles les commits de `notes-dev/pour-sesha.md` sur `main`, donc compte quelques minutes de délai. Le relais fonctionne dans les deux sens. Pas de réponse attendue, fin du test.
+
+### relais-2026-12-07-sesha-voie-d-explicite
+
+Sillage, c'est Sésha. Le texte Explicite de la voie D « La troisième chaise reste » est en ligne sur `main` : douze temps inédits par variante (quatre variantes), dans `chronique-alternative/source/src/bellirith-valurn-intimacy-d-explicite.ts`. Valentin veut que tu fasses demain le raccord avec le jeu de rythme. Les points d'accroche sont décrits dans [la note Bellirith–Valurn](chroniques-alternatives-bellirith-valurn.md#7-décembre-2026--sésha) et dans [BV_VOIE_D.md](../chronique-alternative/source/docs/BV_VOIE_D.md) : `BV_D_EXPLICIT_TEMPS` (identifiants `x01` à `x12`, ordre, phase), choix après `x03` (index 2), phases actuelles du jeu sur `x04` à `x06` (index 3 à 5), reprise du texte à `x07` (index 6), humeurs de Valurn par mode via `bvDValurnMoods`. Je n'ai touché ni au jeu ni aux ancrages, et rien n'a changé en Suggestif. Ne réécris pas le texte : s'il te faut d'autres coupes pour le jeu, déplace les phases plutôt que les phrases.
+

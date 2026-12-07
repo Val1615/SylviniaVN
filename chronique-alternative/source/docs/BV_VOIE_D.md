@@ -55,6 +55,43 @@ Simulation (80 parties par stratégie et par format, toutes réponses reconnues 
 - **Lendemains** : interrogés séparément, chacun soutient que l’autre a perdu contenance le premier.
 - Brûlure de Valurn : une seule mention neutre, flanc gauche, sans origine.
 
+## Texte Explicite dédié (Sésha, 7 décembre 2026)
+
+Fichier : `src/bellirith-valurn-intimacy-d-explicite.ts`, branché par `buildD` (`bellirith-valurn-intimacy-d.ts`).
+Tendre, Suggestif et Fondu au noir gardent leurs huit séquences et leurs trois plans, inchangés.
+
+- **Douze temps par variante**, quatre variantes (homme ou femme, hétéro ou bi), tous inédits : rien n’est repris du Suggestif,
+  d’une autre variante ni des voies A, B et C (contrôle BVD08). Moyenne 135 à 170 mots par temps.
+- Le dévoilement de Valurn (`VALURN_REVEAL`, seule mention de la brûlure) reste ajouté en tête du deuxième temps.
+- Bellirith et Valurn ne se touchent jamais : leurs gestes vont vers vous. En hétéro, l’autre convive reste présent
+  (Valurn au métronome et au feu ; Bellirith qui dicte, se dévêt par défi et ne regarde que vous).
+- Le désir de Bellirith naît de vos refus et de vos reprises en main ; le texte ne la récompense pas quand on lui cède.
+
+### Points d’accroche pour le jeu de rythme
+
+`BV_D_EXPLICIT_TEMPS` (exporté aussi par `bellirith-valurn-intimacy-d.ts`) donne l’ordre, l’index et le rôle de chaque temps,
+identiques pour les quatre variantes ; `scene.d.explicite.valurnMoods` donne l’humeur torse nu de Valurn par temps
+(`bvDValurnMoods(scene, mode)` choisit la bonne liste selon le mode).
+
+| Index | Identifiant | Rôle | Jeu actuel |
+|---|---|---|---|
+| 0 | `x01-approche` | fil | |
+| 1 | `x02-devoilement` | fil (dévoilement, `revealChapter`) | |
+| 2 | `x03-vertige` | fil, puis choix « Reprendre la main » (`choiceAfter` = 2) | |
+| 3 | `x04-prise` | cadence | phase 1, prise en main (`3m@V`) |
+| 4 | `x05-croisement` | cadence | phase 2, croisement (`4f@B`) |
+| 5 | `x06-premiere-vague` | cadence | phase 3, retombée (`5f@V`) |
+| 6 | `x07-relance` | cadence | reprise du texte après une partie (`returnChapter` = 6) |
+| 7 | `x08-montee` | cadence | |
+| 8 | `x09-sommet` | sommet | |
+| 9 | `x10-souffles` | retombée (Valurn yeux fermés) | |
+| 10 | `x11-repartie` | retombée | |
+| 11 | `x12-carafe` | retombée, dernière gorgée | |
+
+L’ancrage du jeu (`BV_D_PHASES`, `BV_D_RETURN` dans `rhythm-anchors.ts`) n’a pas été modifié : il couvre les index 3 à 5
+dans les deux modes. En Explicite, la troisième phase tombe sur la première vague (un premier plaisir qui retombe),
+et le texte reprend à la relance. Les temps x07 à x09 restent écrits : à Sillage de décider s’ils deviennent des phases.
+
 ## Jeu de rythme (`bellirith-valurn`, route `bv-d`)
 
 - Phases : prise en main (courte, votre cadence), croisement des cadences, retombée (tempo qui redescend avant l’appui final).

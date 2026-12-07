@@ -4,7 +4,7 @@ import type { IntimacyMode, PlayerSex } from "./date-scenes";
 import { spritePath } from "./sprite-system";
 import { INTIMATE_SPRITE_MOODS, intimateSpritePath } from "./intimate-sprite-system";
 import { bvLine, bvRenderChapters, bvRenderOpening } from "./bellirith-valurn-intimacy-kit";
-import { BV_D_APPROACH, BV_D_DECLINE, bvDApproachLabel, bvDIntimacyScene, type BVDBranch, type BVDStop, type BVDVariant } from "./bellirith-valurn-intimacy-d";
+import { BV_D_APPROACH, BV_D_DECLINE, bvDApproachLabel, bvDIntimacyScene, bvDValurnMoods, type BVDBranch, type BVDStop, type BVDVariant } from "./bellirith-valurn-intimacy-d";
 import { BV_D_RHYTHM_VALURN, bvDValurnSpritePath, isBVDValurnMood } from "./bellirith-valurn-sprites-d";
 import { storeRhythmSave } from "./rhythm-intimacy-engine";
 import { RhythmIntimacyGame, type RhythmResult } from "./rhythm-intimacy-ui";
@@ -173,7 +173,7 @@ export function BVDIntimacyModal({ mode, sex, replay = false, background, format
   const revealed = shown && visualChapter >= scene.revealChapter && mode !== "ellipse";
   const bellirithNude = revealed && mode === "explicite";
   const valurnTorse = revealed && (mode === "explicite" || mode === "suggestif");
-  const valurnMood = step === "rhythm" ? BV_D_RHYTHM_VALURN[Math.min(BV_D_RHYTHM_VALURN.length - 1, rhythmSection)] : d.valurnMoods[visualChapter];
+  const valurnMood = step === "rhythm" ? BV_D_RHYTHM_VALURN[Math.min(BV_D_RHYTHM_VALURN.length - 1, rhythmSection)] : bvDValurnMoods(scene, mode)[visualChapter];
   const sprite = (who: "bellirith" | "valurn", index: number) => {
     const speaking = step === "rhythm" ? rhythmActors.includes(who) : Boolean(line && actingCharacterIds(line, ["bellirith", "valurn"]).includes(who));
     let src: string; let channel: string;
