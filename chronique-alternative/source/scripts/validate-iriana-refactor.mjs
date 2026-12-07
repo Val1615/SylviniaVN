@@ -4,7 +4,7 @@ import { createServer } from "vite";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const hooksId = "iriana-test-hooks";
-const actions = ["game", "dialogue", "setGame", "openCharacterScene", "advanceDialogue", "selectChoice", "startSecretConversation"];
+const actions = ["game", "dialogue", "modal", "setModal", "startDate", "startDateIntimacy", "setGame", "openCharacterScene", "advanceDialogue", "selectChoice", "startSecretConversation"];
 const exports = ["createGame", "hydrateGame", "DEFAULT_PLAYER", "routeAvailableAtPlace", "routeNarrativeReady", "characterPlace", "sceneFor", "choicesForDialogue", "secretConversationReady", "relationshipNarrativeProgress", "socialSceneReady"];
 const server = await createServer({ root, appType: "custom", logLevel: "silent", server: { middlewareMode: true }, plugins: [{
   name: "iriana-test-engine",
@@ -65,7 +65,8 @@ try {
     throw new Error(`${scene.id}: aucun créneau jouable`);
   }
   function play(id, choose, kind = "route") {
-    if (kind === "secret") act("startSecretConversation", id);
+    if (kind === "date") act("startDate", id);
+    else if (kind === "secret") act("startSecretConversation", id);
     else act("openCharacterScene", "iriana");
     if (id) assert.equal(api.dialogue?.scene.id, id);
     const shown = [];
@@ -189,6 +190,42 @@ try {
   assert.ok(social.SOCIAL_SCENES.find((s) => s.id === "iv-open-truth").requiresFlags.includes("iv-cross-quest-open"));
   assert.ok(!social.SOCIAL_SCENES.some((s) => s.id === "iriana-after-mother"));
   console.log("OK · ancienne sauvegarde intacte, nouveau fil accessible, aucune annonce prématurée du trouple");
+  const { DATE_SCENES } = await server.ssrLoadModule("/src/date-scenes.ts");
+  const dates = DATE_SCENES.filter((date) => date.character === "iriana");
+  assert.deepEqual(dates.map((date) => date.id), ["date-iriana-market", "date-iriana-ballroom"]);
+  for (const [index, date] of dates.entries()) {
+    const prefix = index === 0 ? "dim" : "dib";
+    const baseline = structuredClone(state);
+    Object.assign(baseline.relationships.iriana, { stage: 5, trust: 55, affection: 55 });
+    assert.ok(date.intro.length >= 12);
+    assert.deepEqual(date.choices.filter((choice) => choice.effects.desire).map((choice) => choice.id), [prefix + "-a"]);
+    for (const suffix of ["-l", "-s"]) {
+      // Même une jauge déjà haute ne transforme pas un choix amical en invitation.
+      baseline.relationships.iriana.desire = 50;
+      init(baseline);
+      play(date.id, (choice) => choice.id === prefix + suffix, "date");
+      assert.equal(api.modal?.kind, "date-result");
+      assert.equal(api.game.relationships.iriana.desire, 50);
+      assert.ok(api.game.dateHistory.includes(date.id));
+      act("startDateIntimacy", date.id);
+      assert.equal(api.modal?.kind, "date-result");
+      assert.ok(!api.game.flags.includes("iriana-platonic"));
+    }
+    const gain = date.choices.find((choice) => choice.id === prefix + "-a").effects.desire;
+    for (const offset of [-1, 0]) {
+      baseline.relationships.iriana.desire = date.minDesire - gain + offset;
+      init(baseline);
+      play(date.id, (choice) => choice.id === prefix + "-a", "date");
+      assert.equal(api.game.relationships.iriana.desire, date.minDesire + offset);
+      assert.equal(api.modal?.kind, "date-result");
+      act("startDateIntimacy", date.id);
+      assert.equal(api.modal?.kind, offset ? "date-result" : "intimacy");
+      act("setModal", null);
+      act("startDateIntimacy", date.id);
+      assert.equal(api.modal, null, "Refuser ou quitter le résultat ne laisse pas d’accord en attente");
+    }
+  }
+  console.log("OK · deux rendez-vous, amitié même à fort Désir, flirt au seuil exact, fermeture sans verrou");
 } finally {
   await server.close();
 }
