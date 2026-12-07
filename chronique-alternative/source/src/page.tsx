@@ -40,6 +40,7 @@ import {
 } from "./heritages-data";
 import { SOCIAL_SCENES, type SocialScene } from "./social-scenes";
 import { DATE_SCENES, type DateScene, type PlayerSex } from "./date-scenes";
+import { irianaDateContinuationReady, irianaDateRomanceChosen } from "./iriana-date-rules";
 import { INTIMACY_PROFILES, directionChapters, intimacyDirections, intimacyEnding, intimacyOpening, type IntimacyChoice, type IntimacyDirectionChoice } from "./intimacy-scenes";
 import { linevaDateApproaches, linevaDateIntimacyPhase } from "./lineva-date-intimacy";
 import { allennaDateApproaches, allennaDateIntimacyPhase } from "./allenna-date-intimacy";
@@ -487,7 +488,7 @@ type ModalState =
   | { kind: "home-pair-date-result"; pairId: string }
   | { kind: "home-date-result"; character: string; score: number }
   | { kind: "intimacy"; character: string; background?: string; replay?: boolean; dateId?: string; home?: boolean; rhythm?: boolean; rhythmRoute?: string }
-  | { kind: "date-result"; character: string; dateId: string }
+  | { kind: "date-result"; character: string; dateId: string; choiceId?: string }
   | { kind: "group-date-planner" }
   | { kind: "group-date-result"; groupDateId: string; replay?: boolean }
   | { kind: "group-intimacy"; groupDateId: string; background?: string; replay?: boolean; rhythm?: boolean; rhythmRoute?: string }
@@ -4268,8 +4269,8 @@ export default function Home() {
     setDialogue(null);
     if ((!replay || hnGroupDate) && groupDateCanBecomeIntimate && groupDate) {
       setModal({ kind: "group-date-result", groupDateId: groupDate.id, ...(replay ? { replay: true } : {}) });
-    } else if (!replay && dateCanBecomeIntimate && date) {
-      setModal({ kind: "date-result", character: date.character, dateId: date.id });
+    } else if (!replay && date && (dateCanBecomeIntimate || (date.character === "iriana" && dialogue.chosen))) {
+      setModal({ kind: "date-result", character: date.character, dateId: date.id, choiceId: dialogue.chosen?.id });
     } else if (intimateCharacter) {
       setModal({ kind: "intimacy", character: intimateCharacter, background, replay });
     } else if (consumesTime && !date && !groupDate && !dialogue.scene.departure) {
@@ -5264,6 +5265,8 @@ export default function Home() {
     // elle ne conditionne donc jamais la suite d’un rendez-vous choisi.
     const desireReady = !refactoredDate || date?.character === "bellirith" || Boolean(game?.settings.unlockAll || (game && date && game.relationships[date.character].desire >= (date.minDesire || 22)));
     if (!game || !date || !desireReady || !game.dateHistory.includes(date.id) || !publicDateUnlocked(game, date)) return;
+    if (date.character === "iriana" && (modal?.kind !== "date-result" || modal.dateId !== date.id
+      || !irianaDateContinuationReady(date, modal.choiceId, game.relationships.iriana.desire, game.settings.unlockAll))) return;
     setModal({ kind: "intimacy", character: date.character, dateId: date.id, background: date.intimacySetting.background || spotById(date.spot)?.background });
   }
 
@@ -8169,6 +8172,18 @@ function GameModal({ onRhythmRelation, modal, game, onClose, onActivityClose, bu
   if (modal.kind === "date-result") {
     const character = CHARACTERS.find((entry) => entry.id === modal.character)!;
     const date = DATE_SCENES.find((entry) => entry.id === modal.dateId)!;
+    if (character.id === "iriana") {
+      const romantic = irianaDateRomanceChosen(date.id, modal.choiceId);
+      const ready = irianaDateContinuationReady(date, modal.choiceId, game.relationships.iriana.desire, game.settings.unlockAll);
+      const market = date.id === "date-iriana-market";
+      const text = market
+        ? romantic ? "Iriana vous lâche la main quand le garçon sort de la maison de thé. Il reste une table au calme si vous voulez rester ensemble." : "Iriana vous montre une dernière fois son oiseau avant de le mettre en poche. Le garde a reposé le tissu. Vous le laissez reprendre sa place."
+        : romantic ? "Le coffret s’est tu. Iriana ne vous lâche pas tout de suite la main." : "Iriana reprend le coffret. Elle vous confie le ruban qui retient la manivelle pendant qu’elle ferme la salle.";
+      return <V2Resultat background={spotById(date.spot)?.background} characters={[character]} surtitre="Rendez-vous avec Iriana" titre={date.title} texte={text}>
+        {ready && <button type="button" className="btn principal primary-action" onClick={() => startDateIntimacy(date.id)}>{market ? "Rester avec Iriana à la maison de thé" : "Rester encore avec Iriana"}</button>}
+        <button type="button" className={ready ? "btn secondary-action" : "btn principal primary-action"} onClick={onClose}>{romantic ? "Se quitter sur ce moment" : "Terminer le rendez-vous"}</button>
+      </V2Resultat>;
+    }
     const naiah = character.id === "naiah";
     const refactored = (["lineva", "allenna"].includes(character.id) || character.id === "bellirith") || AUTHORED_DATE_CHARACTERS.has(character.id);
     const bellirith = character.id === "bellirith";

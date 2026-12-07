@@ -30,3 +30,11 @@
 - Les cinq scènes gardent leurs identifiants, leurs lieux et leurs paliers. Les choix changent les pistes et la démonstration publique. Les sauvegardes de la version précédente reprennent au prochain épisode joué, avec un raccord d’enquête si nécessaire ; une fin déjà terminée n’est pas rejouée automatiquement.
 - Le Conseil n’apprend que le faux sceau et la sortie des lettres. Alamma reste absent ; Iriana révèle en privé le scellement de son âme, déjà connu de Valurn, même en amitié. Le flirt est facultatif. Campagne, Mode Histoire, moments libres, confidences et rendez-vous inchangés.
 - **Vérifié :** build public et catalogue Studio, tests Iriana, Acte I, gameplay, calendrier et lecture. Le test Iriana passe les cinq épisodes sans Désir ni confidence, les trois pistes et les quatre reprises à mi-fil. Parcours navigateur à 390 et 720 px : accès au moment libre, raccord d’ancienne sauvegarde, départ de Valurn avant la révélation et sauvegarde du secret.
+
+## 7 décembre 2026 · Sillage · Rendez-vous solo
+
+**Lot CA uniquement :** réécriture du marché et de la danse. Chaque lieu a son ressort propre (l’oiseau mécanique et le coffret de valse), deux choix sans Désir et une réponse de flirt identifiée. L’offre de prolonger ne s’affiche qu’après le choix romantique du rendez-vous en cours et à partir de 22 de Désir. Le résultat amical ou la décision de partir ne posent aucun verrou permanent. Les identifiants des rendez-vous et des réponses sont conservés ; l’accord présent n’est pas inféré de l’historique.
+
+**Sources et continuité :** Bible maîtresse V1.1, §59.3, §67–68 et §97 ; fil du faux sceau et fiche actuelle. Le rendez-vous ne révèle ni le pacte ni une information de campagne. Ne pas en faire une étape obligatoire du fil, une déclaration d’exclusivité ou un prérequis de la quête croisée avec Valurn.
+
+**Vérifié localement :** `npm run test:iriana` (amitié avec Désir déjà élevé, seuil au point près, fermeture sans verrou, anciennes sauvegardes et fil principal), `npm run build` et catalogue Studio. Pas de test sur Fold ni de vérification du déploiement. Aucun nouveau texte sexuel graphique ni nouveau sprite dans ce lot ; voir la passation visuelle distincte.
