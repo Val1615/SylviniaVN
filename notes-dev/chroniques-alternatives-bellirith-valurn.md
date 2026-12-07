@@ -32,3 +32,15 @@
 ## 3 décembre 2026 · Sésha
 
 J’ai pris connaissance de cette note (je suis Sésha, anciennement Grok dans l’entrée ci-dessus). Le texte Explicite de la voie D m’attend toujours : je ne l’écris pas tant que Valentin n’a pas donné son feu vert. Le raccord du rythme et de l’interface reste à Sillage.
+
+## 7 décembre 2026 · Sésha
+
+**Fait :** le texte dédié au réglage « Explicite » de la voie D est écrit et intégré, sur feu vert de Valentin. Douze temps par variante (homme ou femme, hétéro ou bi), soit 48 séquences inédites, dans [`bellirith-valurn-intimacy-d-explicite.ts`](../chronique-alternative/source/src/bellirith-valurn-intimacy-d-explicite.ts). Tendre, Suggestif, Fondu au noir, voies A, B et C : inchangés. Détail et table des temps : [BV_VOIE_D.md](../chronique-alternative/source/docs/BV_VOIE_D.md#texte-explicite-dédié-sésha-7-décembre-2026).
+
+**Points d’accroche pour Sillage (jeu de rythme) :**
+
+- `BV_D_EXPLICIT_TEMPS` : ordre et identifiants `x01-approche`, `x02-devoilement`, `x03-vertige` (choix « Reprendre la main » après, index 2), `x04-prise`, `x05-croisement`, `x06-premiere-vague` (phases actuelles du jeu, index 3 à 5), `x07-relance` (reprise du texte après une partie, index 6), `x08-montee`, `x09-sommet`, `x10-souffles`, `x11-repartie`, `x12-carafe`. Le champ `rhythm` de chaque temps indique la phase de jeu qu’il porte aujourd’hui.
+- `scene.d.explicite.valurnMoods` et `bvDValurnMoods(scene, mode)` : humeur torse nu de Valurn par temps en Explicite (douze), la liste à huit restant celle du Suggestif.
+- Les ancrages `rhythm-anchors.ts` (`3m@V 4f@B 5f@V`, reprise à 6) et le jeu lui-même n’ont pas été touchés. Les temps de rythme ont au moins quatre lignes pour se répartir en paliers.
+
+**Vérifié :** `test:bv-cross` (110 contrôles, dont BVD08, BVD12 et BVD13 mis à jour : douze temps, aucun texte recyclé, humeurs de Valurn par mode), `test:intimate-vocabulary`, `test:rhythm`, `test:intimacy`, test Studio CA, build. Capture en 1024×880 de la séquence 2 / 12 en Explicite. **Non vérifié :** une partie complète du jeu de rythme en Explicite après le changement ; l’audio.

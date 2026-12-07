@@ -1,5 +1,9 @@
 import type { PlayerSex } from "./date-scenes";
+import type { IntimacyMode } from "./date-scenes";
 import { b, p, v, type BVChapter, type BVIntimacyScene } from "./bellirith-valurn-intimacy-kit";
+import { BV_D_EXPLICIT, BV_D_EXPLICIT_TEMPS, type BVDTemps } from "./bellirith-valurn-intimacy-d-explicite";
+
+export { BV_D_EXPLICIT_TEMPS, type BVDTemps };
 
 export type BVDVariant = "hetero" | "bi";
 export const isBVDVariant = (value: unknown): value is BVDVariant => value === "hetero" || value === "bi";
@@ -37,7 +41,13 @@ export type BVDExtras = {
   seconde: { resume: Choice; stop: Choice };
   stop: Choice;
   stopped: BVChapter;
+  /** Humeurs torse nu de Valurn par séquence (Tendre, Suggestif : huit séquences). */
   valurnMoods: readonly string[];
+  /**
+   * Explicite : texte dédié (douze temps, bellirith-valurn-intimacy-d-explicite.ts). Mêmes choix et mêmes
+   * index de jeu (choiceAfter, rhythmChapters) que les autres modes ; seules les humeurs de Valurn diffèrent.
+   */
+  explicite: { temps: readonly BVDTemps[]; valurnMoods: readonly string[] };
 };
 export type BVIntimacySceneD = BVIntimacyScene & { d: BVDExtras };
 
@@ -98,6 +108,7 @@ function buildD(sex: PlayerSex, variant: BVDVariant): BVIntimacySceneD {
   const male = sex === "homme";
   const two = variant === "bi";
   const beats = male ? (two ? HOMME_BI : HOMME_HETERO) : (two ? FEMME_BI : FEMME_HETERO);
+  const x = BV_D_EXPLICIT[`${sex}-${variant}`];
   const opening: BVChapter = [
     p(male
       ? (two ? "Oui. Bellirith, j’ai envie de rester près de toi. Valurn, de vous aussi." : "Oui. Bellirith, j’ai envie de rester près de toi.")
@@ -113,12 +124,13 @@ function buildD(sex: PlayerSex, variant: BVDVariant): BVIntimacySceneD {
     background: "algratal-music-room", music: "intimate",
     revealChapter: 1,
     opening,
-    positions: ["fauteuil", "rapprochement", "repartie", "attente", "croisement", "retombée", "canapé", "carafe"],
-    bellirithMoods: ["", "teasing", "haughty", "inviting", "hungry", "sultry", "smug", "teasing"],
+    // Positions et humeurs de Bellirith : par séquence explicite (douze temps).
+    positions: x.positions,
+    bellirithMoods: x.bellirithMoods,
     chapters: {
       tendre: beats,
       suggestif: beats.map((chapter, i) => i === 1 ? [VALURN_REVEAL, ...chapter] : chapter),
-      explicite: beats.map((chapter, i) => i === 1 ? [VALURN_REVEAL, ...chapter] : i === 5 ? [...chapter, "La flamme baisse. Vous restez à trois jusqu’à ce que le salon se taise."] : chapter),
+      explicite: x.chapters.map((chapter, i) => i === 1 ? [VALURN_REVEAL, ...chapter] : chapter),
       ellipse: [
         [male ? "Bellirith vous rapproche de son fauteuil. Valurn reste près d’elle." : "Valurn rapproche son fauteuil des vôtres."],
         [two ? (male ? "Valurn prend votre main quand vous la lui tendez." : "Bellirith se tourne vers vous quand vous l’appelez.") : "Le chandelier s’éteint."],
@@ -148,6 +160,7 @@ function buildD(sex: PlayerSex, variant: BVDVariant): BVIntimacySceneD {
       stop: { label: "Arrêter ici", detail: "La nuit s’arrête ici.", lines: [p("Je préfère qu’on s’arrête.")] },
       stopped: [b("D’accord."), v("Je vous laisse la carafe. Vous voulez que j’ouvre la porte ?"), "Le salon retrouve le bruit du feu."],
       valurnMoods: ["", "taquin", "joute", "complice", "sourire-essouffle", "souffle-court", "yeux-fermes", "provocateur"],
+      explicite: { temps: BV_D_EXPLICIT_TEMPS, valurnMoods: x.valurnMoods },
     },
   };
 }
@@ -157,6 +170,11 @@ export const BV_D_HOMME = buildD("homme", "hetero");
 const BV_D_FEMME_BI = buildD("femme", "bi");
 const BV_D_HOMME_BI = buildD("homme", "bi");
 export const BV_D_SCENES: readonly BVIntimacySceneD[] = [BV_D_FEMME, BV_D_HOMME, BV_D_FEMME_BI, BV_D_HOMME_BI];
+
+/** Humeurs de Valurn torse nu selon le mode : l’Explicite a ses douze temps, les autres modes huit. */
+export function bvDValurnMoods(scene: BVIntimacySceneD, mode: IntimacyMode): readonly string[] {
+  return mode === "explicite" ? scene.d.explicite.valurnMoods : scene.d.valurnMoods;
+}
 
 export function bvDIntimacyScene(sex: PlayerSex, variant: BVDVariant): BVIntimacySceneD {
   return sex === "homme" ? (variant === "bi" ? BV_D_HOMME_BI : BV_D_HOMME) : (variant === "bi" ? BV_D_FEMME_BI : BV_D_FEMME);

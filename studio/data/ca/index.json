@@ -1065,10 +1065,10 @@
    "key": "bellirith-valurn-intimacy-d",
    "label": "Bellirith × Valurn · intimité d",
    "group": "Bellirith × Valurn",
-   "hash": "c27c9039f9eb89cc",
+   "hash": "b5ae6fc4344b50bd",
    "scenes": 11,
    "counts": {
-    "s": 124,
+    "s": 123,
     "t": 0,
     "n": 0,
     "a": 4
@@ -1093,6 +1093,46 @@
      "id": "bellirith-valurn-intimacy-d:a1cmnuve",
      "path": "END",
      "len": 4
+    }
+   ]
+  },
+  {
+   "key": "bellirith-valurn-intimacy-d-explicite",
+   "label": "Bellirith × Valurn · intimité d explicite",
+   "group": "Bellirith × Valurn",
+   "hash": "dd4b965458bcb890",
+   "scenes": 13,
+   "counts": {
+    "s": 283,
+    "t": 0,
+    "n": 0,
+    "a": 5
+   },
+   "collections": [
+    {
+     "id": "bellirith-valurn-intimacy-d-explicite:a1rd77qf",
+     "path": "BV_D_EXPLICIT_TEMPS",
+     "len": 12
+    },
+    {
+     "id": "bellirith-valurn-intimacy-d-explicite:a03iodkv",
+     "path": "BV_D_EXPLICIT.homme-hetero.positions",
+     "len": 12
+    },
+    {
+     "id": "bellirith-valurn-intimacy-d-explicite:a0prjq8p",
+     "path": "BV_D_EXPLICIT.homme-bi.positions",
+     "len": 12
+    },
+    {
+     "id": "bellirith-valurn-intimacy-d-explicite:a1jzs0fv",
+     "path": "BV_D_EXPLICIT.femme-hetero.positions",
+     "len": 12
+    },
+    {
+     "id": "bellirith-valurn-intimacy-d-explicite:a192cuzp",
+     "path": "BV_D_EXPLICIT.femme-bi.positions",
+     "len": 12
     }
    ]
   },

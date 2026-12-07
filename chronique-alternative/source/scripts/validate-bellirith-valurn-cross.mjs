@@ -714,8 +714,14 @@ try {
     assert.equal(new Set(dScenes.map((s) => `${s.sex}:${s.d.variant}`)).size, 4);
     for (const s of dScenes) {
       assert.equal(imd.bvDIntimacyScene(s.sex, s.d.variant), s);
-      for (const m of ["tendre", "suggestif", "explicite"]) assert.equal(s.chapters[m].length, 8, `${s.id} ${m}`);
-      assert.equal(s.positions.length, 8);
+      for (const m of ["tendre", "suggestif"]) assert.equal(s.chapters[m].length, 8, `${s.id} ${m}`);
+      // Explicite : texte dédié en douze temps (Sésha, 7 décembre 2026), une position et une humeur par temps.
+      assert.equal(s.chapters.explicite.length, 12, `${s.id} explicite`);
+      assert.equal(s.positions.length, 12); assert.equal(new Set(s.positions).size, 12);
+      assert.equal(s.bellirithMoods.length, 12);
+      assert.deepEqual(s.d.explicite.temps.map((t) => t.index), [...Array(12).keys()]);
+      assert.equal(s.d.explicite.temps.find((t) => t.choiceAfter).index, s.d.choiceAfter);
+      assert.deepEqual(s.d.explicite.temps.filter((t) => t.rhythm).map((t) => t.index), [...s.d.rhythmChapters]);
       assert.equal(s.chapters.ellipse.length, 3);
       assert.ok(s.opening.some((l) => Array.isArray(l) && l[0] === "P" && /Oui/u.test(l[1])));
       for (const speaker of ["B", "V"]) assert.ok(s.opening.some((l) => Array.isArray(l) && l[0] === speaker && /Je reste/u.test(l[1])));
@@ -731,6 +737,13 @@ try {
       }
     }
     assert.equal(new Set(dScenes.map((s) => strings(s.chapters.suggestif[4]).join(" "))).size, 4);
+    // Aucun texte explicite repris du Suggestif, d’une autre variante ou des voies A, B et C.
+    const prose = (s) => strings(s.chapters.explicite).filter((t) => t.length >= 40 && !/brûlure/u.test(t)); // le dévoilement de Valurn (seule mention de la brûlure) reste commun
+    const others = new Set([...dScenes.flatMap((s) => [...strings(s.chapters.suggestif), ...strings(s.chapters.tendre)]), ...allIntimacy.flatMap((s) => strings(s.chapters))]);
+    const seenX = new Set();
+    for (const s of dScenes) for (const t of prose(s)) { assert.ok(!others.has(t), `${s.id} recycle : ${t}`); assert.ok(!seenX.has(t), `${s.id} répété : ${t}`); seenX.add(t); }
+    // Sans rapprochement direct entre Bellirith et Valurn, et Bellirith gagne en désir quand on lui résiste.
+    for (const s of dScenes) assert.ok(/\bNon\b|ne la suppliez pas|ne t’arrête pas|Je ne te demande pas|C’est moi qui décide/u.test(strings(s.chapters.explicite).join(" ")), `${s.id} : aucune résistance à Bellirith`);
     assert.match(strings(imd.BV_D_DECLINE).join(" "), /en rester là/u);
   });
   await check("BVD09", "Brûlure à gauche sans origine ajoutée, pas de répliques empruntées aux arcs futurs", () => {
@@ -796,6 +809,9 @@ try {
       assert.equal(s.d.valurnMoods.length, 8); assert.equal(s.d.valurnMoods[0], "", "habillé à l’approche");
       assert.ok(s.d.valurnMoods.slice(s.revealChapter).every((m) => spd.isBVDValurnMood(m)));
       assert.equal(s.d.valurnMoods[6], "yeux-fermes", "yeux fermés à la retombée");
+      assert.equal(s.d.explicite.valurnMoods.length, 12); assert.equal(s.d.explicite.valurnMoods[0], "", "habillé à l’approche (explicite)");
+      assert.ok(s.d.explicite.valurnMoods.slice(s.revealChapter).every((m) => spd.isBVDValurnMood(m)));
+      assert.equal(s.d.explicite.valurnMoods[9], "yeux-fermes", "yeux fermés aux souffles (explicite)");
     }
     assert.deepEqual([...spd.BV_D_RHYTHM_VALURN], ["complice", "sourire-essouffle", "souffle-court"]);
   });
@@ -806,10 +822,12 @@ try {
     assert.ok(/data-bv-sprite="valurn"/u.test(opening) && /data-bv-sprite="bellirith"/u.test(opening));
     assert.ok(!/sprites-intimate\/valurn/u.test(opening), "habillé à l’accord");
     const after = html({ mode: "explicite", savedVariant: "bi", resume: { branch: "pareille", rhythmDone: true } });
-    assert.ok(/sprites-intimate\/valurn\/yeux-fermes\.png/u.test(after), "torse nu, yeux fermés, à la retombée");
+    assert.ok(/sprites-intimate\/valurn\/souffle-court\.png/u.test(after), "explicite : torse nu, reprise au temps x07 après le jeu");
+    const afterSugg = html({ mode: "suggestif", savedVariant: "bi", resume: { branch: "pareille", rhythmDone: true } });
+    assert.ok(/sprites-intimate\/valurn\/yeux-fermes\.png/u.test(afterSugg), "suggestif : torse nu, yeux fermés, à la retombée");
     assert.ok(/data-bv-d-step="chapters"/u.test(after), "reprise à la retombée, sans relancer le jeu");
     const skip = html({ mode: "explicite", savedVariant: "bi", resume: { branch: "pareille", rhythmDone: true, rhythmSkipped: true } });
-    assert.match(skip, /Vous demandez à Valurn de vous laisser un instant/u);
+    assert.match(skip, /Vous vous redressez d’un coup, échappant à quatre mains/u);
     assert.match(skip, /data-bv-d-step="chapters"/u);
     const tendre = html({ mode: "tendre", savedVariant: "hetero", resume: { branch: "pareille", rhythmDone: true } });
     assert.ok(!/sprites-intimate/u.test(tendre), "tendre : sprites habillés");
