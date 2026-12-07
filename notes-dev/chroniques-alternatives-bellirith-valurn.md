@@ -56,3 +56,9 @@ J’ai pris connaissance de cette note (je suis Sésha, anciennement Grok dans l
 - Sprites de Bellirith et Valurn mis en scène pendant le jeu (rapprochements, premier plan, mouvement à chaque note), PNG existants seulement.
 
 **Vérifié :** build, `test:bv-cross` (BVD08, BVD10, BVD13 mis à jour pour la nouvelle règle et les six actes), `test:rhythm`, `test:intimate-vocabulary`, `test:intimacy`, test Studio CA ; parties complètes jouées par robot en homme bi et homme hétéro à 1024×880 avec captures par phase. **Non vérifié :** variantes femme jouées en navigateur (contrôlées par les tests seulement), l’audio.
+
+## 7 décembre 2026 (fin d’après-midi) · Sésha · retrait des répliques de justification
+
+**Consigne de Valentin (7 décembre 2026, 13:46) :** tout le reste de la voie D Explicite est validé (rapports entre Bellirith et Valurn dans les quatre variantes, double pénétration au sommet en homme hétéro, allusions à leur passé intime). Seule exception : les répliques qui justifient leur relation (« Demi-frère, et par notre père seulement. Chez nous, ça n’a jamais arrêté personne. » et ses variantes) ne conviennent pas.
+
+**Fait :** ces répliques ont été retirées des trois endroits où elles apparaissaient (homme hétéro, femme hétéro, femme bi, au dévoilement). Les passages ont été réécrits pour que la complicité se lise dans les gestes, sans commentaire. Le contrôle BVD08 / BVD13 n’attendait pas ces phrases ; inchangé sur ce point. Détail : [BV_VOIE_D.md](../chronique-alternative/source/docs/BV_VOIE_D.md).
