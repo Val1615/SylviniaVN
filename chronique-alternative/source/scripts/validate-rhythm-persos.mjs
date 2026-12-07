@@ -368,9 +368,12 @@ try {
         const kit = anchors.buildRhythmKit(anchor, chapters, sc.title, mode);
         assert.ok(kit, `bv-d ${anchor.sex} ${mode} : le jeu se construit`);
         bvKits++; bvSeen.add(kit.scene.id);
-        assert.ok(anchor.phases[0].chapter > sc.revealChapter && anchor.returnChapter === anchor.phases.at(-1).chapter + 1);
+        // Explicite : les phases viennent des actes écrits (kit.anchor), le Suggestif garde l'ancrage d'origine.
+        const used = kit.anchor;
+        assert.equal(Boolean(kit.bvActs), mode === "explicite");
+        assert.ok(used.phases[0].chapter > sc.revealChapter && used.returnChapter === used.phases.at(-1).chapter + 1);
         kit.scene.sections.forEach((section, i) => {
-          const written = chapters[anchor.phases[i].chapter];
+          const written = chapters[used.phases[i].chapter];
           const shown = [section.intro, ...section.tierLines.flat()];
           assert.equal(shown.length, written.length, `${kit.scene.id} : nombre de répliques`);
           shown.forEach((line, j) => assert.equal(line, written[j], `${kit.scene.id} : réplique recopiée ou réécrite`));
@@ -378,7 +381,11 @@ try {
         for (const difficulty of DIFFICULTIES) {
           const chart = engine.buildRhythmChart(difficulty, kit.sections);
           assert.equal(chart.filter((note) => note.kind === "final").length, 1, `${kit.scene.id} : un seul appui final`);
-          assert.equal(chart.filter((note) => engine.isRhythmTrap(note)).length, 0, `${kit.scene.id} : aucun piège`);
+          // Aucun leurre ; en Explicite, seuls les arrêts au bord écrits dans le texte posent un silence à tenir.
+          assert.equal(chart.filter((note) => note.kind === "bait").length, 0, `${kit.scene.id} : aucun leurre`);
+          const edges = chart.filter((note) => note.kind === "edge");
+          if (mode === "suggestif") assert.equal(edges.length, 0, `${kit.scene.id} : aucun silence en Suggestif`);
+          else assert.equal(edges.length, kit.bvActs.filter((act) => act.bord).length, `${kit.scene.id} : un silence par arrêt au bord écrit`);
           assert.ok(chart.some((note) => note.sig === "b") && chart.some((note) => note.sig === "v"), `${kit.scene.id} : deux signatures`);
         }
       }
