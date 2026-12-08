@@ -1,4 +1,5 @@
 import { p, v, type BVIntimacyScene } from "./bellirith-valurn-intimacy-kit";
+import { bvAbcChapter } from "./bellirith-valurn-intimacy-gestes";
 
 /**
  * Voie B · Valurn seul. Après la soirée, un homme qui a enfin dit la vérité
@@ -30,7 +31,7 @@ export const BV_B_FEMME: BVIntimacyScene = {
     "à genoux devant la chaise, votre bouche sur lui",
     "sur le sofa, en cuillère",
     "debout face à la fenêtre, lui derrière vous",
-    "sur le tapis, vos jambes sur ses épaules",
+    "sur le tapis, sa bouche puis vos jambes sur ses épaules",
     "vous dessus, à califourchon, sur le tapis",
     "sommet, assis face à face, enlacés",
     "étendus sur le sofa, votre tête sur son bras",
@@ -104,20 +105,9 @@ export const BV_B_FEMME: BVIntimacyScene = {
         "Il vous reprend ainsi, debout, ses mains sur vos hanches, en poussées profondes qui vous soulèvent presque sur la pointe des pieds. Votre souffle embue la vitre. Il vous mord doucement l’épaule, embrasse la marque, recommence. Vous vous cambrez pour le recevoir plus loin, et il obéit.",
         v("Toute la ville est là, et personne ne nous voit. C’est la seule façon dont j’aime être caché.", "charming"),
       ],
-      [
-        "Il vous allonge sur l’épais tapis, devant la cheminée éteinte. Il s’agenouille entre vos jambes, prend vos chevilles et les pose sur ses épaules. Il embrasse l’une, puis l’autre, puis se penche en avant et vous pénètre profondément, plié au-dessus de vous.",
-        "L’angle vous coupe le souffle. Il vous prend à coups lents et amples, chacun touchant un point que vous ne connaissiez pas, puis plus vite quand vous enfoncez les ongles dans ses avant-bras. Ses cheveux tombent sur son front, sa bouche s’ouvre, son élégance s’effrite morceau par morceau, et il vous regarde comme si vous étiez la première chose vraie de sa vie.",
-        v("Dites-moi si c’est trop. Je ne veux pas deviner.", "away"),
-        p("Ce n’est jamais trop. Continue."),
-      ],
-      [
-        "Vous le repoussez sur le dos, l’enjambez sur le tapis et le reprenez en vous en vous laissant descendre d’un seul mouvement. Vous menez, maintenant. Vous dictez la cadence, la profondeur, les pauses. Il vous laisse faire avec un soulagement visible, les mains sur vos cuisses, les yeux mi-clos.",
-        "Vous ondulez sur lui, penchée en avant, vos seins frôlant son torse, puis redressée, la tête renversée. Il caresse votre bouton du pouce sans que vous le lui demandiez, et cette fois vous ne le corrigez pas. Le plaisir monte en vous par paliers serrés, et vous vous accrochez à ses épaules pour ne pas tomber trop tôt.",
-      ],
-      [
-        "Il se redresse, assis sur le tapis, et vous restez sur lui, face à face, enlacés, vos jambes nouées dans son dos. Vous bougez à peine, maintenant ; de petits roulements serrés, bouche contre bouche, front contre front. Le plaisir vous prend la première, en longues secousses qui le serrent au fond de vous, et il vous suit presque aussitôt, la tête enfouie contre votre épaule, avec un gémissement étouffé qui ressemble à un merci.",
-        "Vous restez ainsi longtemps, à trembler ensemble. Il ne dit rien. Pour une fois, il n’a rien d’intelligent à dire, et il en a l’air soulagé.",
-      ],
+      bvAbcChapter("b-femme", 0),
+      bvAbcChapter("b-femme", 1),
+      bvAbcChapter("b-femme", 2),
       [
         "Vous vous étendez sur le sofa, votre tête posée sur son bras. Il vous couvre de sa veste froissée, celle qu’il avait pliée avec tant de soin, et ne semble pas s’en soucier.",
         v("Je vais devoir la faire repasser. Ce sera la première fois que je le ferai avec plaisir.", "amused"),
@@ -164,8 +154,8 @@ export const BV_B_HOMME: BVIntimacyScene = {
     "à genoux, lui derrière vous, à votre demande",
     "vous dessus, lui sur le dos dans les coussins",
     "en cuillère, sur le flanc devant le feu",
-    "assis face à face, jambes nouées, vous en lui",
-    "sommet, mains jointes",
+    "lui renversé dans les coussins, votre bouche puis vos doigts huilés",
+    "sommet, face à face, jambes nouées, vous en lui, mains jointes",
     "étendus, sa tête sur votre ventre",
     "matin, café partagé sur le banc du piano",
   ],
@@ -238,23 +228,9 @@ export const BV_B_HOMME: BVIntimacyScene = {
         "Vous montez et descendez sur lui, les mains appuyées sur son torse. Il agrippe vos cuisses, vos hanches, puis votre membre qui bat contre le creux de ses hanches, et le flatte du poing au rythme de vos descentes. Il a le visage défait, les cheveux collés au front, et il vous regarde comme un homme qui vient de comprendre que la chance existe.",
         v("Ne vous arrêtez pas. Je ne veux rien négocier. Pour une fois.", "away"),
       ],
-      [
-        "Vous vous allongez sur le flanc devant le feu, et il se glisse dans votre dos, en cuillère, sa peau contre vos reins. Il revient en vous lentement, sans un mot, et vous restez un instant immobiles à regarder les braises.",
-        "Puis il bouge, en longues vagues paresseuses, sa main posée sur votre torse, puis descendue sur vos hanches, puis plus bas encore, refermée sur vous. Ses lèvres sont dans votre nuque. Il fredonne, à peine, la mélodie qu’il n’a jamais terminée. Le feu craque. Personne ne se presse.",
-        "Peu à peu, la houle se creuse. Il se retire presque entièrement, revient d’une seule coulée jusqu’au plus profond, recommence, et votre dos épouse sa poitrine à chaque retour. Sa paume fermée sur vous suit exactement la même mesure, si bien que vous ne savez plus où commence la caresse et où finit l’étreinte. Une bûche s’effondre dans l’âtre en gerbe d’étincelles ; vous gémissez au même instant, et il rit doucement contre votre oreille.",
-      ],
-      [
-        "Il se retire, vous fait face, et s’assoit dans les coussins, les jambes ouvertes. Il vous tend la main.",
-        v("À vous. Si vous le voulez.", "charming"),
-        "Vous le voulez. Vous l’attirez sur vos cuisses, ses jambes nouées autour de vos reins, et vous entrez en lui, préparé de vos doigts huilés, lentement, face à face, sa bouche contre la vôtre. Il s’accroche à vos épaules comme un naufragé à une épave. Vous bougez en lui à petits coups serrés, profonds, en le tenant serré contre vous, votre main refermée sur sa hampe qui se frotte entre vous deux.",
-        "Il se tend, puis s’ouvre à vous un peu plus à chaque balancement, la tête renversée, la gorge offerte. Vous le tenez par les reins pour l’empêcher de se presser ; il proteste, vous mord l’épaule, finit par céder à votre rythme. Ses ongles laissent des sillons pâles dans votre dos, et la sueur fait glisser vos torses l’un contre l’autre à chaque mouvement.",
-      ],
-      [
-        "Vous basculez ensemble. Il jouit le premier entre vos corps, en long frisson, le visage enfoui dans votre cou, et vous le suivez aussitôt en lui, vos mains jointes, vos doigts entrelacés si fort qu’ils en blanchissent.",
-        "Le plaisir vous arrive comme une vague qui se retire trop tard : vous vous arc-boutez en lui, longuement, les cuisses tremblantes, la bouche contre sa tempe. Il vous serre de toutes ses forces, ses jambes nouées dans votre dos, et vous restez soudés ainsi jusqu’à ce que le dernier frisson vous lâche. Ses cheveux collent à son front, son souffle s’affole puis s’apaise, et il ne cherche ni à se recoiffer ni à se reprendre.",
-        "Vous restez ainsi, emmêlés, à trembler. Il rit, très bas, contre votre peau, d’un rire sans aucun calcul.",
-        v("Je n’ai rien gagné ce soir. Et je n’ai jamais été aussi riche.", "away"),
-      ],
+      bvAbcChapter("b-homme", 0),
+      bvAbcChapter("b-homme", 1),
+      bvAbcChapter("b-homme", 2),
       [
         "Il s’étend à côté de vous et pose la tête sur votre poitrine. Il vous parle de sa fougère, Madame, de ses trois déménagements, de la fois où Bellirith a tenté de l’empoisonner au vinaigre. Vous jouez avec ses cheveux.",
         p("Tu parles beaucoup après l’amour."),

@@ -1,4 +1,5 @@
 import { b, p, v, type BVIntimacyScene } from "./bellirith-valurn-intimacy-kit";
+import { bvAbcChapter } from "./bellirith-valurn-intimacy-gestes";
 
 /**
  * Voie C · les règles du joueur. Deux moments privés, séparés, successifs.
@@ -83,22 +84,9 @@ export const BV_C_FEMME: BVIntimacyScene = {
         "Elle trempe le bout des doigts dans l’eau, puis les pose sur votre clavicule et laisse une goutte rouler entre vos seins jusqu’à votre nombril. Vous frissonnez. Elle sourit de ce frisson comme d’un aveu.",
         "Elle entre dans l’eau la première et vous tend la main.",
       ],
-      [
-        "Vous vous asseyez entre ses jambes, le dos contre sa poitrine, l’eau chaude jusqu’aux épaules. Elle vous savonne lentement les bras, les seins, le ventre, puis sa main glisse plus bas, sous la surface, et s’arrête.",
-        "Le plaisir monte par vagues tièdes, portées par l’eau elle-même. Elle accélère quand vous vous cambrez, ralentit quand vous gémissez trop fort, et vous murmure à l’oreille des mots d’une langue que vous ne connaissez pas.",
-        p("Oui."),
-        "Ses doigts écartent vos replis sous l’eau, trouvent votre perle gonflée et la cajolent en petits cercles patients, tandis que son autre main roule la pointe de votre sein. Vous renversez la tête contre son épaule. Elle glisse deux doigts en vous et les recourbe, et l’eau clapote contre le cuivre au rythme de vos hanches qui cherchent sa main.",
-        b("Pas encore. Tu as fixé les règles, moi je fixe la fin.", "inviting"),
-      ],
-      [
-        "Elle vous sort du bain, ruisselante, et vous jette sur le lit sans vous sécher. Les draps s’imbibent sous vos corps. Elle se place tête-bêche au-dessus de vous, ses genoux de part et d’autre de votre visage, et plonge entre vos cuisses avant que vous ayez eu le temps de rire.",
-        "Vous lui rendez la pareille. Sa saveur est chaude, un peu salée, mêlée de fleur d’oranger. Vous la goûtez à pleine bouche pendant qu’elle vous dévore, sa langue large et lente, la vôtre vive et pointue, et vous vous répondez ainsi, gémissement contre gémissement, jusqu’à ce que les draps soient trempés pour une tout autre raison que le bain.",
-      ],
-      [
-        "Vous la renversez sur le dos et vous asseyez à califourchon sur sa cuisse, pressant votre intimité contre le muscle tendu. Elle relève le genou pour vous offrir un appui, pose les paumes sur vos seins et les pétrit pendant que vous vous frottez contre elle, de plus en plus vite, de plus en plus fort.",
-        "Ses mains glissent de vos seins à vos hanches pour vous guider plus fort contre elle. Chaque mouvement vous arrache un soupir plus aigu ; sa cuisse se tend sous vous, ferme et brûlante, et ses yeux ne vous quittent pas un instant.",
-        "Le plaisir vous prend en équilibre sur elle. Vous vous cambrez, les mains plaquées sur les siennes pour qu’elle ne les retire pas, et vous vous défaites en longues secousses. Puis vous glissez la main entre ses jambes et lui rendez la même tempête, jusqu’à ce qu’elle crie dans l’oreiller.",
-      ],
+      bvAbcChapter("c-femme-bellirith", 0),
+      bvAbcChapter("c-femme-bellirith", 1),
+      bvAbcChapter("c-femme-bellirith", 2),
       [
         "À la porte, elle vous aide à remettre votre robe, en laissant exprès une agrafe ouverte. Elle vous embrasse une dernière fois, longuement, puis vous pousse dans le couloir.",
         b("Va. Tes règles disent qu’il y a une deuxième porte. Ne me raconte rien. Jamais.", "smug"),
@@ -115,22 +103,9 @@ export const BV_C_FEMME: BVIntimacyScene = {
         "Il prend le temps d’embrasser l’intérieur de vos genoux, le creux de vos hanches, la ligne de votre aine, avant de revenir au centre. Ses mains tiennent vos cuisses ouvertes avec une douceur qui n’impose rien ; vous pourriez les refermer d’un geste, et il le sait. Quand votre souffle se brise, il glisse un doigt en vous, très lentement, et le recourbe en vous regardant.",
         "Quand il arrive entre vos cuisses, il s’arrête, lève les yeux. Vous hochez la tête. Sa bouche se pose sur vous avec une douceur d’excuse. Sa langue vous parcourt lentement, s’attarde sur votre bouton encore sensible, l’effleure à peine, juste assez pour le réveiller. Il est patient comme un homme qui n’a plus rien à prouver.",
       ],
-      [
-        "Il se relève, s’installe dans son grand fauteuil et vous attire à lui. Vous vous asseyez sur ses cuisses, de dos, et vous le guidez en vous d’une main, en vous laissant descendre lentement sur toute sa longueur.",
-        "Vous trouvez peu à peu votre allure : de longues descentes paresseuses, puis des roulements serrés qui font grincer le fauteuil. Il retient son souffle chaque fois que vous vous soulevez, le relâche chaque fois que vous redescendez, et finit par poser le front entre vos omoplates comme un homme qui s’avoue vaincu.",
-        "Vous bougez sur lui, les mains sur les accoudoirs, le dos contre son torse. Ses mains passent devant vous, l’une sur votre sein, l’autre posée à plat sur votre ventre, puis glissée plus bas pour vous caresser au rythme de vos ondulations. Il embrasse votre épaule, votre cou, l’arrière de votre oreille, et murmure des phrases qui n’ont aucun sens et qui vous font rire.",
-      ],
-      [
-        "Il vous soulève, s’assoit en tailleur sur le tapis et vous installe sur ses cuisses, face à lui, vos jambes nouées dans son dos. Vous le reprenez en vous, profondément, et vous restez ainsi, enlacés, les poitrines collées, les bouches à un souffle l’une de l’autre.",
-        "Vos fronts se touchent, vos souffles se mêlent, et la moindre ondulation de vos hanches se propage dans vos deux corps comme une onde dans l’eau calme. Vous resserrez les jambes autour de lui ; il frissonne de la nuque aux reins.",
-        "Vous bougez à peine. De petits balancements du bassin, serrés, intimes, que vous sentez dans tout le corps. Il vous tient par la nuque et par les reins. Vos respirations se calquent l’une sur l’autre. Le feu craque. Rien ne presse.",
-        v("Restez comme ça. Juste comme ça. Je veux m’en souvenir exactement.", "away"),
-      ],
-      [
-        "Il vous allonge sur le côté sans quitter votre corps, face à face, votre jambe passée sur sa hanche. Il bouge en vous en longues poussées lentes, puis plus fermes, son regard ancré dans le vôtre, sa main qui caresse votre point le plus tendre au même rythme.",
-        "Vous vous accrochez à son épaule, il s’accroche à votre hanche, et vous vous rapprochez encore, si près que chaque poussée devient un baiser de tout le corps.",
-        "Le plaisir vous emporte une seconde fois, plus lent, plus profond que le premier, et il vous suit aussitôt, le front contre le vôtre, en retenant votre nom entre ses dents. Vous restez enlacés, haletants, à vous regarder.",
-      ],
+      bvAbcChapter("c-femme-valurn", 0),
+      bvAbcChapter("c-femme-valurn", 1),
+      bvAbcChapter("c-femme-valurn", 2),
       [
         "Vous vous réveillez seule, dans votre propre lit. Quelqu’un vous a raccompagnée ; vous ne savez plus qui. Sur l’oreiller, deux billets pliés.",
         "Le premier, d’une écriture penchée et agressive : « Ta robe sentait encore la fleur d’oranger. J’ai gagné. B. » Le second, d’une écriture parfaite et maladroite à la fois : « Merci pour la règle. C’était la plus belle qu’on m’ait imposée. V. »",
@@ -217,22 +192,9 @@ export const BV_C_HOMME: BVIntimacyScene = {
         "Elle fait le tour de vous, lentement, en laissant traîner un ongle sur votre dos, votre hanche, l’intérieur de votre poignet, comme on inspecte une acquisition. Vous la laissez faire, puis vous la retenez par la taille et l’embrassez jusqu’à ce que ses jambes fléchissent.",
         "Votre membre se tend vers elle sans pudeur. Elle le regarde, sourit, et entre dans l’eau sans le toucher.",
       ],
-      [
-        "Vous la rejoignez. Elle vous pousse contre le rebord, enjambe vos cuisses sous l’eau et s’abaisse sur vous, lentement, en vous guidant de la main. L’eau chaude, sa chaleur plus chaude encore, et ce gémissement qu’elle laisse échapper quand vous êtes tout entier en elle.",
-        "L’eau tiède amortit chaque mouvement et rend chaque descente plus lente, plus lourde. Elle se cambre en arrière, s’accroche au rebord de cuivre derrière votre tête, et roule des hanches contre vous en cercles serrés qui vous arrachent des grognements. La vapeur perle sur sa gorge, ses mèches trempées collent à ses épaules, et elle vous regarde de haut, triomphante, comme une reine qui a choisi son trône.",
-        "Elle vous chevauche, les bras noués à votre cou, montant et descendant sur votre longueur dans un clapotis de plus en plus fort. Des vagues débordent sur le carrelage. Vous prenez ses seins dans vos mains, dans votre bouche, et elle accélère, les ongles plantés dans vos épaules.",
-      ],
-      [
-        "Elle se lève, ruisselante, et se met à genoux sur le lit, les avant-bras dans les oreillers, les reins creusés, en vous jetant un regard par-dessus l’épaule.",
-        b("Viens. Ta règle ne dit rien sur l’angle.", "haughty"),
-        "Vous la prenez par derrière, debout au bord du lit, vos mains sur ses hanches. Vous entrez en elle d’une longue poussée qui la fait crier dans l’oreiller, puis vous la prenez à grands coups profonds et réguliers. Elle recule contre vous à chaque mouvement, vous en réclame davantage, puis vous ordonne de ralentir, puis d’accélérer, et vous obéissez à chaque fois.",
-        "Vous glissez une main sous son ventre, jusqu’à sa perle gonflée, et la caressez au rythme de vos coups de reins. Elle mord l’oreiller pour étouffer un cri, puis le relâche pour vous en offrir un autre, sans retenue. Ses reins se creusent davantage, ses genoux glissent sur le drap, et vous la rattrapez par la taille pour la ramener contre vous, plus profond encore.",
-      ],
-      [
-        "Vous la retournez sur le dos. Elle relève les jambes et les pose sur vos avant-bras ; vous vous penchez sur elle et vous enfoncez au plus profond. Elle vous regarde, la bouche ouverte, les mains sur votre torse, pendant que vous la menez au bout à coups lents et implacables.",
-        "Chaque poussée la fait glisser un peu plus haut sur les draps ; vous la ramenez par les hanches, et elle rit au milieu d’un gémissement. Ses talons battent contre vos épaules, ses doigts cherchent vos poignets, s’y accrochent, et elle vous ordonne de ne pas vous arrêter avec une voix qui n’a plus rien d’impérieux.",
-        "Le plaisir la secoue tout entière, et ses spasmes vous emportent à votre tour, en elle, longuement, le front posé contre son genou. Elle rit, essoufflée, et vous tire par la nuque pour vous embrasser.",
-      ],
+      bvAbcChapter("c-homme-bellirith", 0),
+      bvAbcChapter("c-homme-bellirith", 1),
+      bvAbcChapter("c-homme-bellirith", 2),
       [
         "À la porte, elle vous remet votre chemise à l’envers, exprès, et boutonne votre col de travers.",
         b("Va. Et ne me raconte rien. Je veux croire que je suis la seule.", "smug"),
@@ -249,23 +211,9 @@ export const BV_C_HOMME: BVIntimacyScene = {
         "Il prend son temps comme si la nuit venait seulement de commencer. Ses doigts s’attardent à la base, remontent en spirale, s’arrêtent au sommet pour y tracer de petits cercles qui vous font retenir votre souffle. Vous lui rendez chaque geste avec la même patience, et vous voyez son regard se brouiller peu à peu, ses lèvres s’entrouvrir, sa main libre se crisper dans la laine du tapis.",
         "Sa main se referme sur votre virilité encore lasse et la réveille sans hâte, de longues caresses patientes. La vôtre trouve sa hampe déjà tendue et la flatte au même rythme. Vous vous embrassez, vos souffles mêlés, sans chercher autre chose que ce moment.",
       ],
-      [
-        "Il vous fait asseoir dans son grand fauteuil et s’agenouille devant vous. Il vous prend dans sa bouche, doucement d’abord, puis plus profondément, sa langue qui suit chaque courbe, sa main qui serre la base. Il lève les yeux vers vous à chaque soupir pour vérifier, pour demander, pour vous regarder.",
-        "Il varie tout : la profondeur, la pression, le rythme, et même l’angle de sa tête, comme un musicien qui cherche la bonne résonance. Sa main libre se pose à plat sur votre cuisse et sent vos muscles se tendre ; il ralentit aussitôt, vous fait attendre, puis vous reprend tout entier. Vos hanches se soulèvent du fauteuil malgré vous.",
-        p("Encore."),
-        "Il obéit, avec une application de collectionneur. Vous perdez vos doigts dans ses cheveux et le feu, derrière lui, se met à danser.",
-      ],
-      [
-        "Vous l’attirez sur vos cuisses, assis en tailleur sur le tapis. Il s’installe face à vous, ses jambes nouées dans votre dos, et vous le préparez longuement, les doigts huilés, en l’embrassant, jusqu’à ce qu’il vous supplie d’un mot. Il s’abaisse sur vous et vous prend en lui, lentement, les yeux fermés.",
-        "Il finit par bouger de lui-même, de petits roulements du bassin qui vous serrent et vous relâchent, en vous regardant avec une intensité presque grave. Vous le caressez entre vos ventres au même rythme ; il gémit contre votre bouche, et vous buvez chaque son qu’il laisse échapper.",
-        "Vous bougez à peine, enlacés, front contre front, sa hampe prise entre vos ventres. De petits balancements serrés qui vous traversent tout entiers. Il vous tient par la nuque, vous le tenez par les reins.",
-        v("Restez. Juste comme ça. Je ne veux pas que ça finisse avant de l’avoir appris par cœur.", "away"),
-      ],
-      [
-        "Vous basculez sur le côté sans vous séparer, face à face. Il passe une jambe sur votre hanche. Vous bougez en lui en longues poussées, puis plus fermes, votre main refermée sur lui au même rythme. Il vous regarde sans ciller.",
-        "Vos jambes s’emmêlent davantage, votre main serrée sur ses reins, la sienne agrippée à votre nuque. Chaque poussée vous rapproche d’un cran, front contre front, souffle contre souffle, et vous sentez son corps entier se tendre comme une corde avant de céder.",
-        "Vous jouissez presque ensemble, lui entre vos ventres, vous en lui, vos fronts collés, vos noms échangés à mi-voix. Puis plus rien que vos respirations et le feu.",
-      ],
+      bvAbcChapter("c-homme-valurn", 0),
+      bvAbcChapter("c-homme-valurn", 1),
+      bvAbcChapter("c-homme-valurn", 2),
       [
         "Vous vous réveillez seul, dans votre propre lit. Sur l’oreiller, deux billets pliés.",
         "Le premier, d’une écriture penchée et agressive : « Ta chemise était à l’envers. C’était moi. B. » Le second, d’une écriture parfaite et maladroite à la fois : « Merci pour la règle. Je n’en ai jamais respecté de plus douce. V. »",

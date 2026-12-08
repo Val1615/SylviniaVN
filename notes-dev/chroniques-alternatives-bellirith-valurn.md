@@ -62,3 +62,16 @@ J’ai pris connaissance de cette note (je suis Sésha, anciennement Grok dans l
 **Consigne de Valentin (7 décembre 2026, 13:46) :** tout le reste de la voie D Explicite est validé (rapports entre Bellirith et Valurn dans les quatre variantes, double pénétration au sommet en homme hétéro, allusions à leur passé intime). Seule exception : les répliques qui justifient leur relation (« Demi-frère, et par notre père seulement. Chez nous, ça n’a jamais arrêté personne. » et ses variantes) ne conviennent pas.
 
 **Fait :** ces répliques ont été retirées des trois endroits où elles apparaissaient (homme hétéro, femme hétéro, femme bi, au dévoilement). Les passages ont été réécrits pour que la complicité se lise dans les gestes, sans commentaire. Le contrôle BVD08 / BVD13 n’attendait pas ces phrases ; inchangé sur ce point. Détail : [BV_VOIE_D.md](../chronique-alternative/source/docs/BV_VOIE_D.md).
+
+## 8 décembre 2026 · Sésha · voies A, B et C au système de la voie D
+
+**Demande de Valentin (appel vocal relayé, 8 décembre 2026) :** passer le jeu de rythme des voies A, B et C au même système que la voie D Explicite, et développer la narration de chaque passage pour qu’elle suive le rythme.
+
+**Fait :**
+
+- Six phases par passage rythmé en Explicite (A, B, C côté Bellirith, C côté Valurn), une par acte, en homme et en femme : 48 blocs de texte inédits dans [`bellirith-valurn-intimacy-gestes.ts`](../chronique-alternative/source/src/bellirith-valurn-intimacy-gestes.ts), aucun recyclage de D ni d’une voie à l’autre. Deux phases par chapitre : indices, sauvegardes et lecture sans jeu inchangés.
+- Actes, tempos, bords, relances et sommets dans `BV_ABC_ACTS` ([`bellirith-valurn-rhythm-abc.ts`](../chronique-alternative/source/src/bellirith-valurn-rhythm-abc.ts)), moteur commun `bvShapeActs` ; nouveau geste `frotte` (frottements) pour les passages entre femmes.
+- Bandeau d’acte et sprites animés par rôle pendant le jeu, PNG existants seulement. Suggestif inchangé. Duos seulement, comme le canon de A, B et C.
+
+**Vérifié :** build, `test:bv-cross` (dont le test ABC réécrit), `test:rhythm`, `test:intimate-vocabulary`, `test:intimacy`, test Studio CA ; parties complètes jouées par robot en homme à 1024×880, une capture par phase. **Non vérifié en navigateur :** les variantes femme (couvertes par les tests).
+

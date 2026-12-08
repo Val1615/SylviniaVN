@@ -17,7 +17,7 @@ import type { BVDValurnMood } from "./bellirith-valurn-sprites-d";
 
 export type BVDActor = "bellirith" | "valurn" | "joueur";
 /** Geste d’un acte : il choisit le motif de notes et l’animation des sprites. */
-export type BVDGeste = "rein" | "chevauche" | "langue" | "bouche" | "main" | "guide" | "baiser";
+export type BVDGeste = "rein" | "chevauche" | "langue" | "bouche" | "main" | "guide" | "baiser" | "frotte";
 export type BVDTempo = "lent" | "moyen" | "vif";
 export type BVDActPart = { agent: BVDActor; cible: BVDActor; geste: BVDGeste };
 export type BVDAct = BVDActPart & {
@@ -88,7 +88,7 @@ export function bvDActs(sex: "homme" | "femme", variant: "hetero" | "bi"): reado
 
 const NAMES: Record<BVDActor, string> = { bellirith: "◆ Bellirith", valurn: "● Valurn", joueur: "vous" };
 export const BV_D_GESTE_LABELS: Record<BVDGeste, string> = {
-  rein: "coups de rein", chevauche: "chevauchée", langue: "coups de langue", bouche: "va-et-vient de la bouche", main: "caresses", guide: "main qui guide la cadence", baiser: "baiser",
+  rein: "coups de rein", chevauche: "chevauchée", langue: "coups de langue", bouche: "va-et-vient de la bouche", main: "caresses", guide: "main qui guide la cadence", baiser: "baiser", frotte: "frottements",
 };
 /** Libellé de phase : qui fait quoi à qui, lisible sans la couleur (◆ Bellirith, ● Valurn). */
 export function bvDActLabel(act: BVDActPart): string {
