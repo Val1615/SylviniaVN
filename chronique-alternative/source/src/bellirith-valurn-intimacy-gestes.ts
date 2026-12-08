@@ -289,7 +289,7 @@ export const BV_ABC_GESTES: Record<BVAbcPassageKey, readonly BVChapter[]> = {
   // Voie C, femme : chez Valurn (séquences 9 à 11).
   "c-femme-valurn": [
     [
-      "Il quitte le tapis pour son grand fauteuil et vous fait signe, d’un doigt, comme on invite à danser. Vous lui tournez le dos, posez les mains sur les accoudoirs et descendez sur lui d’une main qui le mène, pouce après pouce, si lentement qu’il oublie de respirer.",
+      "Il quitte le tapis pour son grand fauteuil et vous fait signe, d’un doigt, comme on invite à danser. Vous lui tournez le dos, prenez appui d’une main sur un accoudoir et descendez sur lui en le menant de l’autre, pouce après pouce, si lentement qu’il oublie de respirer.",
       "Vous plongez jusqu’au bout, remontez sans hâte, vous suspendez en haut, à peine retenue. Vous jouez avec lui, il le sait, et il se laisse faire avec une gratitude muette.",
       "Son front vient se poser entre vos omoplates. Ses mains cherchent vos hanches sans oser les guider.",
       v("Je ne dirige rien. C’est une sensation nouvelle, et je l’adore.", "away"),
