@@ -7,7 +7,9 @@ import type { DialogueLine } from "./game-data";
  */
 export const INTIMATE_SPRITE_MOODS = {
   hylee: ["soft", "shy", "seductive", "tender", "teasing", "annoyed"],
-  remerii: ["teasing", "soft", "inviting", "shy", "strict", "smirk"],
+  // Six PNG livrés pour Remerii (8 décembre 2026), copiés à l’octet près et seulement renommés.
+  // Les anciens WebP (teasing, soft, inviting, shy, strict, smirk) restent dans le dossier, inutilisés.
+  remerii: ["smirk", "unguarded", "languid", "troubled", "calm", "strict"],
   allenna: ["seductive", "angry", "shy", "soft", "troubled", "stern"],
   lineva: ["teasing", "passionate", "pouting", "smirk", "annoyed", "soft"],
   naiah: ["laugh", "soft", "teasing", "stern", "inviting", "smirk"],
@@ -20,7 +22,8 @@ export const INTIMATE_SPRITE_MOODS = {
 export type IntimateSpriteCharacter = keyof typeof INTIMATE_SPRITE_MOODS;
 export const INTIMATE_SPRITE_FALLBACKS: Record<IntimateSpriteCharacter, string> = {
   hylee: "soft",
-  remerii: "soft",
+  // Remerii n’a plus d’expression « soft » : son apaisée sert de repli.
+  remerii: "calm",
   allenna: "soft",
   lineva: "soft",
   naiah: "soft",
@@ -32,7 +35,7 @@ export const INTIMATE_SPRITE_FALLBACKS: Record<IntimateSpriteCharacter, string> 
 
 const INTIMATE_SPRITE_EXTENSIONS: Record<IntimateSpriteCharacter, "webp" | "png"> = {
   hylee: "webp",
-  remerii: "webp",
+  remerii: "png",
   allenna: "webp",
   lineva: "webp",
   // Les six fichiers Naïah sont volontairement conservés tels que livrés.
@@ -44,7 +47,7 @@ const INTIMATE_SPRITE_EXTENSIONS: Record<IntimateSpriteCharacter, "webp" | "png"
 
 const SOLO_PHASE_TRACKS: Record<IntimateSpriteCharacter, readonly string[]> = {
   hylee: ["soft", "shy", "seductive", "tender", "teasing", "seductive", "teasing", "seductive", "tender", "soft"],
-  remerii: ["soft", "shy", "inviting", "soft", "teasing", "inviting", "strict", "inviting", "shy", "soft"],
+  remerii: ["calm", "unguarded", "languid", "calm", "smirk", "languid", "strict", "languid", "unguarded", "calm"],
   allenna: ["soft", "shy", "shy", "troubled", "soft", "seductive", "stern", "seductive", "shy", "soft"],
   lineva: ["soft", "pouting", "smirk", "soft", "teasing", "passionate", "annoyed", "passionate", "soft", "soft"],
   naiah: ["soft", "smirk", "teasing", "laugh", "soft", "inviting", "stern", "teasing", "smirk", "soft"],
@@ -80,7 +83,7 @@ const SOLO_ROUTE_TRACKS: Partial<Record<IntimateSpriteCharacter, Record<string, 
 
 const SOLO_ROUTE_ACCENTS: Record<IntimateSpriteCharacter, readonly [needle: string, mood: string][]> = {
   hylee: [["joueuse", "teasing"], ["audacieuse", "seductive"], ["tendre", "tender"], ["cuisine", "teasing"]],
-  remerii: [["complice", "teasing"], ["attentive", "soft"], ["elan", "inviting"], ["hypothese", "strict"]],
+  remerii: [["complice", "smirk"], ["attentive", "calm"], ["elan", "languid"], ["hypothese", "strict"]],
   allenna: [["defi", "stern"], ["tendre", "soft"], ["passion", "seductive"], ["discipline", "stern"]],
   lineva: [["joueuse", "teasing"], ["tendre", "soft"], ["passionnee", "passionate"], ["commandement", "annoyed"]],
   naiah: [["jeu", "teasing"], ["illusion", "smirk"], ["rire", "laugh"], ["confiance", "soft"]],
@@ -91,15 +94,15 @@ const SOLO_ROUTE_ACCENTS: Record<IntimateSpriteCharacter, readonly [needle: stri
 const GROUP_CONTEXTS = {
   "group-date-hylee-remerii-free-day": {
     hylee: ["teasing", "soft", "shy", "seductive", "teasing", "seductive", "tender", "seductive", "tender", "soft"],
-    remerii: ["smirk", "soft", "shy", "inviting", "teasing", "inviting", "strict", "inviting", "shy", "soft"],
+    remerii: ["smirk", "calm", "unguarded", "languid", "smirk", "languid", "strict", "languid", "unguarded", "calm"],
   },
   "group-date-hylee-remerii-wind": {
     hylee: ["soft", "shy", "tender", "seductive", "annoyed", "seductive", "teasing", "seductive", "tender", "soft"],
-    remerii: ["strict", "soft", "shy", "inviting", "strict", "inviting", "smirk", "inviting", "shy", "soft"],
+    remerii: ["strict", "calm", "unguarded", "languid", "strict", "languid", "smirk", "languid", "unguarded", "calm"],
   },
   "group-date-hylee-remerii-home": {
     hylee: ["tender", "teasing", "shy", "seductive", "tender", "seductive", "teasing", "seductive", "tender", "soft"],
-    remerii: ["soft", "smirk", "shy", "inviting", "soft", "inviting", "teasing", "inviting", "shy", "soft"],
+    remerii: ["calm", "smirk", "unguarded", "languid", "calm", "languid", "smirk", "languid", "unguarded", "calm"],
   },
   "group-date-allenna-lineva-training": {
     allenna: ["stern", "angry", "shy", "seductive", "troubled", "seductive", "stern", "seductive", "shy", "soft"],
@@ -150,9 +153,31 @@ export function hasIntimateSprites(characterId: string): characterId is Intimate
   return characterId in INTIMATE_SPRITE_MOODS;
 }
 
+/**
+ * Remerii (8 décembre 2026) : les bulles du jeu de rythme et les profils de rythme
+ * nomment encore ses anciennes expressions. On les traduit vers les nouveaux PNG
+ * pour garder l’intention (taquine → sourire en coin, douce → apaisée,
+ * invitante → alanguie, timide → sans défense).
+ */
+const REMERII_LEGACY_INTIMATE_MOODS: Record<string, string> = {
+  teasing: "smirk",
+  soft: "calm",
+  inviting: "languid",
+  shy: "unguarded",
+};
+
+/** Traduit une ancienne expression intime de Remerii ; undefined si l’humeur ne la concerne pas. */
+export function remeriiIntimateMoodAlias(requestedMood?: string): string | undefined {
+  const requested = normalized(requestedMood);
+  if ((INTIMATE_SPRITE_MOODS.remerii as readonly string[]).includes(requested)) return requested;
+  return REMERII_LEGACY_INTIMATE_MOODS[requested];
+}
+
 export function resolveIntimateSpriteMood(characterId: string, requestedMood?: string): string {
   if (!hasIntimateSprites(characterId)) return "soft";
-  const requested = normalized(requestedMood);
+  const requested = characterId === "remerii"
+    ? remeriiIntimateMoodAlias(requestedMood) || normalized(requestedMood)
+    : normalized(requestedMood);
   const available = INTIMATE_SPRITE_MOODS[characterId] as readonly string[];
   return available.includes(requested) ? requested : INTIMATE_SPRITE_FALLBACKS[characterId];
 }

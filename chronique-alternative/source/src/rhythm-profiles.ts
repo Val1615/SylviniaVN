@@ -242,7 +242,8 @@ export const RHYTHM_PROFILES: Record<string, RhythmProfile> = {
     resistanceWeight: 0,
     relationPenalty: -1,
     captionMaxMs: 10000,
-    moods: { main: "inviting", bouche: "teasing", langue: "soft", frottement: "smirk", penetration: "inviting", interlude: "soft", rire: "smirk" },
+    // Expressions des nouveaux PNG intimes de Remerii (8 décembre 2026).
+    moods: { main: "languid", bouche: "smirk", langue: "calm", frottement: "smirk", penetration: "languid", interlude: "calm", rire: "smirk" },
   },
 };
 
