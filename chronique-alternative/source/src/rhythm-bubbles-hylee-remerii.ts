@@ -29,9 +29,9 @@ export const HYLEE_REMERII_RHYTHM_BUBBLES: RhythmCharacterBubbles = {
   mesure: REMERII_RHYTHM_BUBBLES.mesure,
   endings: {
     embrasement: { title: "Deux sommets, une même mesure", lines: [R("Hypothèse confirmée. Deux fois.", "smirk"), H("Tu vois ? Je le savais.", "teasing")] },
-    accord: { title: "Au même souffle", lines: [H("Quelques faux pas. On recommence ?", "soft"), R("Résultat satisfaisant.", "inviting")] },
+    accord: { title: "Au même souffle", lines: [H("Quelques faux pas. On recommence ?", "soft"), R("Résultat satisfaisant.", "languid")] },
     tatonnement: { title: "Expérience à reprendre", lines: [H("Hé, ce n'est rien. On a ri, non ?", "tender"), R("Nous recommencerons.", "strict")] },
   },
   relationNote: "Remerii note les approximations : votre lien avec elle en garde la trace. Hylee, elle, en rit avec vous.",
-  relay: [H("Oh... ne vous arrêtez pas.", "seductive"), H("Là... c'est là.", "tender"), R("Je... perds le compte.", "soft"), R("Mesure perdue. Continuez.", "inviting")],
+  relay: [H("Oh... ne vous arrêtez pas.", "seductive"), H("Là... c'est là.", "tender"), R("Je... perds le compte.", "troubled"), R("Mesure perdue. Continuez.", "languid")],
 };

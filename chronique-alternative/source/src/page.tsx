@@ -140,6 +140,7 @@ import {
   intimateSpriteFallbackPath,
   intimateSpritePath,
   isIntimateGroupContext,
+  remeriiIntimateMoodAlias,
   withGroupIntimateMoods,
   withSoloIntimateEnding,
   withSoloIntimateMoods,
@@ -7521,8 +7522,13 @@ function InteractiveGroupIntimacyModal({ modal, game, onFinish, onStop, onRelati
   const [rhythmActors, setRhythmActors] = useState<string[]>([]);
   const onRhythmMood = (mood: string) => {
     // L'humeur va au sprite de la personne dont c'est l'expression (une humeur commune va aux deux).
-    const owners = [first.id, second.id].filter((id) => (INTIMATE_SPRITE_MOODS[id as keyof typeof INTIMATE_SPRITE_MOODS] as readonly string[] | undefined)?.includes(mood));
-    if (owners.length) setRhythmMoods((current) => ({ ...current, ...Object.fromEntries(owners.map((id) => [id, mood])) }));
+    const next: Record<string, string> = {};
+    [first.id, second.id].forEach((id) => {
+      if ((INTIMATE_SPRITE_MOODS[id as keyof typeof INTIMATE_SPRITE_MOODS] as readonly string[] | undefined)?.includes(mood)) next[id] = mood;
+      // Remerii : le profil du trio nomme encore ses anciennes expressions (teasing, soft…).
+      else if (id === "remerii") { const mapped = remeriiIntimateMoodAlias(mood); if (mapped) next.remerii = mapped; }
+    });
+    if (Object.keys(next).length) setRhythmMoods((current) => ({ ...current, ...next }));
   };
   const currentLine = lines[lineIndex];
   const speakingIds = step === "rhythm" ? rhythmActors : (currentLine ? actingCharacterIds(currentLine, [first.id, second.id]) : []);
