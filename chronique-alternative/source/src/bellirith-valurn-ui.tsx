@@ -14,6 +14,7 @@ import { bvIntimacyScene } from "./bellirith-valurn-intimacy";
 import { bvIntimateVisible, bvRenderChapters, bvRenderOpening } from "./bellirith-valurn-intimacy-kit";
 import { bvLegacyRhythm, bvLegacyValurnMood, type BVRhythmPassage } from "./bellirith-valurn-rhythm-abc";
 import { bvDValurnSpritePath } from "./bellirith-valurn-sprites-d";
+import { bvDActLabel, type BVDActor } from "./bellirith-valurn-rhythm-d";
 import { RhythmIntimacyGame } from "./rhythm-intimacy-ui";
 import { storeRhythmSave } from "./rhythm-intimacy-engine";
 import { ROMAINS } from "./ui/v2/common";
@@ -324,6 +325,10 @@ export function BVIntimacyModal({ id, mode, sex, replay = false, background, val
     setStep("chapters");
   }
   const visualChapter = kit?.scene.sections[rhythmSection]?.chapter ?? chapter;
+  // Explicite : l’acte joué (qui fait quoi à qui) met en scène le sprite présent.
+  const act = step === "rhythm" ? kit?.bvActs?.[Math.min(kit.bvActs.length - 1, rhythmSection)] : undefined;
+  const roleOf = (who: BVDActor) => !act ? undefined : act.agent === who ? "agent" : act.cible === who ? "cible" : act.second && (act.second.agent === who || act.second.cible === who) ? "second" : "attente";
+  const staging = act ? (act.agent !== "joueur" ? "vers-vous" : "par-vous") : undefined;
   function interrupt() {
     if (step === "done") { onFinish(); return; }
     keepRhythmCheckpoint.current = false;
@@ -338,20 +343,23 @@ export function BVIntimacyModal({ id, mode, sex, replay = false, background, val
   const sprite = (who: "bellirith" | "valurn", index: number) => {
     const showIntimate = step === "chapters" || step === "rhythm" || step === "rhythm-paused";
     const nude = showIntimate && who === "bellirith" && bvIntimateVisible(scene, mode, visualChapter);
-    const valurnMood = showIntimate && who === "valurn" ? bvLegacyValurnMood(scene, mode, visualChapter) : undefined;
+    const legacyValurn = showIntimate && who === "valurn" ? bvLegacyValurnMood(scene, mode, visualChapter) : undefined;
+    const valurnMood = legacyValurn && act ? act.valurnMood : legacyValurn;
     const fallback = who === "bellirith" ? "seductive" : "charming";
-    const src = nude ? intimateSpritePath("bellirith", scene.bellirithMoods[visualChapter]) : valurnMood ? bvDValurnSpritePath(valurnMood) : spritePath(who, fallback, fallback);
+    const src = nude ? intimateSpritePath("bellirith", act?.bellirithMood || scene.bellirithMoods[visualChapter]) : valurnMood ? bvDValurnSpritePath(valurnMood) : spritePath(who, fallback, fallback);
     const speaking = kit?.character === who || Boolean(line && actingCharacterIds(line, present).includes(who));
-    return <div key={who} className={`group-intimacy-sprite ${present.length === 1 ? "solo" : index === 0 ? "first" : "second"} ${speaking ? "active" : "quiet"}`} data-character={who}><img data-sprite-channel={nude ? "intimate" : valurnMood ? "torse-nu" : "standard"} data-bv-sprite={who} src={src} alt="" /></div>;
+    const role = roleOf(who);
+    return <div key={who} className={`group-intimacy-sprite ${present.length === 1 ? "solo" : index === 0 ? "first" : "second"} ${speaking ? "active" : "quiet"}`} data-character={who} {...(role ? { "data-bv-role": role } : {})}><img data-sprite-channel={nude ? "intimate" : valurnMood ? "torse-nu" : "standard"} data-bv-sprite={who} src={src} alt="" /></div>;
   };
   const backdrop = scene.voie === "c" && step !== "opening" && visualChapter >= 7 && visualChapter < 11 ? valurnBackground || background : background;
   const sequenceLabel = step === "chapters" ? `Séquence ${chapter + 1} / ${chapters.length} · ` : step === "opening" ? "Prélude · " : "";
-  return <section ref={sectionRef} className={`interactive-intimacy group-interactive-intimacy bn-intimacy bv-intimacy v2-scene v2-scene-intime ${step === "rhythm" ? "rythme-en-cours" : ""} ${step === "rhythm" && kit?.scene.suggestive ? "rythme-suggestif" : ""}`} data-bv-intimacy={scene.id} data-bv-step={step} data-bv-chapter={chapter} style={{ backgroundImage: `linear-gradient(180deg, rgba(5,6,12,.16), rgba(5,6,12,.84)), url(${backdrop})` }}>
+  return <section ref={sectionRef} className={`interactive-intimacy group-interactive-intimacy bn-intimacy bv-intimacy bv-gestes v2-scene v2-scene-intime ${step === "rhythm" ? "rythme-en-cours" : ""} ${step === "rhythm" && kit?.scene.suggestive ? "rythme-suggestif" : ""}`} data-bv-intimacy={scene.id} data-bv-step={step} data-bv-chapter={chapter} style={{ backgroundImage: `linear-gradient(180deg, rgba(5,6,12,.16), rgba(5,6,12,.84)), url(${backdrop})` }}>
     <div className="scene-top intimacy-top">
       <div className="scene-titre"><p className="eyebrow">{replay ? "Souvenir intime · aucun gain" : `Bellirith & Valurn · ${BV_MODE_LABELS[mode]}`}</p><h2>{scene.title}</h2></div>
       <div className="scene-outils"><SceneControls canBack={rollback.canBack} onBack={back} historyCount={backlog.length} onHistory={() => setBacklogOpen(true)} /><button type="button" className="scene-outil passer" onClick={interrupt}>{replay ? "Quitter le souvenir" : "Interrompre ici"}</button></div>
     </div>
-    <div className="group-intimacy-sprites" style={present.length === 1 ? { gridTemplateColumns: "1fr" } : undefined} aria-hidden="true">{present.map((who, index) => sprite(who, index))}</div>
+    <div className="group-intimacy-sprites" style={present.length === 1 ? { gridTemplateColumns: "1fr" } : undefined} aria-hidden="true" {...(act ? { "data-bv-scene": staging, "data-bv-geste": act.geste, "data-bv-agent": act.agent, "data-bv-cible": act.cible, "data-bv-tempo": act.tempo, ...(act.second ? { "data-bv-second": act.second.geste } : {}) } : {})}>{present.map((who, index) => sprite(who, index))}</div>
+    {act && <p className="bv-d-acte" key={`${act.chapter}-${rhythmSection}`}><span>{bvDActLabel(act)}</span>{act.second && <small>{format(`et ${bvDActLabel(act.second).replace(/^Vous/u, "vous")}`)}</small>}</p>}
     <div className="dialogue-gradient" />
     {step === "rhythm" && kit && <RhythmIntimacyGame key={kit.scene.id} kit={kit} scene={kit.scene} saveKey={saveKey(kit)} music={music} volume={volume} format={format}
       persistOnUnmount={() => keepRhythmCheckpoint.current} onSection={setRhythmSection} onFinish={() => leaveRhythm(kit, true)} onSkip={() => leaveRhythm(kit, false)} onLeave={() => setStep("rhythm-paused")} />}

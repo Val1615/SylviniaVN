@@ -548,7 +548,7 @@ export function buildRhythmKit(anchor: RhythmAnchor, chapters: DialogueLine[][],
     conclusions: bubbles.endings,
     ...(mode === "suggestif" ? { suggestive: true } : {}),
   };
-  if (bvActs) { bvDShapeActs(sections, texts, profile, bvActs); scene.instruction = BV_D_EXPLICIT_INSTRUCTION; }
+  if (bvActs) { bvShapeActs(sections, texts, profile, bvActs); scene.instruction = BV_D_EXPLICIT_INSTRUCTION; }
   else if (anchor.character === "bellirith-valurn") bvDShape(sections, texts, profile.captionMaxMs, anchor.sex, bvDVariant);
   const end = anchor.phases[last].chapter;
   return { character: anchor.character, anchor, profile, bubbles, sections, scene, start: anchor.phases[0].chapter, end, returnChapter: anchor.returnChapter, ...(bvActs ? { bvActs } : {}) };
@@ -607,7 +607,7 @@ function bvDShape(sections: RhythmSectionDef[], texts: RhythmSectionTextKit[], c
 export function rhythmRecommendedDifficulty(character: string): RhythmDifficulty { return RHYTHM_PROFILES[character]?.difficulty || "normal"; }
 
 /* ---------- voie D, Explicite : le rythme suit le geste de chaque acte ---------- */
-const BV_D_ACT_CODE: Record<BVDGeste, RhythmPhaseCode> = { rein: "pp", chevauche: "pv", langue: "l", bouche: "b", main: "m", guide: "m", baiser: "m" };
+const BV_D_ACT_CODE: Record<BVDGeste, RhythmPhaseCode> = { rein: "pp", chevauche: "pv", langue: "l", bouche: "b", main: "m", guide: "m", baiser: "m", frotte: "f" };
 const VOICE_KEY = { bellirith: "B", valurn: "V" } as const;
 function bvDActPhase(act: BVDAct): RhythmPhaseAnchor {
   const code = act.geste === "main" && act.agent === "joueur" ? "M" : BV_D_ACT_CODE[act.geste];
@@ -639,6 +639,12 @@ const BV_D_GESTES: Record<Exclude<BVDGeste, "baiser" | "guide">, Record<BVDTempo
     moyen: { bpm: 72, steps: [T(1, "bas"), T(1, "haut"), HOLD(2, "bas")], cadence: "deux va-et-vient, gardé au fond" },
     vif: { bpm: 84, steps: [T(1, "bas"), T(0.5, "haut"), T(0.5, "bas"), T(1, "haut")], cadence: "va-et-vient pressés" },
   },
+  // Voies A et C (deux femmes) : les corps glissent l'un sur l'autre, roulis et appui.
+  frotte: {
+    lent: { bpm: 62, steps: [T(1.5, "haut"), T(1, "bas"), HOLD(2, "haut")], cadence: "long glissement, appui tenu" },
+    moyen: { bpm: 76, steps: [T(1, "haut"), T(0.5, "bas"), T(0.5, "haut"), T(2, "bas")], cadence: "deux glissements serrés, un long roulis" },
+    vif: { bpm: 90, steps: [T(0.5, "haut"), T(0.5, "bas"), T(1, "haut"), T(1, "bas")], cadence: "roulis pressé" },
+  },
   main: {
     lent: { bpm: 60, steps: [T(1, "haut"), T(1, "bas"), HOLD(2, "haut")], cadence: "longue caresse, pression tenue" },
     moyen: { bpm: 68, steps: [T(1, "haut"), T(1, "bas"), T(0.5, "haut"), T(0.5, "bas"), T(1, "haut")], cadence: "longue traction, tour du poignet" },
@@ -654,7 +660,12 @@ export function bvDActMotif(act: BVDAct) {
   const steps = geste.steps.map((step, i) => S(step, i === geste.steps.length - 1 && other && other !== own ? other : own));
   return { bpm: geste.bpm, steps, cadence: geste.cadence };
 }
-function bvDShapeActs(sections: RhythmSectionDef[], texts: RhythmSectionTextKit[], profile: RhythmProfile, acts: readonly BVDAct[]) {
+/** Geste du moteur (bruitages, secousse) pour un geste d'acte. */
+export function bvActGesture(geste: BVDGeste): RhythmGesture {
+  return geste === "rein" || geste === "chevauche" ? "penetration" : geste === "frotte" ? "frottement" : geste === "langue" ? "langue" : geste === "bouche" ? "bouche" : "main";
+}
+/** Mise en forme commune aux actes joués (voie D et voies A, B, C en Explicite) : motif, tempo, bord, vague, sommet. */
+export function bvShapeActs(sections: RhythmSectionDef[], texts: RhythmSectionTextKit[], profile: RhythmProfile, acts: readonly BVDAct[]) {
   const last = acts.length - 1;
   acts.forEach((act, index) => {
     const def = sections[index];

@@ -1,4 +1,5 @@
 import { b, p, type BVIntimacyScene } from "./bellirith-valurn-intimacy-kit";
+import { bvAbcChapter } from "./bellirith-valurn-intimacy-gestes";
 
 /**
  * Voie A · Bellirith seule. Son désir naît uniquement de la résistance du joueur :
@@ -32,7 +33,7 @@ export const BV_A_FEMME: BVIntimacyScene = {
     "tête-bêche sur les draps",
     "jambes entrelacées, en ciseaux",
     "vous assise contre les oreillers, elle lovée entre vos genoux",
-    "sommet, front contre front",
+    "sa bouche sur vous, puis sommet front contre front",
     "allongées en cuillère",
     "réveil, assises au bord de la fenêtre",
   ],
@@ -105,24 +106,9 @@ export const BV_A_FEMME: BVIntimacyScene = {
         "C’est une conversation sans mots. Quand sa langue accélère, la vôtre ralentit pour la taquiner ; quand vous enfoncez deux doigts en elle, elle vous rend la pareille avec une précision de miroir. Les draps se froissent sous vos coudes. Vos gémissements se répondent, étouffés, mêlés à des rires brefs quand l’une prend l’avantage.",
         "Elle vous mord gentiment l’intérieur de la cuisse pour reprendre le dessus. Vous lui pincez la hanche. Vous êtes, toutes les deux, absolument incapables de perdre.",
       ],
-      [
-        "Elle vous fait glisser sur le côté, prend votre jambe et la passe par-dessus sa hanche, glisse la sienne sous la vôtre. Vos corps s’emboîtent en ciseaux, vos intimités pressées l’une contre l’autre, mouillées, brûlantes, et elle commence à onduler.",
-        "Le frottement est lent puis implacable. Vos deux replis glissent l’un sur l’autre, s’ouvrent, se cherchent ; à chaque poussée de ses hanches, votre bouton roule contre le sien et vous arrache une plainte. Vous vous agrippez à sa cheville, elle s’agrippe à votre genou, et vous vous servez l’une de l’autre comme d’un appui pour aller plus fort.",
-        b("Comme ça. Ne m’épargne rien.", "hungry"),
-        "Le lit tangue. Une bougie vacille, s’éteint. Ni l’une ni l’autre ne s’en aperçoit.",
-      ],
-      [
-        "Vous remontez contre les oreillers, assise, et elle vient se lover entre vos genoux, le dos contre votre poitrine, la tête renversée sur votre épaule. Vous l’entourez de vos bras. Une main sur son sein, l’autre posée à plat sur sa toison humide.",
-        "Vous prenez votre temps. Vos doigts glissent entre ses plis, s’enfoncent, se retirent, montent cajoler son point le plus tendre par petits cercles, puis replongent. Elle a les cuisses grandes ouvertes sur les vôtres, les orteils crispés dans le drap, et elle vous laisse faire avec un abandon qu’elle n’a jamais offert à personne.",
-        b("Parle-moi. N’importe quoi. Dis-moi non encore une fois, que je l’entende pendant que tu fais ça.", "inviting"),
-        p("Non. Pas encore. Attends."),
-        "Elle gémit comme si vous l’aviez frappée de tendresse, et elle attend.",
-      ],
-      [
-        "Vous la laissez enfin partir. Elle se tend contre vous, arc tendu de la nuque aux talons, et le plaisir la secoue par longues vagues que vous accompagnez des doigts jusqu’au bout. Puis elle se retourne, fiévreuse, vous plaque contre les coussins, colle son front au vôtre et vous fait jouir à votre tour, sa main enfoncée en vous, son pouce acharné, les yeux plantés dans les vôtres.",
-        "Vous vous défaites contre elle, longuement, le souffle volé, les cuisses tremblantes. Elle ne détourne pas une seconde le regard. Elle veut tout voir, et elle voit tout.",
-        b("Voilà ce que ça fait, quand quelqu’un me tient tête jusqu’au bout.", "sultry"),
-      ],
+      bvAbcChapter("a-femme", 0),
+      bvAbcChapter("a-femme", 1),
+      bvAbcChapter("a-femme", 2),
       [
         "Elle s’allonge derrière vous, en cuillère, vos jambes encore mêlées, sa main posée sur votre flanc qui se soulève de plus en plus lentement. Sa poitrine se presse contre votre dos ; ses lèvres trouvent votre nuque et y déposent de petits baisers secs, distraits, comme on compte des perles.",
         b("Personne ne me croira, quand je raconterai qu’on m’a dit non dans mon propre lit.", "smug"),
@@ -169,7 +155,7 @@ export const BV_A_HOMME: BVIntimacyScene = {
     "vous la renversez au bord du lit, vos lèvres sur elle",
     "en cuillère, sur le flanc",
     "elle de dos, assise sur vous",
-    "vous au-dessus, ses chevilles croisées dans votre dos",
+    "votre bouche sur elle, puis vous au-dessus, ses chevilles dans votre dos",
     "sommet, ses mains sur vos joues",
     "étendus, sa tête sur votre poitrine",
     "matin, au bain de pieds devant le feu",
@@ -248,22 +234,9 @@ export const BV_A_HOMME: BVIntimacyScene = {
         "Puis vous bougez. De longs mouvements paresseux, profonds, votre main posée à plat sur son ventre pour la tenir contre vous, vos doigts qui descendent bientôt flatter le bourgeon de son plaisir au même rythme. Elle tourne la tête pour chercher votre bouche, la trouve de travers, s’en contente. Ses talons se crispent contre vos tibias.",
         "Elle murmure des choses dans une langue que vous ne connaissez pas. Vous comprenez quand même.",
       ],
-      [
-        "Elle vous pousse sur le dos, enjambe vos hanches, de dos cette fois, et s’empale sur vous d’un seul mouvement souple. Ses mains prennent appui sur vos genoux. Elle vous offre la vue entière de son dos cambré, de ses reins creusés, de ses fesses rondes qui montent et descendent sur votre longueur luisante.",
-        "Vous la tenez par la taille, vous accompagnez chaque descente d’une poussée qui la fait gémir. Elle se penche en avant, se redresse, varie l’angle jusqu’à ce que vous trouviez ensemble l’endroit exact qui la fait trembler, et elle s’y acharne avec une gourmandise effrontée.",
-        b("Ne dis rien. Regarde. C’est pour toi que je fais ça.", "haughty"),
-      ],
-      [
-        "Elle se retourne, se laisse tomber sur le dos et vous attire sur elle. Vous la pénétrez à nouveau, face à face, et ses chevilles se croisent aussitôt dans votre dos, ses talons enfoncés au creux de vos reins pour vous garder au plus profond.",
-        "Vous la prenez longuement, à coups amples, en la regardant. Ses seins se soulèvent contre votre torse, sa bouche s’ouvre sur des soupirs de plus en plus brefs. Vous accélérez quand ses chevilles se serrent, vous ralentissez quand elle griffe vos épaules, et elle comprend que vous lisez ses signes aussi bien qu’elle lit les vôtres.",
-        b("Encore. Ne m’obéis pas tout de suite. Fais-moi attendre.", "hungry"),
-        "Vous la faites attendre. Elle vous maudit, et elle adore ça.",
-      ],
-      [
-        "Vous la laissez enfin partir. Elle se cambre sous vous, la gorge offerte, et le plaisir la prend par vagues qui vous serrent au plus profond d’elle. Ses mains se posent sur vos joues, vous tiennent le visage, et elle vous regarde jouir à votre tour, longuement, en elle, sans détourner les yeux une seconde.",
-        "Vous restez front contre front, vos souffles mêlés, vos corps encore secoués de petits tressaillements. Elle rit, d’un rire tout neuf, étonné.",
-        b("On ne m’a jamais tenu tête jusqu’au bout. Je crois que j’en voudrai encore.", "sultry"),
-      ],
+      bvAbcChapter("a-homme", 0),
+      bvAbcChapter("a-homme", 1),
+      bvAbcChapter("a-homme", 2),
       [
         "Elle se laisse glisser à côté de vous et pose la tête sur votre poitrine. Ses doigts dessinent des cercles distraits sur votre peau. Elle compte vos battements de cœur à voix basse, se trompe, recommence, se trompe exprès.",
         b("Ne t’imagine pas que tu as gagné.", "smug"),

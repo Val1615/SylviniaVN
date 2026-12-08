@@ -160,9 +160,32 @@ Une ancienne sauvegarde D terminée garde son statut. Une ancienne nuit en atten
 ## Voies A, B et C
 
 A garde Bellirith seule ; B garde Valurn seul, avec les PNG torse nu dans les séquences correspondantes.
-C conserve le passage de Bellirith à Valurn, au salon de musique, sans réunion des deux.
+C conserve le passage de Bellirith à Valurn, au salon de musique, sans réunion des deux : ce sont des duos, jamais un trio.
 Le rythme se joue avec le personnage présent et reste facultatif. En fondu au noir, aucun lancement.
+
+### Explicite : même système que la voie D (Sésha, 8 décembre 2026)
+
+Chaque passage rythmé (A : Bellirith ; B : Valurn ; C : Bellirith puis Valurn) devient six phases, une par acte écrit.
+
+- Texte : six blocs inédits par passage et par variante (homme, femme), dans
+  [`bellirith-valurn-intimacy-gestes.ts`](../src/bellirith-valurn-intimacy-gestes.ts), 48 phases en tout.
+  `bvAbcChapter(clé, k)` recompose les trois chapitres du passage, deux phases par chapitre :
+  les indices de chapitre ne bougent pas (sauvegardes, « Lire la version écrite », contrôles BV50 à BV60).
+- Actes : table `BV_ABC_ACTS` dans [`bellirith-valurn-rhythm-abc.ts`](../src/bellirith-valurn-rhythm-abc.ts)
+  (qui agit, geste, cible, tempo, geste secondaire, arrêt au bord ou relance, humeur du sprite, réplique).
+  Le partenaire et vous menez chacun au moins un acte ; la sixième phase est toujours le sommet, au tempo vif.
+- Moteur partagé avec D : `bvShapeActs` et `bvDActMotif` (`rhythm-anchors.ts`) donnent tempo, motif de notes,
+  signatures ◆ / ●, arrêts au bord, vague de relance et montée finale. Nouveau geste `frotte` (frottements),
+  utilisé entre deux femmes : jamais de coups de rein ni de chevauchée entre Bellirith et une joueuse.
+- Mise en scène : bandeau discret « qui fait quoi à qui » (`.bv-d-acte`), sprite existant animé selon son rôle
+  (agent ou cible), classe `bv-gestes` qui reprend les règles CSS de la voie D, respect de « réduire les animations ».
+  Aucun asset modifié ni créé.
+- Suggestif : inchangé (trois phases, texte d’origine).
+- Sauvegarde : identifiant de scène inchangé (`rythme-bv-<voie>-<partenaire>-<sexe>-explicite`) ; une partie Explicite
+  en cours sur l’ancienne partition reprend au début de la phase.
 
 ## Tests
 
-`npm run test:bv-cross` (BVD01 à BVD13), `npm run test:rhythm` (bloc voie D), `npm run test:intimate-vocabulary`.
+`npm run test:bv-cross` (BVD01 à BVD13, puis `validate-bellirith-valurn-rhythm-abc.mjs` : six actes par passage Explicite,
+gestes, tempos, bords, relances, sommet, duo seulement, texte joué identique au chapitre), `npm run test:rhythm` (bloc voie D),
+`npm run test:intimate-vocabulary`.
