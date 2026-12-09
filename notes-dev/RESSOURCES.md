@@ -4,7 +4,7 @@ Revenir à l’[entrée obligatoire](README.md) pour les consignes et les passat
 
 | Besoin | Où chercher |
 |---|---|
-| Canon, chronologie, personnages et lieux | [Ressource lore : Bible et tomes](../Ressource%20lore/) |
+| Canon, chronologie, personnages et règles de travail | [Bible maîtresse V1.2](../Ressource%20lore/BIBLE_MAITRESSE_SYLVINIA_VN_CHRONIQUES_ALTERNATIVES_V1_2.docx) · [Dossier lore et versions précédentes](../Ressource%20lore/) |
 | Texte du roman à adapter | [Tome I](../Ressource%20lore/Chroniques%20de%20Sylvinia%20Tome%201.docx) ; pour le Tome II, partir du [dossier lore](../Ressource%20lore/) |
 | Apparence, costumes et continuité visuelle | [Character sheets](../Ressource%20lore/Charactersheet/) ; les comparer aux [assets déjà intégrés](../assets/) et, pour la CA, à ses [assets propres](../chronique-alternative/assets/) |
 | Concordance du final entre le roman et le VN | [Concordance du Tome I](../docs/production/finale_concordance_roman_vn.md) |
