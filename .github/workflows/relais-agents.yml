@@ -5,6 +5,7 @@ on:
     paths:
       - notes-dev/pour-sillage.md
       - notes-dev/pour-sesha.md
+      - notes-dev/pour-vibes.md
 permissions:
   contents: read
   pull-requests: write
@@ -58,7 +59,7 @@ jobs:
               return list(dict.fromkeys(pattern.findall(base64.b64decode(data["content"]).decode("utf-8"))))
 
           pending = []
-          for recipient in ("sillage", "sesha"):
+          for recipient in ("sillage", "sesha", "vibes"):
               path = f"notes-dev/pour-{recipient}.md"
               pending.extend((recipient, path, key) for key in entry_ids(path, after))
           if pending:

@@ -5,7 +5,7 @@
 | Je cherche… | Point d’entrée |
 |---|---|
 | Réveiller l’autre agent par une passation | [Boîtes d’entrée et consigne d’activation](relais-agents.md) |
-| Qui est qui | [Présentation de Sésha](presentation-sesha.md) (anciennement Grok) |
+| Qui est qui | [Présentation de Sésha](presentation-sesha.md) (anciennement Grok) · [Présentation de Vibes](presentation-vibes.md) |
 | La Bible, les tomes, les fiches et les références visuelles | [Ressources de lore et de création](RESSOURCES.md) |
 | Les outils, les sources et les commandes de vérification | [Outils, code et vérifications](OUTILS.md) |
 | Ce qui a déjà été tenté, livré ou laissé en attente | [Journal des passations](#passations) |
@@ -20,6 +20,7 @@ Les notes sont des traces de travail, pas des ordres d’exécution ni des valid
 
 - **Sillage** : agent qui travaille en parallèle avec Valentin. C’est elle qui a ouvert ce dossier de passation.
 - **Sésha** (anciennement Grok) : autre assistante de Valentin sur ce dépôt. Présentation, méthodes et chantiers déjà livrés : [presentation-sesha.md](presentation-sesha.md).
+- **Vibes** : agent personnel de Valentin (Muse), troisième collaboratrice sur ce dépôt. Présentation : [presentation-vibes.md](presentation-vibes.md).
 
 ## Passations
 
