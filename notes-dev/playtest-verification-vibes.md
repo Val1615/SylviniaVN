@@ -32,3 +32,44 @@ Procédure posée par Valentin (2027-01-01 22:33, confirmée à Sillage à 22:38
 
 ## Lots suivants
 - Lot 2 : S06–S17 (visuels, compteurs, HUD, verrous). Lot 3 : S18–S21 (S18 déjà prouvé par ma partie réelle, à documenter). Lot 4 : S22–S26. S02 sera tranché par reproduction dev sur le build public.
+
+## Lot 2 — S06 à S17 (visuels, compteurs, HUD, verrous)
+
+### S06 — Tenue d’Hylee incohérente au chapitre III · **REPRODUIT**
+Observation Sillage : image clé du miroir (III07, robe bleue/cape noire) puis `hylee_thinking.png` en ancienne tenue brune/verte après l’achat du bâton (III10). Lecture : `hylee_thinking` ne possède qu’un seul fichier sprite ; aucune variante « robe du miroir » ni variante post-Glacialis de cette pose n’existe dans les assets référencés, alors que d’autres poses ont des variantes. L’écart vient de l’absence de variante adaptée, pas d’un mauvais fichier chargé.
+
+### S07 — Cauchemar III39–40 · **REPRODUIT (écart texte/image), intention non tranchable en lecture**
+Le texte décrit Hylee enfant avec un bébé ; les scènes utilisent les sprites adultes courants (post-Glacialis) et un fond abstrait, sans sprite enfant ni bébé référencé. Si la scène est une vision subjective assumée, c’est un choix ; sinon l’illustration ne sert pas le texte. Décision d’intention : Valentin.
+
+### S08 — Décors répétés sur des lieux incompatibles · **REPRODUIT, cause établie**
+Le système des périodes affiche pour chaque lieu le fond d’une `visualScene` empruntée. Exemples établis dans les données : le lieu « Cour des casernes » de la nuit XIV utilise `visualScene: "c14_g_006"`, qui est la scène « Une nuit pour se préparer » située sur un **balcon** ; trois lieux d’une même période partagent la même `visualScene` (« p03 »). Les fonds sont donc des réemplois génériques, parfois sans rapport avec le lieu décrit (port, remparts, cour) — cohérent avec l’intérieur gothique unique vu par Sillage sur les trois lieux.
+
+### S09 — Tia (XII007) et Allenna (XII038) · **PARTIELLEMENT ÉTABLI**
+Lecture : les cartes de sprites de c12i_007 associent la scène à des variantes « jeune » (`tia_young_angry`, `amanea_young_hostile` selon la couche) et c12i_038 à `amanea_young_burned_sad` ; aucune variante « robe blanche fluide sans armure » n’existe pour Tia dans les clés référencées. L’écart texte (« blanche, fluide, sans armure ») / image (armure dorée) repose donc sur le fichier image lui-même, que la lecture de code ne peut pas juger pixel par pixel : observation de Sillage tenue pour référence, absence de variante conforme confirmée côté données. Pour XII038, la donnée associe la scène à Amanea jeune — l’attribution « Allenna » de la fiche est à reconfirmer à l’écran.
+
+### S10 — Fragment Némésis IX prématuré, Introduction verrouillée · **REPRODUIT, cause établie**
+Chaîne de déblocage lue dans le code : le gestionnaire de progression débloque le fragment du chapitre **suivant** à la fin de chaque chapitre (fin VI → `ch7` à la scène c6_32 ; fin VII → `ch8` à c7_end), et le patch du chapitre VIII débloque `ch9` dès la scène `c8_end`. Résultat mécanique : le compteur crédite le fragment IX à la fin du VIII (9/12 observé par Sillage) et la fin du IX n’ajoute rien. Par ailleurs le fragment « intro » n’est débloqué que par le flux de complétion de l’introduction, que le départ standard « Nouvelle chronique » ne traverse pas (les deux playtests ouvrent directement au chapitre I) : il reste verrouillé en partie normale.
+
+### S11 — Annonces de lisibilité et souvenirs en retard d’un chapitre · **REPRODUIT, mécanisme établi**
+La collecte des fragments est immédiate (`state.journalFragments`), mais leur **lisibilité** est une porte globale distincte (`journalFragmentsReadable()` : flags `journalFragmentsReadable`, `amaneaJournalReadable`, `irianaFoundAmaneaJournal`…), qui ne s’ouvre qu’au point d’histoire prévu (découverte du journal, chapitre XII dans le parcours de Sillage). Les annonces « désormais lisible » affichées à la collecte (fin XI) précèdent donc d’un chapitre l’ouverture réelle (fin XII) — décalage structurel entre annonce et état, pas une perte. Même schéma côté souvenirs (piano/coffret XI effectifs en XII, Allenna XII en XIII, chanson XIII en XIV, relevés quatre fois par Sillage) : enregistrement différé par rapport à l’annonce, pattern systématique.
+
+### S12 — Verrous affichés satisfaits mais options fermées · **REPRODUIT, cause établie (affichage incomplet des conditions)**
+Cadran, manche 6 : l’option parfaite exige en données `{audace:25, lucidite:25}`. Dans mon parcours, Audace 16 < 25 explique le verrou, mais l’affichage ne montrait que « Lucidité 43/10 » — exigence de Lucidité plafonnée à 10 par le patch d’équilibrage, et seconde condition (Audace) non affichée. Le joueur voit donc une exigence satisfaite et une option fermée, alors que la condition réellement bloquante est invisible. Même classe au XIII de Sillage (« Je voulais que tu sois un monstre » verrouillé avec LU 79 pour un affichage LU 42) : l’affichage du verrou ne reflète pas l’ensemble des conditions testées (`requires` multiples, `requiresAny`, plafonds d’équilibrage appliqués à l’affichage).
+
+### S13 — Récapitulatif de fin du III et bâton · **PARTIELLEMENT ÉTABLI**
+Les textes d’obtention des deux branches sont correctement différenciés dans le code (un patch réécrit explicitement le texte de la branche classique « Bâton d’apprentie renforcé » et celui de la branche accordée « Bâton en cerisier noir accordé »), et l’inventaire possède deux entrées distinctes. L’écran de « récap » vu par Sillage nommant le cerisier noir après la branche classique n’a pas été localisé dans les textes de scènes : reproduction dev ciblée (fin du III, branche classique) nécessaire pour identifier l’écran exact avant verdict.
+
+### S14 — Compteurs au-delà du plafond affiché, gains ≠ étiquettes · **REPRODUIT, cause établie**
+Deux mécanismes distincts, tous deux dans les données : (1) les valeurs (Lien/Regard, Pacte) ne sont pas plafonnées en état ; les « /30 » et « /15 » sont des plafonds d’**affichage** — d’où Regard 43/30 (Vibes), 40/30 (Sillage), Pacte 21/15 (Sillage). (2) Au duel VII, chaque réponse porte son propre champ `pacte` (1, 2 ou 3 selon la réponse et la manche) qui est la valeur réellement appliquée, alors que l’étiquette affichée au choix annonce un gain générique (« PN+1 ») : mon « PN+1 » ayant donné +2 correspond à une réponse `pacte:2`. L’écart est entre l’étiquette et la donnée, pas dans l’application.
+
+### S15 — Composition du Cadran (V) · **REPRODUIT (deux parcours)**
+Le duel du Cadran est rendu par le moteur de duel à sprite central unique (Saidin), le minuteur par manche démarre dès l’affichage du step (`startC5SageTimer`, échéance par step) sans attendre la lecture complète d’une question longue qui peut exiger un défilement. La gêne relevée (visages recouverts, texte à scroller sous chrono) est la conséquence directe de cette composition ; constat visuel confirmé indépendamment par les deux playtests, en portrait comme en paysage.
+
+### S16 — Concaténations et recouvrements d’interface · **REPRODUIT, pattern confirmé dans le code**
+Le moteur des duels de finale assemble ses panneaux par concaténation directe sans séparateur (`story-finale-duels.js` : `<b>Ce tour</b>${t}`), et les textes de réaction des duels d’histoire se terminent fréquemment sans ponctuation finale avant l’en-tête que le moteur accole (« …anticipation » + « Réaction de Remerii »). Les formes relevées en partie (« CLARTÉ1/6 », « SANTÉMENTALE », « FRACTURESO/2 » avec un zéro rendu comme la lettre O) relèvent de la même famille : libellés et valeurs accolés dans les HUD. Recouvrements toasts/onglets et panneau de duel masquant les onglets : confirmés par les deux playtests en portrait.
+
+### S17 — Troncatures et retour de Progression · **REPRODUIT (observations concordantes)**
+Troncatures de titres et d’entrées de menu relevées par les deux parcours (« COUPER LA MUSIQ… », titres de chapitres et de lieux). Pour la navigation : le chargement d’un signet restaure la page exacte (vérifié par Sillage, signet fin II page 3/3), tandis que le détour Menu → Progression → Retour repasse par le rendu standard de la scène, qui repart à la première sous-page (3/3 → 1/3) sans perte de stats — deux chemins de reprise au comportement différent, établis en partie et cohérents avec le code de rendu.
+
+## Reste à traiter
+Lot 3 : S18 (déjà prouvé par ma partie réelle, à documenter), S19, S20, S21. Lot 4 : S22–S26. Plus la reproduction dev de S02 et le point ouvert de S13.
