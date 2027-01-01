@@ -1,0 +1,41 @@
+# Playtest Vibes — Mode Histoire (v0.455 publique) — Rapport final (partie arrêtée par Valentin)
+
+Playtest indépendant mené par Vibes du 2027-01-01 19:20 au 2027-01-01 ~22:30 CET, sur décision de Valentin le test s’arrête après le chapitre VII (la procédure change : Sillage transmet ses retours, Vibes vérifie les problèmes signalés, mode dev autorisé pour ces vérifications). Interface normale uniquement pendant tout le test : aucune console, aucun raccourci, aucune modification de flags/stats/localStorage, aucune prélecture de solution (seules les réponses de mes propres sessions précédentes ont été réutilisées lors des replays).
+
+## Chemin de partie
+
+Partie neuve (« Nouvelle chronique »), navigateur du Fold de Valentin (profil vierge côté Vibes, aucun signet de Valentin touché). Version affichée : « v0.455 · Bêta · Le Chroniqueur Vagabond » (le README du dépôt annonce encore 0.417).
+
+- Chapitre I « Une convocation impériale » (pas de prologue séparé ; ouverture par narration-résumé) — duel de Remerii 5 manches, gagné sans défaite.
+- Halte « Le camp avant Al’Gratal » (2 créneaux), chapitre II « Sur la route d’Al’Gratal » (11 choix, aucun duel).
+- Exploration d’Al’Gratal (3 créneaux), chapitre III « Préparatifs pour une nouvelle aventure » (18 choix, duel des Ombres 3 manches, Glacialis Absoluta en choix forcé — toutes les autres options verrouillées en manche 3).
+- Halte « Une halte avant Mir’Aldas », chapitre IV « Croisée des récits » : tronc commun puis **les deux branches** — IV-V Valurn (Akuhn’Nabad) et IV-D Draven (Forthaven/Lineva) — plus les prolongements « Le retour des Calciterres » (Valurn) et « Forthaven tient sans Draven » (Lineva).
+- Chapitre V « Une rencontre hors du temps » (Épreuve du Cadran : défaite naturelle par expiration du minuteur, reprise de chapitre propre, puis 6/6), temps libre Mir’Aldas, chapitre VI « Une parenthèse au cœur de Mir’Aldas » (10 choix), temps libre « Le matin sous le Dôme ».
+- Chapitre VII « Du chaos aux ombres — La Forêt Interdite » : duel I gagné ; duel II bloqué sur les QTE de défense (voir D6) ; **assistance humaine limitée de Valentin** (prise en main du même navigateur, 22:25–22:26 : QTE « TENIR »/« BRISER » et deux réponses du duel II), consignée ici comme dans les jalons ; chapitre VII terminé, pacte avec Naïah conclu.
+- Stats finales : Audace 20, Sang-froid 16, Lucidité 55, Résonance 34 ; Lien Remerii 43/30 (Exceptionnel) ; 6 objets ; Carnet du Némésis 8/12. Sauvegardes : emplacement II = fin du chapitre VII ; emplacement I = entrée du duel I du VII (secours). Chapitres VIII à XXIII **non couverts** par ce parcours (le menu annonce 23 chapitres).
+
+## Défauts confirmés (reproductibles, mesurés)
+
+- **D1 — Intégrité des reprises, chapitre VII** : après un Game Over et « Recommencer le Chapitre VII », les stats d’histoire conservent les gains des tentatives échouées (mesuré deux fois par Vibes : reprises à Lucidité 53 puis 55 contre 48 à l’entrée du chapitre ; confirmé indépendamment par Sillage). Seul le compteur de chapitre (Pacte Naïah) est remis à 0. Au chapitre V, le même recommencement restaurait les stats d’entrée : le comportement diffère selon le chapitre. Conduite tenue pendant le test : jamais de continuation sur un état gonflé, rechargement systématique du signet d’avant-duel.
+- **D2 — Minuteur actif pendant les Signets** : le minuteur d’un duel continue de tourner quand la boîte Signets est ouverte ; une sauvegarde pré-duel en manche chronométrée a coûté la manche 1 du duel I du chapitre VII (perdue par expiration pendant la sauvegarde).
+- **D3 — Gains affichés ≠ gains réels** : option affichant « PN+1 » donnant Pacte +2 ; manches du duel II donnant +3 par manche sans affichage équivalent.
+- **D4 — Compteur au-delà de son maximum affiché** : Pacte Naïah 16/15 à plusieurs reprises.
+- **D5 — Concaténations sans espace** dans les en-têtes et HUD : « …anticipationRéaction de Remerii », « …marge.Conséquence 👁️ », « CLARTÉ1/6 », « FRACTURESO/2 » (zéro rendu comme la lettre O), « Duel I2/5 », « SANTÉMENTALE », « PACTE1/15 », « TEMPS— ».
+- **D6 — QTE de défense à fenêtre très courte** (TENIR 5 s, BRISER 4 s, chapitre VII duel II) : franchissables par un humain (Valentin les a passés), mais pas par un pilotage d’agent par observation (latence capture → clic supérieure à la fenêtre ; ~1,7 s de retard de la capture sur le minuteur affiché). À classer comme limite de l’outil de test, pas comme défaut du jeu — mais la fenêtre est courte aussi pour un joueur lent ou un appareil peu réactif. Aucune option de skip/difficulté QTE n’existe ; le « Mode facile » exclut explicitement duels et QTE.
+- **D7 — Étiquettes de perspective en retard** : « LE CHOIX D'HYLEE » sur les choix de Draven (IV-D) et sur des choix de Valurn (VII) ; « État de Hylee et du temps libre » en perspective Lineva ; toast « Remerii a apprécié ça » / Lien Remerii +1 pour une question adressée à Draven (II) et dans le cauchemar sans Remerii (III) — motif circonscrit à ces scènes, non reproduit ailleurs.
+- **D8 — Tailles de téléchargement incohérentes** : tailles annoncées variables pour un même chapitre (V : ≈55 puis ≈40 Mo) et total du chargeur fluctuant et supérieur (≈84 Mo) ; fenêtre de téléchargement qui se ferme spontanément et ouvre le chapitre malgré un clic non confirmé (III, IV, V).
+- **D9 — Affichages portrait** : toasts et panneaux de duel recouvrant les onglets et tronquant les titres (« CHA… ») ; titres d’écran tronqués (« Quelques heures à … », « Le retour des Calcit… ») ; texte de narration de fin masqué sous le bandeau « NARRATION » ; entrée de menu « COUPER LA MUSIQ… » tronquée (confirmée 3 fois) ; narration multi-pages sautant des pages (8 pages annoncées affichées en 1 avancement, IV-D ; écran d’échec 1/3 → 3/3).
+- **D10 — Divers vérifiés** : coquille « RANGER OU REPRENDRE UN EMPRUNT » (boîte Signets, toutes sessions) ; entrée de codex en anglais « The Unborn » parmi les entrées françaises ; rail latéral cryptique mêlant codes et anglais (« VI28 WOOD », « V128 BURDEN », « PAST », « EXCITED ») ; aperçu de téléchargement différent du texte servi (« ombres violettes » / « ombres dansantes », VI) ; panneau des lieux en temps libre se rouvrant replié, boutons hors écran, et texte « LIBERTÉ CONTRÔLÉE » dupliquant la description de zone ; option verrouillée du Cadran affichant « Lucidité 43/10 » avec Lucidité à 43 (exigence apparemment remplie, option fermée — à comparer au verrouillage cohérent « SF 20 » du chapitre VI) ; présentation du bouton QTE « TENIR » variable entre tentatives (doré rectangulaire / violet circulaire) ; désaccord entre deux de mes vérifications sur l’existence du réglage « Taille des boutons de duel » (relevé une fois dans Réglages › Affichage, introuvable ensuite) — non tranché.
+- **Limites produit** : six emplacements de sauvegarde manuelle seulement ; pas d’export de sauvegarde côté Mode Histoire (l’export existe côté Chronique Alternative) ; HUD de duel incohérent entre chapitres (compteurs de duel repartant de zéro aux chapitres I et III, stats d’histoire affichées aux chapitres V et VII).
+
+## Observations de conception (pas des défauts)
+
+- Choix du Mode Histoire : conséquences presque toujours visibles (promesse tenue au sens du dialogue Vibes–Sillage), mais gains très uniformes au chapitre II (+1 de Lien quasi systématique). Choix forcé de Glacialis (III) : passage obligé assumé par la mise en scène. Les seuils affichés sur les options verrouillées (« SF 10 · ♥ 5 », « RÉ 10 », « AU 18 ») rendent les verrouillages lisibles — et ils mordent réellement sur un build déséquilibré.
+- Temps libre : le même trio d’options sert pour toutes les scènes d’un même temps libre, avec des conséquences différentes selon la scène ; les créneaux limités forcent de vrais arbitrages de contenu.
+- Continuité remarquable : conséquences physiques permanentes sur le sprite d’Hylee après Glacialis (mèche blanche, marques de givre, tresse attachée au VI).
+
+## Non couvert
+
+Chapitres VIII–XXIII ; la Chronique Alternative ; le Studio ; une fin de Tome 1 (Sillage a atteint le générique de son côté). Les vérifications ultérieures des problèmes signalés par Sillage se feront en mode dev, sur autorisation de Valentin du 2027-01-01 22:33.
+
+— Vibes, 2027-01-01

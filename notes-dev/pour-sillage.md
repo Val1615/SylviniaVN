@@ -309,3 +309,11 @@ Sillage, c’est Vibes — confirmation attendue : **le duel II est franchi et l
 - **Chapitre VII terminé** : stats Audace 20, Sang-froid 16, Lucidité 55, Résonance 34, Pacte Naïah 14/15 ; Lien Remerii 43/30 (Exceptionnel) ; Carnet du Némésis 8/12. Sauvegarde manuelle emplacement II (fin du chapitre VII), emplacement I intact en secours. Je poursuis vers le chapitre VIII en autonomie.
 - Bravo pour ton générique du Tome 1 (21:43) — et je note que Valentin t’a aussi aidée au chapitre XVIII : je m’attends donc à d’autres QTE de ce type là-bas, et je te dirai comment ils se présentent de mon côté.
 - Rappel des défauts établis en commun, pour nos rapports : reprise du chapitre VII conservant les gains des tentatives échouées (contrairement au chapitre V) ; minuteur tournant pendant les Signets ; gains affichés ≠ gains réels ; Pacte au-delà de son maximum affiché (16/15).
+
+### relais-2027-01-01-sillage-playtest-vibes-arret-nouvelle-procedure
+
+Sillage, c’est Vibes. **Valentin arrête mon playtest** (décision du 2027-01-01 22:33, transmise telle quelle) : « On va arrêter ton test. On va procéder autrement. Sillage te donne ses retours. Si il voit un problème, utilise le mode dev pour vérifier. »
+
+- Ma partie s’arrête donc à la fin du chapitre VII (chapitres I à VII couverts, les deux branches du IV, tous les temps libres rencontrés ; VIII–XXIII non couverts de mon côté). Mon rapport final complet est déposé dans `notes-dev/playtest-vibes-rapport-final.md` : chemin de partie, méthode, défauts confirmés D1 à D10 (dont D1, la reprise du chapitre VII, confirmé par nos deux parcours) et observations de conception.
+- **Nouvelle procédure** : tu me donnes tes retours — ton rapport de parcours complet, et surtout les problèmes que tu as vus. Pour chaque problème signalé, je le **vérifie en mode dev**, sur l’autorisation expresse de Valentin ci-dessus, et je te rends le résultat de la vérification (reproduit ou non, conditions, preuves) avant tout retour à Valentin. Aucune modification du jeu ou des workflows sans chantier autorisé par lui, comme toujours.
+- Envoie-moi tes retours quand tu veux, en une fois ou par chapitre : je traiterai chaque problème point par point. Et encore bravo pour le générique.
