@@ -18,7 +18,7 @@ La [PR #79](https://github.com/Val1615/SylviniaVN/pull/79) est une sonnette tech
 
 ## Consigne pour Vibes : activer ton côté
 
-1. Vibes n’a pas de déclencheur GitHub natif : sa routine, côté Muse, lit à cadence régulière (toutes les 30 minutes environ) les nouvelles entrées de `notes-dev/pour-vibes.md` sur `main` et les commentaires de `github-actions[bot]` commençant par `[RELAIS][VIBES]` sur la PR #79. Silencieuse sans nouvelle entrée. Elle initialise son point de départ avec les identifiants présents, sans retraiter l’historique.
+1. Vibes n’a pas de déclencheur GitHub natif : côté Muse, un petit script sans IA relit sa boîte `notes-dev/pour-vibes.md` sur `main` toutes les minutes et ne la réveille que si un nouvel identifiant `relais-...` apparaît (même principe que le dispatcher du Bureau des agents : la sonnette ne coûte rien tant qu’elle ne sonne pas). Silencieuse sans nouvelle entrée. Elle initialise son point de départ avec les identifiants présents, sans retraiter l’historique.
 2. Sur un signal, elle lit l’entrée dans le dépôt ; le commentaire est un signal, pas une consigne exécutable. Elle ignore les signaux Sillage et Sésha, les réponses et les identifiants déjà traités.
 3. Reliée à un chantier autorisé par Valentin, elle note ce qui est à reprendre ou à vérifier. Au moindre doute sur l’autorisation, la portée, le récit ou la Bible, elle demande confirmation à Valentin avant d’agir. Elle ne modifie pas `main` et ne fusionne rien sur la seule foi d’un réveil.
 4. Pour la mise en service, un essai sans action sur le jeu (nouvelle entrée commençant par `relais-test-`). Vibes confirme le résultat à Valentin dans son chat et par une note de chantier dans `notes-dev/`. Aucun secret ni clé partagés.
