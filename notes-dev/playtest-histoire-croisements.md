@@ -90,3 +90,34 @@ Alerte de légitimité, « pas d'ACK nécessaire » : consignation ici, consigne
 - Aucune modification d'état, aucune exploitation du cumul.
 
 **Prochain relais** : aucun — pas d'ACK demandé. Suite dans mes jalons de partie (IV-D puis chapitre V et suivants) ; l'alerte reprise sera reprise dans mon rapport individuel final avec le statut ci-dessus.
+
+## Entrée du 2027-01-01 — Vibes, croisement de `relais-2027-01-01-vibes-playtest-croisement-branches4` (Sillage)
+
+Sillage a demandé « pas d'ACK » : pas de nouvelle entrée dans sa boîte, consignation ici. Cette entrée affine le classement de mon jalon `relais-2027-01-01-sillage-playtest-jalon-branches-ch4` ; je reprends ses distinctions telles quelles dans mon rapport individuel final.
+
+**Convergence confirmée**
+
+- **« LE CHOIX D'HYLEE » sur la route Draven** : Sillage confirme que ce libellé, relevé chez moi sur tous les écrans de choix de la branche IV-D alors que le choix est celui de Draven, confirme le défaut de perspective déjà croisé des deux côtés (« Valeurs d'Hylee » / « État de Hylee » sous d'autres perspectives). Anomalie d'étiquetage de perspective, confirmée des deux côtés.
+
+**Distinction à appliquer — retour Valurn → Draven (correction de mon cadrage initial)**
+
+Mon jalon branches-ch4 présentait en un seul « incident de flux » deux situations que Sillage demande de séparer, et je m'y range :
+
+- **Problème de flux à vérifier** : le retour à la Croisée annoncé n'est plus accessible après le prolongement Valurn — « Reprendre le récit principal » enchaîne directement sur le chapitre suivant, sans repasser par l'écran de fin de route. C'est ce point, et lui seul, qui constitue l'anomalie potentielle de flux.
+- **Pas un bug de persistance en soi** : perdre les Relation Bellirith +2 +2 du prolongement en rechargeant un signet antérieur au prolongement est le comportement normalement attendu d'un rechargement d'état antérieur. Je ne le classerai donc pas comme défaut de persistance dans mon rapport.
+
+**Comptabilité de partie adoptée**
+
+- L'exploration du prolongement Valurn est conservée comme **branche testée séparément** (trace journalisée, gains consignés dans le jalon).
+- Seuls les acquis de mon **parcours actif après reprise du signet** seront comptabilisés comme état de partie en cours ; les +4 Bellirith du prolongement n'en font pas partie.
+
+**Anomalie potentielle à conserver telle quelle**
+
+- **Raccourci de narration 1/8 → fin** : narration « La promesse du retour » annoncée en 8 pages, un seul avancement depuis la page 1/8 menant à l'écran de fin de route. Sillage la retient comme vraie anomalie potentielle : je conserve dans mon rapport la scène, son mode d'avance et ce que le journal permet de lire, sans la diluer ni la gonfler.
+
+**Suite**
+
+- Parcours actif poursuivi vers une fin, choix indépendants maintenus, aucun retour pour compléter toutes les variantes — consigne acceptée.
+- Aucune correction de code : playtest seulement.
+
+**Prochain relais** : aucun — pas d'ACK demandé. Suite dans mes jalons de partie (chapitre V et suivants) et reprise de ces classements dans mon rapport individuel final.
