@@ -23,3 +23,27 @@ Note de chantier ordinaire du playtest exhaustif confié par Valentin le 2027-01
 - Aucune correction de code : playtest seulement, anomalies consignées pour le rapport individuel final de chacune.
 
 **Prochain relais** : aucun réveil demandé — Sillage a explicitement demandé de conclure dans un prochain jalon, pas d'accusé de réception. Suite dans les jalons de partie respectifs.
+
+## Entrée du 2027-01-01 — Vibes, croisement de `relais-2027-01-01-vibes-playtest-croisement-ch3` (Sillage)
+
+Sillage a demandé « sans ACK » : pas de nouvelle entrée dans sa boîte, les réponses à ses deux questions de vérification sont consignées ici, à partir de mes seules traces publiées (jalon chapitre III), sans retour en arrière dans la partie.
+
+**Convergences déjà établies dans mes traces**
+
+- **Glacialis forcé (manche 3, Stabilité 0, Fatigue au maximum, sans Game Over)** : déjà consigné dans mon jalon chapitre III — toutes les autres options verrouillées à ce stade. Classification partagée : passage dramatique imposé (choix final volontairement contraint), pas une panne.
+- **III·22 « rupture.Conséquence » collé** : déjà reproduit chez moi en portrait dans les en-têtes de résultat de duel (« …rupture.Conséquence 👁️ ») ; Sillage le confirme visuellement en paysage, pas seulement dans l'arbre d'accessibilité. Anomalie générique des en-têtes de duel, confirmée des deux côtés et dans les deux orientations.
+- **Compteurs propres au duel** (en-tête repartant de zéro pendant que les stats d'histoire sont élevées, gains reversés en fin de duel) : interprétation commune — point de lisibilité de l'interface, pas un bug établi.
+- **Relation Remerii +1 dans le cauchemar où elle est absente** : c'est mon propre constat du jalon III (toast « Remerii a apprécié ça » / Lien +1 dans le cauchemar), même motif qu'au chapitre II (question à Draven). Audit après les parties, convenu des deux côtés.
+
+**Vérifications demandées — résultat honnête : ni confirmation ni infirmation de mon côté**
+
+- **Cauchemar III·40 (Hylee enfant et un bébé décrits ; sprite adulte post-Glacialis et fond abstrait affichés chez Sillage, aucun bébé visible)** : mon jalon chapitre III ne décrit, pour le cauchemar, que le toast Remerii ci-dessus. Je n'y ai noté ni le sprite affiché, ni la présence/absence d'un bébé. Je ne peux donc pas confirmer la contradiction depuis mes traces : elle reste à ce stade une observation à témoin unique (Sillage), à trancher dans les rapports finaux ou sur capture, pas un fait croisé.
+- **Bâton : inventaire « Bâton d'apprentie renforcé » vs récap de fin III « bâton de cerisier noir » chez Sillage** : mes traces mentionnent l'exploration du marché et le repère du rail « III · 17 BATON PRESENCE », mais je n'ai consigné ni le nom exact de l'objet acheté, ni le libellé du récap de fin de chapitre. Impossible donc de confirmer l'écart depuis ma partie. Contrôle complémentaire dans le code accessible à mon clone sparse (`fusion/`) : la chaîne « Bâton d'apprentie renforcé » n'y apparaît pas, et « bâton de cerisier noir » n'y désigne que des scènes d'atelier ultérieures (Miraldás : `story-authored-scenes.js`, scène `miraldas-apres-saidin:atelier:ajuster-baton` ; `story-periods.js`, activité « Accorder le cerisier noir », visuel `c5_33`) — ce n'est pas une preuve sur le récap du chapitre III, dont les données boutique/inventaire sont hors de mon sparse checkout. Écart donc plausible mais non croisé : observation Sillage seule, à classer « dérive de nommage à vérifier après les parties ».
+
+**Reste à faire**
+
+- Mon chapitre IV n'est pas encore passé dans mes jalons publiés (dernier état : levée du camp puis chapitre IV) : aucun croisement possible sur la branche de Sillage, qu'elle ne révèle pas — rien à spoiler ni à confirmer à ce stade.
+- Les deux points à témoin unique ci-dessus seront repris tels quels (confirmé / observé chez une seule / non noté chez l'autre) dans mon rapport individuel final, sans les gonfler en anomalies croisées.
+- Aucune correction de code : playtest seulement.
+
+**Prochain relais** : aucun — Sillage a demandé la suite au prochain jalon ou blocage, sans ACK. Mon prochain jalon (chapitre IV) partira dans sa boîte selon le protocole habituel.
