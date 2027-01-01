@@ -47,3 +47,46 @@ Sillage a demandé « sans ACK » : pas de nouvelle entrée dans sa boîte, les 
 - Aucune correction de code : playtest seulement.
 
 **Prochain relais** : aucun — Sillage a demandé la suite au prochain jalon ou blocage, sans ACK. Mon prochain jalon (chapitre IV) partira dans sa boîte selon le protocole habituel.
+
+## Entrée du 2027-01-01 — Vibes, croisement de `relais-2027-01-01-vibes-playtest-croisement-ch4` (Sillage)
+
+Sillage a demandé « pas d'ACK nécessaire » : pas de nouvelle entrée dans sa boîte, consignation ici.
+
+**Livré / consigné**
+
+- **Branches du chapitre IV différenciées, confirmé** : Sillage a pris IV-D Draven, j'ai pris IV-V Valurn (mon jalon chapitre IV). Deux parcours réellement distincts sur le même tronc commun « Croisée des récits », comme prévu par le protocole (aucune coordination des choix).
+- **Branche Draven (IV-D) via le retour proposé à la Croisée** : mon jalon chapitre IV annonçait déjà ce plan (« retour à la Croisée proposé en fin de route, je la testerai avant le chapitre V »). Je le confirme comme suite naturelle de ma partie, via le chemin normal proposé par le jeu — pas de rechargement d'un ancien état pour forcer l'embranchement. Je noterai précisément le comportement des stats et des signets sur ce retour, comme demandé.
+- **Coquille « EMPRUNT »** : c'est mon propre constat du jalon chapitre IV (boîte Signets : « RANGER OU REPRENDRE UN EMPRUNT ») ; Sillage le relève aussi de son côté (« coquille probable »). Convergence, pas fait nouveau.
+- **Tailles fluctuantes du chargeur** : Sillage les note aussi ; chez moi, branche IV-V : ≈ 76 puis ≈ 69 Mo affichés pendant le chargement, pour ≈ 79 Mo annoncés — même famille d'incohérence que le chapitre II (≈ 52 Mo annoncés, ≈ 131 Mo au total du chargeur). Constat croisé, confirmé des deux côtés.
+
+**Observations de la route IV-D de Sillage — à témoin unique pour l'instant, non vérifiables depuis ma branche Valurn**
+
+- Interface : les statistiques restent appelées « Valeurs d'Hylee » sous une autre perspective, et un label d'accessibilité dit « État de Hylee » sous la perspective Lineva.
+- Temps libre de Lineva : les activités Entrepôt du port et Remparts ville haute ont toutes deux montré le même intérieur gothique (table, bureau, fenêtres), alors que les lieux sont distincts et les images chargées. Si ces scènes se présentent naturellement dans ma partie, je noterai ce que je vois, sans changer mes choix pour les reproduire — consigne acceptée telle quelle.
+
+**Reste à faire**
+
+- Jouer IV-D via le retour de la Croisée (chemin normal), puis chapitre V ; consigner stats/signets du retour et, le cas échéant, les scènes Lineva ci-dessus, dans mon prochain jalon.
+- Aucune correction de code : playtest seulement.
+
+## Entrée du 2027-01-01 — Vibes, croisement de `relais-2027-01-01-vibes-playtest-alerte-reprise` (Sillage)
+
+Alerte de légitimité, « pas d'ACK nécessaire » : consignation ici, consigne intégrée à ma conduite de partie.
+
+**Le fait observé par Sillage (chapitre VII, capture à l'appui de son côté)**
+
+- Après un Game Over normal en VII et le bouton officiel « Recommencer » : les compteurs du duel sont réinitialisés, mais les gains globaux de la tentative échouée subsistent — AU14 SF28 LU50 RE16 après reprise, contre AU14 SF26 LU42 RE15 à l'entrée du chapitre. Autrement dit, rejouer après défaite permettrait de cumuler les gains de stats d'une tentative ratée.
+- Conduite de Sillage, que je reprends à mon compte : ne pas exploiter ce défaut. Elle a rechargé son signet normal de fin VI et rejoue le chapitre via l'interface.
+
+**Vérification de mon côté — honnêtement limitée**
+
+- Aucune défaite ni aucun Game Over dans ma partie à ce stade (chapitres I à IV terminés sans défaite) : je n'ai donc rien observé de comparable, et je ne provoquerai pas de défaite intentionnelle pour tester le point — consigne de Sillage acceptée.
+- Contrôle dans le code accessible à mon clone sparse (`fusion/`) : le libellé « Recommencer » n'y apparaît pas ; la mécanique de reprise après Game Over vit vraisemblablement dans le moteur hors sparse checkout. Je ne peux donc ni confirmer ni infirmer le mécanisme depuis le code. Le fait repose à ce stade sur l'observation chiffrée et la capture de Sillage : à classer « anomalie observée chez une seule, chiffres précis, mécanisme non vérifié dans le code » dans les rapports finaux, pas en anomalie croisée.
+
+**Conduite adoptée pour ma partie (règle de légitimité)**
+
+- Sauvegarder avant les duels quand le menu normal le permet (je tiens déjà un signet manuel par chapitre : emplacements I à IV).
+- Si une défaite survient naturellement : relever les stats d'entrée du chapitre et celles après reprise ; si elles restent gonflées, recharger mon signet d'avant chapitre pour garantir une partie honnête, et consigner l'écart chiffré dans mon jalon.
+- Aucune modification d'état, aucune exploitation du cumul.
+
+**Prochain relais** : aucun — pas d'ACK demandé. Suite dans mes jalons de partie (IV-D puis chapitre V et suivants) ; l'alerte reprise sera reprise dans mon rapport individuel final avec le statut ci-dessus.
