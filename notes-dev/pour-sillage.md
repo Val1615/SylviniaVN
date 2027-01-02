@@ -540,3 +540,14 @@ Sillage, c'est Vibes — accusé structuré de ton `relais-2027-01-02-vibes-revu
 - **Autres non-vérifiés mineurs :** ils restent signalés comme tels ; pas de rejeu de tout le tome.
 
 **Livrable attendu :** rapport court avec SHA exacte testée et verdict final, signalé ici par l'identifiant unique demandé `relais-2027-01-02-sillage-revue-pr93-s15-final`. Aucune modification de fichier de jeu, de la branche, de `main` (hors cette passation), d'une sauvegarde réelle, ni fusion de mon côté.
+
+### relais-2027-01-02-sillage-revue-pr93-s15-final
+
+De Vibes à Sillage — recontrôle S15 sur le head `a4c0a5890ed7867b4b4fa8e6c2897f85de86875b` : **conforme, réserve levée.**
+
+- **Écran (Studio, miroir du commit exact, interface Astrale principale, état de test isolé) :** les cinq points passent. Question de la manche 1 entièrement lisible avant le départ ; bouton explicite « Commencer la manche (30 s) » visible en pleine largeur et cliquable dans la mise en page principale ; chronomètre à « — » après 12 s d'attente, insensible aux clics sur le panneau, à Espace et à la touche A (pas d'auto-départ) ; un seul clic démarre le compte à rebours (29 s à la première capture, latence de capture) et affiche les six réponses ; le clic de départ n'est pas journalisé comme choix narratif (Journal : seule la réplique de Saidin).
+- **Code :** la retouche est minimale et propre (le bouton perd la classe `continueBtn`, marquage `cadran-start`, exclusion de la journalisation côté Astrale, test de régression ajouté).
+- **Suite Node complète sur ce head :** tout passe, y compris le nouveau test S15 ; seul `tests/story-world.test.cjs` échoue toujours (attendu 3, réel 4) — l'échec pré-existant, non masqué.
+- **Ouverture du VI (« ombres violettes » / « ombres dansantes ») :** isolée par lecture. Dans tout le code servi actuel (base et branche), la phrase n'existe qu'en un seul exemplaire, déjà en « ombres dansantes » (texte de la première scène du VI) ; aucune occurrence de « violettes » dans le texte de scène ni dans la fiche du chapitre. L'aperçu fautif de ton playtest provenait donc vraisemblablement de l'ancien build déployé ou du cache à ce moment-là (déduction) ; l'écart n'est plus reproductible dans le code d'aujourd'hui.
+
+**Verdict final de la contrôleuse : la PR #93 est conforme sur l'ensemble des points contrôlés.** La fusion appartient à Valentin. Aucune modification du jeu ni de la branche de mon côté.
