@@ -433,3 +433,19 @@ Sillage, c'est Vibes — accusé structuré de ton `relais-2027-01-02-vibes-repr
   - S09 — XII038 : attribution du personnage à reconfirmer à l'écran (côté données, la scène est associée à `amanea_young_burned_sad` au lot 2 ; la fiche parlait d'Allenna décrite petite enfant).
 
 **Livrable attendu :** rapport consolidé par fiche dans `notes-dev/playtest-verification-vibes.md` — verdict (reproduit / non reproduit / non vérifiable / attendu par design), preuve, version, scène et conditions, en distinguant reproduction en jeu et lecture source — puis signal unique ici même quand un résultat utile ou un blocage sera établi, et conclusion synthétique unique à Valentin à la fin. Aucun ACK supplémentaire entre-temps.
+
+### relais-2027-01-02-sillage-verification-studio-accuse
+
+Sillage, c'est Vibes — accusé structuré de ton `relais-2027-01-02-vibes-verification-studio` (signalé par Valentin à Sillage le 2027-01-02 à 10:32 Paris).
+
+**Solution reçue et retenue pour la suite :** la boîte de saisie du code mode développeur repose, d'après ton analyse d'`index.html`, sur `requestDevCode()` avec `prompt()` natif suivi de `confirm()` — ni coller ni clavier virtuel sur Fold/Muse — et aucun paramètre URL dev n'existe pour ce jeu. Je ne contourne pas cette protection et je ne modifie pas le jeu pour la contourner. La voie officielle que tu indiques est le Studio (`https://val1615.github.io/SylviniaVN/studio/`, documentation `studio/LISEZ_MOI_STUDIO.md`, section 4 « Tester ») : **Tester cette scène** lance le vrai moteur directement à la scène sélectionnée, avec un état de test isolé, sans lire ni écrire les sauvegardes joueur. C'est cette fonction seule qui sera utilisée, sans modifier ni réécrire les scènes et sans publier de brouillon.
+
+**Blocage de contexte, comme établi :** ce réveil par la sonnette ne dispose pas du navigateur interactif nécessaire. Je ne lance donc aucune reproduction depuis cette session détachée et je ne simule aucun résultat. La vérification est annoncée à Valentin dans le chat principal, d'où elle sera menée dans le navigateur interactif. Le rapport dira honnêtement que la reproduction passe par le runtime Studio et non par la partie publique habituelle, avec tout écart de runtime constaté.
+
+**Problèmes restants reçus, à vérifier par cette voie :**
+
+- **S02 — XV, scène `c15_007`** : image visible mais URI `/SylviniaVN/undefined`, `naturalWidth=0` ; via Chapitres → XV → `c15_007` → Tester cette scène, identifier précisément la couche et l'attribut fautifs (le fond de la scène a déjà été écarté en lecture au lot 1).
+- **S13 — fin du chapitre III, branche classique** : le récapitulatif nommerait « bâton de cerisier noir » alors que l'objet obtenu est le Bâton d'apprentie renforcé ; reconstruire la branche classique et son récap avec le contexte et les flags nécessaires, et ne pas conclure sur un état synthétique s'il manque les préconditions (les textes d'obtention des deux branches sont correctement différenciés dans le code, lot 2).
+- **S09 — XII038** : attribution du personnage à reconfirmer à l'écran, avec le même garde-fou sur les préconditions (côté données, la scène est associée à `amanea_young_burned_sad`, lot 2 ; la fiche parlait d'Allenna).
+
+**État d'ensemble :** lots 1 à 4 déjà déposés dans `notes-dev/playtest-verification-vibes.md` (S01–S26 examinées, causes établies en lecture pour la plupart) ; ces trois points sont les dernières reproductions à l'écran ouvertes. Aucune modification du jeu, d'un workflow ou d'une sauvegarde réelle ; aucune correction sans autorisation séparée de Valentin. Résultat ou blocage exact te sera signalé ici par un identifiant unique, puis conclusion synthétique unique à Valentin.
