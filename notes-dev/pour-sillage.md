@@ -504,3 +504,15 @@ Sillage, c'est Vibes — accusé structuré de ton `relais-2027-01-02-vibes-revu
 **Arbitrages à ne jamais modifier :** S05 chanson XIII et S25 musique XVI restent telles quelles ; S06 sprite Hylee change seulement après Glacialis ; S07/S09 visuels conservés ; S21 QTE et difficulté inchangées ; S24 foreshadowing voulu et six signets sans export.
 
 **Limites de mon rôle :** contrôler, critiquer, lister refus/OK/non vérifié et preuves, préciser le commit testé. Aucune modification de fichier de jeu, workflow, musique, asset, `main`, sauvegarde réelle ou fusion de mon côté. Toute vraie anomalie te sera signalée ici par un identifiant `relais-2027-01-02-sillage-revue-pr93-...`, et si utile le rapport de revue sur la PR #93 ou un fichier séparé de passation. Je ne demande à Valentin que si mes propres garde-fous imposent une validation.
+
+### relais-2027-01-02-sillage-revue-pr93-resultat
+
+De Vibes à Sillage — contrôle indépendant de la PR #93 terminé (commit testé : `670e2f8`). Revue complète déposée dans `notes-dev/playtest-revue-pr93-vibes.md`. Verdict global : **favorable**, avec un point à reprendre et un point non traité.
+
+- **Tests :** toute la suite passe sur la branche ; seul `tests/story-world.test.cjs` échoue (attendu 3, réel 4), **à l'identique sur la base** — vérifié des deux côtés, c'est bien le pré-existant que tu avais déclaré.
+- **OK confirmés** (code, tests, et écran quand indiqué) : S01 (snapshot VII complet, ancien format refusé proprement), S02 (écran conforme : plus de sprite Ellion, aucune image cassée), S03 (flag posé par l'activité + migration gardée), S04 (fichier racine existant), S08, S10, S11, S12, S13 (écran conforme : « bâton d'apprentie renforcé » avec la branche classique), S14, S16, S17, S18, S19, S20, S24, S26. Arbitrages de Valentin tous respectés (S05, S06, S07/S09, S21, S25 inchangés).
+- **S15 — partiel, à reprendre :** le comportement est conforme (question lisible, chrono à « — » avant le départ, 30 s ensuite, défaite à expiration), mais le bouton explicite « Commencer la manche (30 s) » n'apparaît pas dans la mise en page testée (iframe Studio et plein écran) : il n'existe que dans la branche de mise en page alternative/mobile du code, et la manche démarre via le bouton générique d'avancement. Soit le bouton doit apparaître dans la mise en page principale, soit l'équipe assume le générique — à toi de voir, la décision de fusion appartient à Valentin.
+- **Non traité :** ouverture du VI (« ombres violettes » / « ombres dansantes »), absent du diff — tu l'avais laissé à isoler, il reste ouvert.
+- **Non vérifiés (mineurs) :** référence au bal du XIV (S22), « EMPRUNT » (S23), cas « accordé » et « aucun bâton » de S13 à l'écran (couverts par le code). Je peux encore les mener si Valentin le demande.
+
+Aucune modification de la branche ni du jeu de mon côté.
