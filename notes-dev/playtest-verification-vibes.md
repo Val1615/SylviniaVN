@@ -71,5 +71,38 @@ Le moteur des duels de finale assemble ses panneaux par concaténation directe s
 ### S17 — Troncatures et retour de Progression · **REPRODUIT (observations concordantes)**
 Troncatures de titres et d’entrées de menu relevées par les deux parcours (« COUPER LA MUSIQ… », titres de chapitres et de lieux). Pour la navigation : le chargement d’un signet restaure la page exacte (vérifié par Sillage, signet fin II page 3/3), tandis que le détour Menu → Progression → Retour repasse par le rendu standard de la scène, qui repart à la première sous-page (3/3 → 1/3) sans perte de stats — deux chemins de reprise au comportement différent, établis en partie et cohérents avec le code de rendu.
 
-## Reste à traiter
-Lot 3 : S18 (déjà prouvé par ma partie réelle, à documenter), S19, S20, S21. Lot 4 : S22–S26. Plus la reproduction dev de S02 et le point ouvert de S13.
+## Lot 3 — S18 à S21 (duels, QTE, valeurs, flux)
+
+### S18 — Minuteur du VII pendant les Signets · **REPRODUIT, remède = décision de design**
+Prouvé en partie réelle par Vibes (manche perdue pendant une sauvegarde). Lecture : l’échéance du duel VII est absolue (`deadline = Date.now() + durée`) et aucun gel n’existe à l’ouverture des écrans (`setScreen` ne touche ni intervalle ni deadline). Contraste interne : le moteur des duels de finale met, lui, le QTE en pause hors écran de jeu (`fusion/story-finale-duels.js`). Pause du minuteur ou refus d’ouvrir les Signets en manche chronométrée : décision Valentin.
+
+### S19 — Labels « Hylee » sous d’autres perspectives · **REPRODUIT**
+« Valeurs d'Hylee » est codé en dur dans l’interface et les en-têtes de choix des scènes pré-finale n’ont pas de champ `pov` : l’en-tête retombe sur le défaut « LE CHOIX D'HYLEE » quel que soit le personnage joué (Draven, Lineva, Valurn, Iriana). En finale, au contraire, le `POV` suit le personnage. Côté valeurs : un seul `state.stats` global sert tous les personnages (un choix de Draven peut donc être verrouillé par la Lucidité globale), tandis que le temps libre non-Hylee n’applique pas d’effets de stats (`statEffects = {}`) — pas d’inflation croisée par ce biais. Pour le cauchemar du III, le lien est bien crédité par le code : seule l’attribution narrative du toast est en question. Clarifier l’intention (valeurs globales assumées ou étiquettes à suivre le POV partout) : décision Valentin.
+
+### S20 — Jauges Flux du XVIII · **REPRODUIT (mécanisme), design à clarifier**
+Les coûts du dragon (Flux −5/−4/−2) sont appliqués sans aucun verrouillage par ressource (choix sans `requires`), puis la jauge est clampée entre 0 et 10 : Flux 1 − 5 → 0, coût effectif −1, exactement l’observation de Sillage. Flux à 0 n’est ni critique ni létal dans le code. Les jauges sont recalculées par scène depuis les flags (deltas de QTE appliqués en entier quel que soit le step), ce qui explique les valeurs transitoires différentes entre vues Valurn/Hylee. Verrouiller l’option quand la ressource est insuffisante, convertir le coût, ou assumer le clamp : décision Valentin.
+
+### S21 — Durées QTE et accessibilité · **durées établies, aucun réglage QTE**
+Chapitre VII : défenses à 5/4/3 s, au clic uniquement. Finale XVII–XVIII : toutes les durées sont divisées par deux et bornées entre 1,7 et 2,4 s (`QTE_SCALE=0.5`, `story-finale-duels.js`), soit des exécutions effectives de 1,5–2,0 s ; la canalisation du XVIII est codée à 1,8 s après 2,24 s d’attente — la fenêtre « <1 s » observée par Sillage n’est pas la valeur codée (l’écart tient vraisemblablement à la latence de pilotage, déjà documentée). Le « Mode facile » ne touche que les indications de choix (sauf un bonus QTE isolé au duel XII_G, +1 200 ms) et les profils Performances excluent explicitement les QTE. Il n’existe donc aucun réglage d’accessibilité QTE : en créer un, sans changer la difficulté standard, est une décision Valentin.
+
+## Lot 4 — S22 à S26 (continuité, polish, exploration)
+
+### S22 — Continuité · **PARTIELLEMENT REPRODUIT, arbitrages Valentin**
+Tartelette du VI : le texte « je n'ai rien » (pour payer) est inconditionnel alors que le temps libre de fin du II crédite 5 pièces (`fusion/story-periods.js`), sans pont entre les deux systèmes. Bal du XIV : référencé sans condition de route, alors qu’il n’est joué que côté groupe. « Jamais combattu » au XVI : deux occurrences, l’une nuancée « guerre », l’autre non, malgré les duels déjà vécus. Eladri : les textes la disent « grand-mère [d’Iriana], mère d’Amanea et Tia » (c11i_024) et sont cohérents entre eux ; le chaînon « parent d’Iriana » n’est pas énoncé — question de canon signalée, non tranchée (règle : au moindre doute, Valentin arbitre).
+
+### S23 — Coquilles et codes visibles · **REPRODUIT pour l’essentiel**
+Confirmés dans les textes servis : « paupières marqués par d'anciennes cicatrice » (X06b), « brüle », « ames », « à cordées », « épée Damoclès » ; titres servis littéralement « Chapitre XI_I / XII_I » ; « The Unborn » est le titre Codex assumé dans les données. En revanche « EMPRUNT » (pourtant vu en partie par les deux playtests) et « Chapitre XIV · Chapitre XIV » n’ont pas été retrouvés en lecture : à confirmer à l’écran.
+
+### S24 — Spoiler, export, chargements · **PARTIELLEMENT REPRODUIT**
+Le souvenir du reflet spoile mot pour mot la fin dès le chapitre V (« à la fin du Tome 1 » dans le texte du souvenir). Aucun export/import de sauvegarde n’existe côté Mode Histoire (l’export est en Chronique Alternative) — déjà constaté en partie par Vibes. Les tailles de chargement sont une estimation calculée par extension avant réception (`fusion/story-chapter-preload.js`) : l’écart annonce/chargeur est structurel. Aperçus du VI différents du texte servi et clics de téléchargement sans effet visible : déjà observés en partie réelle (Vibes, D8), non tranchables en lecture.
+
+### S25 — Musique du XVI après le combat · **REPRODUIT, cause établie (alias, pas de piste bloquée)**
+`aftermathMusic = 'music_c9_foret'` (`fusion/story-finale-s01.js`), qui est un alias du thème de Naïah `music_c7_rencontre_naiah`, appliqué jusqu’au deuil de Draven. La piste active est donc celle assignée par le code — un réemploi du thème forêt/Naïah, pas une piste coincée. Sa convenance émotionnelle sur le deuil : décision artistique Valentin.
+
+### S26 — Exploration · **PARTIELLEMENT REPRODUIT / attendu par design**
+Halte I : trois lieux partagent la même `visualScene: "p03"` (`fusion/story-periods.js`) — même famille que S08. Le retour à la Croisée impossible après « Reprendre le récit principal » est le comportement du code (`completePeriod()` à sens unique, `fusion/story-world.js`) : attendu par design, la perte des gains du prolongement en cas de rechargement d’un ancien signet est le fonctionnement normal d’un rechargement. Panneau Lieux replié hors écran, description doublée et paginations IV-D : observés en partie par Vibes, non vérifiables en lecture.
+
+## Reste ouvert après les lots 1 à 4
+- S02 : reproduction dev sur le build public (élément d’image exact affichant `/SylviniaVN/undefined` sur c15_007).
+- S13 : reproduction dev ciblée (fin du III, branche classique — identifier l’écran de « récap » exact).
+- Décisions d’intention pour Valentin : S05 (piste chantée), S07/S09 (intention visuelle), S18 (pause minuteur), S19 (valeurs globales/étiquettes), S20 (clamp Flux), S21 (réglage QTE), S22 (monnaie, bal, généalogie), S24 (spoiler du souvenir), S25 (thème de deuil).
