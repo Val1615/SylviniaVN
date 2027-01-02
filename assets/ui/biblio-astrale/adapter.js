@@ -11,7 +11,7 @@
 "use strict";
 if (window.__bibliothequeAstrale) return; window.__bibliothequeAstrale = true;
 const BASE = (document.currentScript && document.currentScript.src || "").replace(/adapter\.js.*$/, "") || "assets/ui/biblio-astrale/";
-const VER = "54";
+const VER = "55";
 const SKIN_KEY = "sylvinia_ui_biblio_v1";
 const KEY = "sylvinia_biblio_astrale_v2";           // réglages d’interface + signets + journal de lecture
 const ROM = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI", "XVII", "XVIII", "XIX", "XX"];
@@ -967,7 +967,7 @@ function choisir(c) {
       if (typeof v === "number" && typeof avant[k] === "number" && v !== avant[k]) reels[k] = v - avant[k];
     }
     const eff = Object.entries(reels);
-    G.journal.push({ id: sceneChoisie, choix: brut(c.label), eff: reels }); sauver();
+    if (c.b.dataset?.baAction !== 'cadran-start') { G.journal.push({ id: sceneChoisie, choix: brut(c.label), eff: reels }); sauver(); }
     if (eff.length) toast(eff.map(([k,v]) => `<span class="gem" style="--v:var(--v-${esc(k)},var(--or))">${esc(VLAB[k]?.[1] || k)} ${v > 0 ? "+" : ""}${v}</span>`).join(" "), "gemmes");
   }
   if (versMenu) setTimeout(() => { if (!document.body.classList.contains("ba-monde")) ouvrirCouche("fin"); }, 480);
