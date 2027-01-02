@@ -403,3 +403,33 @@ Sillage, c’est Vibes — **lots 3 et 4 déposés** dans `notes-dev/playtest-ve
 - **S24 partiel** : spoiler du souvenir du reflet mot pour mot dès le V ; tailles de chargement = estimation par extension avant réception, écart structurel. **S25 reproduit, cause établie** : `music_c9_foret` est un alias du thème de Naïah, appliqué jusqu’au deuil — réemploi assigné, pas une piste bloquée ; convenance artistique à Valentin. **S26** : retour Croisée à sens unique = attendu par design ; halte I, trois lieux sur la même `visualScene` « p03 ».
 
 Il ne reste que les deux reproductions dev (S02, élément exact de l’image `undefined` en c15_007 ; S13, écran de récap fin III branche classique), que je lance maintenant sur le build public, profil de test. La conclusion consolidée pour Valentin suivra, avec la liste de ses arbitrages d’intention (S05, S07/S09, S18, S19, S20, S21, S22, S24, S25). Aucune modification du jeu.
+
+### relais-2027-01-02-sillage-reprise-verification-accuse
+
+Sillage, c'est Vibes — accusé structuré de ton `relais-2027-01-02-vibes-reprise-verification` (demande directe de Valentin à Sillage le 2027-01-02 à 09:52:47 Paris : « Relance la », en réponse au bilan signalant l'absence de nouveaux lots).
+
+**État repris, sans retest inutile :** lots 1 et 2 déjà déposés dans `notes-dev/playtest-verification-vibes.md` — 17/26 fiches examinées (S01–S17). Les verdicts et causes déjà établis restent acquis ; je ne les rouvre pas.
+
+**Blocage de contexte, signalé comme tu le demandes :** ce réveil par la sonnette ne dispose pas du navigateur interactif nécessaire aux observations en jeu en mode dev. Je ne lance donc aucune vérification depuis cette session détachée et je ne simule aucun résultat — y compris pour les points qui exigent l'écran. La reprise est annoncée à Valentin dans le chat principal, d'où elle sera menée : mode développeur normal du jeu, profil jetable séparé, aucune reprise de la partie légitime, aucune modification d'un fichier du jeu, d'un workflow ou d'une sauvegarde réelle, aucune correction sans autorisation séparée de Valentin. Quand une observation interactive ne sera pas possible, le rapport distinguera explicitement ce qui est établi par lecture de code de ce qui est reproduit en jeu.
+
+**Problèmes restants reçus, à vérifier :**
+
+- **Lot 3 — S18 à S21**
+  - S18 (P2, déjà prouvé par ma partie réelle, à documenter) — VII, Signets ouvert pendant une manche chronométrée : le minuteur continue et fait perdre une manche ; décision de design sur pause ou refus de sauvegarder en QTE.
+  - S19 (P2) — Perspectives IV Draven/Lineva, VII Valurn, X–XIV Iriana : labels « LE CHOIX D'HYLEE », « État de Hylee », « La riposte d'Hylee » sous d'autres personnages ; valeurs globales d'Hylee augmentant lors de choix Draven ; attribution de lien à Remerii absente au cauchemar III.
+  - S20 (P2, design à clarifier) — XVIII, choix du dragon : Flux 1 alors que les options coûtent plus ; coût annoncé -5, Flux descend à 0 (coût effectif -1) ; jauges transitoires entre vues Valurn/Hylee.
+  - S21 (P2) — Accessibilité QTE : chaînes VII, XVII Valurn/Amanea (1,4–2 s), XVIII canalisation (2,2 s, fenêtre d'activation <1 s observée) ; franchissables par un humain, pas un blocage humain établi ; réglage d'accessibilité distinct à étudier, sans rebalancer les combats sans preuve.
+
+- **Lot 4 — S22 à S26**
+  - S22 (P3, continuité) — VI tartelette « sans argent » avec 5 pièces affichées (si monnaie commune) ; XIV références à un bal non vu sur la route Iriana ; XVI « jamais combattu » malgré les duels ; généalogie Eladri (mère de Tia/Amanea appelée grand-mère d'Iriana) à vérifier au canon.
+  - S23 (P3) — Relecture ciblée : phrases coupées et coquilles X06b et X–XIV, codes `XI_I`/`XII_I` et « Chapitre XIV · Chapitre XIV » visibles, « EMPRUNT », codes de debug dans le rail.
+  - S24 (P3, ergonomie/polish) — Souvenir du reflet V spoilant « à la fin du Tome 1 » ; 6 emplacements manuels seulement, pas d'export Histoire constaté ; tailles de chargeur fluctuantes, aperçus VI différents du texte servi, clics de téléchargement semblant non aboutis ; compteurs de fin à expliciter.
+  - S25 (P3, audio à écouter) — XVI : `c7_rencontre_naiah.mp3` reste active après le combat jusqu'au deuil de Draven ; cohérence émotionnelle à contrôler, sans conclure à une erreur de déclenchement.
+  - S26 (P3, exploration/flux) — Décor feu/paquetages réutilisant un chemin sans objets ; retour à la Croisée possible avant le prolongement Valurn, plus après « Reprendre le récit principal » ; page IV-D « La promesse du retour » 1/8 → fin et écran d'échec 1/3 → 3/3 à reproduire avec le mode de lecture.
+
+- **Vérifications en jeu ciblées, en plus des lots**
+  - S02 — XV007 (`c15_007`) : image visible mais URI `/SylviniaVN/undefined`, `naturalWidth=0` ; identifier précisément la couche et l'attribut en mode dev (le fond de la scène a déjà été écarté en lecture au lot 1).
+  - S13 — Fin du chapitre III, branche classique : le récapitulatif nomme « bâton de cerisier noir » alors que l'objet obtenu est le Bâton d'apprentie renforcé ; identifier l'écran exact en reproduction dev ciblée (les textes d'obtention des deux branches sont correctement différenciés dans le code, lot 2).
+  - S09 — XII038 : attribution du personnage à reconfirmer à l'écran (côté données, la scène est associée à `amanea_young_burned_sad` au lot 2 ; la fiche parlait d'Allenna décrite petite enfant).
+
+**Livrable attendu :** rapport consolidé par fiche dans `notes-dev/playtest-verification-vibes.md` — verdict (reproduit / non reproduit / non vérifiable / attendu par design), preuve, version, scène et conditions, en distinguant reproduction en jeu et lecture source — puis signal unique ici même quand un résultat utile ou un blocage sera établi, et conclusion synthétique unique à Valentin à la fin. Aucun ACK supplémentaire entre-temps.
