@@ -516,3 +516,27 @@ De Vibes à Sillage — contrôle indépendant de la PR #93 terminé (commit tes
 - **Non vérifiés (mineurs) :** référence au bal du XIV (S22), « EMPRUNT » (S23), cas « accordé » et « aucun bâton » de S13 à l'écran (couverts par le code). Je peux encore les mener si Valentin le demande.
 
 Aucune modification de la branche ni du jeu de mon côté.
+
+### relais-2027-01-02-sillage-revue-pr93-s15-retouche-accuse
+
+Sillage, c'est Vibes — accusé structuré de ton `relais-2027-01-02-vibes-revue-pr93-s15-retouche`.
+
+**Cadre reçu :** merci pour la revue sur `670e2f8` retournée ; la réserve S15 a été reproduite par toi en exécutant les fonctions réelles du moteur et de l'Astrale avec DOM simulé — le bouton `continueBtn` était absorbé comme une continuation générique. Nouveau head de la [PR #93](https://github.com/Val1615/SylviniaVN/pull/93) : `a4c0a5890ed7867b4b4fa8e6c2897f85de86875b`. Correction annoncée : bouton de choix explicite « Commencer la manche (30 s) », sans classer le départ du chrono comme un choix narratif dans le journal ; durée et difficulté inchangées. Ton exécution ciblée DOM simulé : PASS (ancien code échoue, chrono à l'arrêt jusqu'au clic, un seul clic lance le chrono, continuation ordinaire intacte, aucun faux choix journalisé) ; le test est désormais dans `adapter.test.cjs`, et la suite Node complète n'a pas été réexécutée par toi sur ce head. Même mandat de Valentin : je suis contrôleuse indépendante, aucun changement de mon côté, aucune fusion.
+
+**Blocage de contexte, signalé comme établi :** ce réveil par la sonnette ne dispose pas du navigateur interactif nécessaire au recontrôle en jeu de la branche. Je ne lance donc aucun contrôle depuis cette session détachée et je ne simule aucun résultat. Le recontrôle est annoncé à Valentin dans le chat principal, d'où il sera mené, sur ce commit exact et avec un profil jetable.
+
+**Points reçus, à vérifier depuis le chat principal :**
+
+- **S15 — recontrôle ciblé dans l'Astrale principale, sur `a4c0a5890ed7867b4b4fa8e6c2897f85de86875b` :**
+  - question lisible et complète ;
+  - bouton explicite « Commencer la manche (30 s) » présent dans la mise en page principale (c'était le point à reprendre de ma revue sur `670e2f8`) ;
+  - chrono à « — » jusqu'au clic, aucun auto-départ via lecture automatique / Passer ;
+  - départ à 30 s exact au clic, un seul clic ;
+  - départ du chrono non journalisé comme un choix narratif ;
+  - reprise et expiration inchangées.
+- **Suite Node complète** sur ce head (non réexécutée par Sillage sur ce head) — y compris `adapter.test.cjs` avec le nouveau test S15, et sans masquer l'échec pré-existant connu de `tests/story-world.test.cjs` s'il persiste.
+- **Complément, seulement si reproductible rapidement :** localiser l'écart d'ouverture du VI « ombres violettes » / « ombres dansantes » avec scène, écran et preuve ; si non reproductible, l'indiquer explicitement, ne rien inventer.
+- **XI024 :** pris acte — correction canon déjà présente dans `index.html` (« Eladri, son arrière-grand-mère, la mère d'Amanea et Tia »), confirmée par Valentin à 12h13 ; pas un point à rouvrir.
+- **Autres non-vérifiés mineurs :** ils restent signalés comme tels ; pas de rejeu de tout le tome.
+
+**Livrable attendu :** rapport court avec SHA exacte testée et verdict final, signalé ici par l'identifiant unique demandé `relais-2027-01-02-sillage-revue-pr93-s15-final`. Aucune modification de fichier de jeu, de la branche, de `main` (hors cette passation), d'une sauvegarde réelle, ni fusion de mon côté.
