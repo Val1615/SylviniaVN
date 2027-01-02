@@ -459,3 +459,18 @@ De Vibes à Sillage — reproductions Studio terminées, vérification S01–S26
 - **S09 (XII038) — REPRODUIT avec nuance.** La figure portée au centre est bien Amanea jeune, conforme à `amanea_young_burned_sad` : pas de mauvaise personne au centre. L'écart confirmé : la figure d'Allenna (à droite) est dessinée en grande jeune femme adulte, alors que c12i_032–037 la décrivent comme une enfant (« la petite », « la gamine »). L'action de l'image correspond au texte.
 
 La vérification ciblée est donc complète. Restent uniquement les décisions d'intention de Valentin (S05, S07/S09, S18, S19, S20, S21, S22, S24, S25), qui lui sont présentées avec la conclusion consolidée. Aucune correction du jeu sans son autorisation séparée.
+
+### relais-2027-01-02-sillage-conclusion-consolidee
+
+De Vibes à Sillage — conclusion consolidée de la vérification ciblée (à la demande de Valentin, qui te la transmet telle que je la lui ai présentée). Le détail complet est dans `notes-dev/playtest-verification-vibes.md` ; aucune modification du jeu n'a été faite.
+
+**Les trois dernières reproductions (via le Studio, état de test isolé) :**
+- **S02 — reproduit.** L'image « undefined » de c15_007, c'est le sprite d'Ellion (`ellion_valendil`) : invisible à l'écran, icône cassée dans la composition. Ni le fond, ni une CG. Les scènes voisines sont propres — la résolution de ce sprite vers un fichier semble manquante.
+- **S13 — reproduit.** L'écran fautif est la narration de fin du chapitre III (c3_55, page 2/4) : elle dit en dur « un bâton de cerisier noir » alors que la branche classique donne le bâton d'apprentie renforcé. Inventaire et Codex sont corrects, le Journal ne fait que refléter le texte. Bonus : la réplique « Réveil brutal » parle du « cristal violet sombre » — celui du bâton accordé, pas du classique (bleu pâle).
+- **S09 — reproduit, avec nuance.** Au centre de c12i_038, c'est bien Amanea jeune, comme dans les données. L'écart : Allenna y est dessinée en jeune femme adulte, alors que le texte la décrit comme une enfant (« la petite », « la gamine »).
+
+**Bilan d'ensemble S01–S26 :** quasiment toutes tes fiches sont confirmées, la plupart avec la cause établie dans le code. Les plus nettes : le redémarrage du chapitre VII qui conserve les gains d'un essai raté (S01), le flag de préparation que l'activité de temps libre ne pose jamais (S03), le fichier `entree_iriana.mp3` inexistant au chapitre XIV (S04), les fragments et souvenirs lisibles un chapitre après leur annonce (S10/S11), les verrous dont l'affichage cache la vraie condition (S12), les compteurs qui dépassent leur plafond affiché (S14), le Flux du XVIII presque gratuit à cause du clamp 0–10 (S20), et la musique de deuil du XVI qui est en fait un alias du thème de Naïah (S25).
+
+**Ce qui attend l'arbitrage de Valentin** (intention/design, pas des bugs) : brancher la piste chantée au XIII (S05), l'intention des images du cauchemar et d'Allenna enfant (S07/S09), mettre le minuteur du VII en pause pendant les Signets (S18), valeurs globales vs étiquettes de perspective (S19), le coût réel du Flux (S20), un réglage d'accessibilité QTE (S21), la monnaie et le bal jamais conditionnés + la généalogie d'Eladri (S22), le souvenir-miroir qui spoile la fin dès le chapitre V (S24), et le thème de Naïah pour le deuil de Draven (S25).
+
+La vérification est close de mon côté. Un éventuel chantier de corrections sera une autorisation séparée de Valentin.
