@@ -74,7 +74,7 @@
   const labelOf = (id, key) => {
     let l = ''; try { l = typeof getSceneChapterLabel === 'function' ? String(getSceneChapterLabel(id) || '') : ''; } catch (_e) {}
     const parts = l.split(' · ');
-    let kick = (key || parts[0] || 'Chapitre').replace(/_G$/, ' · Groupe').replace(/_I$/, ' · Iriana');
+    let kick = (key || parts[0] || 'Chapitre').replace(/[-_]G$/, ' · Groupe').replace(/[-_]I$/, ' · Iriana');
     let title = parts.slice(1).join(' · ');
     if (key === 'Chapitre X-G') title = 'Les Geôles de la Cité Noire';
     return { kick, title: title || 'Le Mode Histoire' };
@@ -331,7 +331,7 @@
 <button type="button" class="svlGo">Commencer tout de suite</button>
 <div class="svlNote">La suite du chapitre se charge pendant la lecture : de petits temps de chargement sont possibles.</div>`;
     el.querySelector('.svlKick').textContent = kick; el.querySelector('.svlTitle').textContent = title;
-    if (nShared) el.querySelector('.svlShared').textContent = nShared + ' fichier' + (nShared > 1 ? 's' : '') + ' déjà prêt' + (nShared > 1 ? 's' : '') + ' (utilisé' + (nShared > 1 ? 's' : '') + ' au chapitre précédent)';
+    if (nShared) el.querySelector('.svlShared').textContent = nShared + ' fichier' + (nShared > 1 ? 's' : '') + ' déjà prêt' + (nShared > 1 ? 's' : '') + ' (déjà en cache)';
     document.body.appendChild(el);
     return el;
   };
@@ -357,8 +357,11 @@
     if (!overlay || !R.el || overlay !== R.el) return;
     let live = 0; PROG.forEach((n, u) => { if (R.urls.has(u) && !R.seen.has(u)) live += n; });
     const d = R.ok + R.ko, done = R.bytes + live, est = Math.max(R.est, done, 1);
-    const frac = Math.min(1, d >= R.total ? 1 : (done / est) * 0.98 + (d / R.total) * 0.02);
-    const t = R.ok + ' / ' + R.total + ' fichiers' + (R.ko ? '  ·  ' + R.ko + ' en échec' : '') + '  ·  ' + mo(done) + ' / ≈ ' + mo(est) + ' Mo  ·  ' + Math.round(frac * 100) + ' %';
+    // Same scope as confirmation: bytes still to acquire, not bytes already present in cache.
+    const frac = R.total ? Math.min(1, d / R.total) : 1;
+    const volume=mo(done) + ' / ' + (d<R.total?'≈ ':'') + mo(est) + ' Mo à charger';
+    const final= d>=R.total ? (R.ko?'Terminé avec '+R.ko+' échec(s)':'Chargement terminé') : Math.floor(frac*100)+' % des fichiers traités';
+    const t=R.ok+' / '+R.total+' fichiers prêts'+(R.ko?'  ·  '+R.ko+' en échec':'')+'  ·  '+volume+'  ·  '+final;
     const s = 'scaleX(' + Math.max(0.02, frac).toFixed(3) + ')';
     if (t !== R.lastT) { R.lastT = t; if (R.num) R.num.textContent = t; }
     if (s !== R.lastS) { R.lastS = s; if (R.bar) R.bar.style.transform = s; }
@@ -368,7 +371,7 @@
   const startRun = (id, key, all, shared) => {
     const R = { token: session, key, t0: Date.now(), urls: new Set(all.map((a) => a.url)), seen: new Set(), total: all.length, ok: 0, ko: 0, bytes: 0, est: 0, g: new Map(), ended: false, el: null, timers: [] };
     all.forEach((a) => {
-      if (LOADED.has(a.url)) { R.seen.add(a.url); R.ok++; R.bytes += LOADED.get(a.url); R.est += LOADED.get(a.url); }
+      if (LOADED.has(a.url)) { R.seen.add(a.url); R.ok++; /* Les octets déjà en cache sont hors volume de ce chargement. */ }
       else if (isFailed(a.url)) { R.seen.add(a.url); R.ko++; }
       else { const g = SIZE.get(a.url) || guess(a.url); R.g.set(a.url, g); R.est += g; }
     });
@@ -382,7 +385,7 @@
       mode = 'play';
       if (why !== 'done') { lowAfter = Date.now() + RESUME_MS; demote(); }
       if (lite()) Q.forEach((j, u) => { if (j.prio >= 3) Q.delete(u); });   // réseau mobile : seulement les prochaines scènes
-      if (R.el) { if (why === 'done') paint(R); unmountEl(R.el, Math.max(0, 600 - (Date.now() - (R.shownAt || 0)))); }
+      if (R.el) { if (why === 'done') paint(R); const linger=why==='done'&&R.ko?2000:600; unmountEl(R.el, Math.max(0, linger - (Date.now() - (R.shownAt || 0)))); }
       pump();
     };
     R.skip = () => R.finish('skip');
@@ -407,14 +410,14 @@
     ensureCss(); unmountAsk();
     const tok = session;
     const rest = all.filter((a) => !LOADED.has(a.url) && !isFailed(a.url));
-    const est = rest.reduce((n, a) => n + guess(a.url), 0);
+    const est = rest.reduce((n, a) => n + (SIZE.get(a.url)||guess(a.url)), 0);
     const el = document.createElement('div'); el.id = 'svAsk'; el.setAttribute('role', 'dialog');
     el.innerHTML = `<span>Connexion mobile ou économie de données : le chapitre n'est pas téléchargé d'office.</span>
-<button type="button" class="go">Charger le chapitre (≈ ${mo(est)} Mo)</button><button type="button" class="sec">Non merci</button>`;
+<button type="button" class="go">Charger les fichiers restants (≈ ${mo(est)} Mo)</button><button type="button" class="sec">Non merci</button>`;
     document.body.appendChild(el); ask = el;
     el.querySelector('.go').addEventListener('click', (ev) => {
       ev.stopPropagation(); unmountAsk(); if (tok !== session) return;
-      wantAll = true; apply(pr, true); startRun(id, key, all, all.length - rest.length);
+      wantAll = true; apply(pr, true); const cached=all.filter(a=>LOADED.has(a.url)).length; if(cached===all.length){if(typeof toast==='function')toast('Chapitre prêt','Tous les fichiers sont déjà disponibles.');return;} startRun(id, key, all, cached);
     });
     el.querySelector('.sec').addEventListener('click', (ev) => { ev.stopPropagation(); unmountAsk(); });
     askT = setTimeout(() => { if (ask === el) unmountAsk(); }, 12000);

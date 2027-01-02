@@ -120,3 +120,88 @@ select.rg-in{flex:0 1 calc(200 * var(--c))}
 .rg-perf-etat b{color:var(--or-vif);font-weight:700}
 .rg-perf-note{margin:calc(2 * var(--c)) 0 0;font:italic 500 calc(13 * var(--t))/1.3 var(--serif);color:rgba(243,228,181,.55)}
 @media (max-width:900px){.rg-perf-fiches{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Playtest S12/S16–S17 · conditions et intitulés complets, sans débordement horizontal. */
+.choix .ch-t .req{display:block;white-space:normal;overflow-wrap:anywhere;letter-spacing:.025em;line-height:1.28;text-align:left;color:#ffddbe}
+.choix .ch.verrou{opacity:.86}
+.choix .ch .g:empty{display:none}
+.choix .ch-t strong,.choix .ch-t em{overflow-wrap:anywhere}
+.entete{flex-wrap:wrap;gap:calc(10 * var(--c))}
+.entete .titre-ecran,.livre .etiq,.jl-t small,.jl-t b,.didasc,.cx-groupe summary span,.piste span,.planche-img span,.val-pal{white-space:normal;text-overflow:clip;overflow-wrap:anywhere;overflow:visible}
+.entete .compteur{max-width:100%;margin-left:0;white-space:normal;flex-wrap:wrap}
+.menu-pile{grid-template-columns:repeat(2,minmax(0,1fr));padding-inline:6px;gap:8px}
+.menu-pile .livre{width:100%;min-width:0;margin:0;transform:none}
+.menu-pile .livre.actif{transform:none}
+.menu-pile .livre .etiq{font-size:clamp(12px,calc(19 * var(--t)),22px);letter-spacing:.05em}
+.fen-corps,.nm-page,.sg-txt,.valeur{min-width:0;overflow-wrap:anywhere}
+.nemesis .nm-liste ul{padding:0}
+.btn,.btn-or{white-space:normal;text-align:center;max-width:100%}
+.jeu-lieu{pointer-events:none}
+.jeu-hud{z-index:12}
+.combat-hud .combatTop{gap:.65em;flex-wrap:wrap;line-height:1.25;letter-spacing:.06em}
+.combat-hud .combatMeta{gap:.4em 1em}
+.combat-hud .combatMeta > *,.combat-hud .fdWrap > *{min-width:0;overflow-wrap:anywhere}
+.combat-hud .fdWrap b{margin-inline-end:.25em}
+.combat-hud .combatTop b{white-space:nowrap;margin-inline-end:0}
+.pbody[data-ecran=jeu] #toasts{top:auto;bottom:calc(var(--pad) + 52px);left:max(var(--pad),10px);transform:none;width:min(55vw,480px);align-items:flex-start;z-index:30}
+.pbody[data-ecran=jeu] #toasts .toast{max-width:100%;padding:6px 12px;font-size:clamp(12px,calc(15 * var(--t)),18px);clip-path:none;overflow-wrap:anywhere}
+.pbody[data-ecran=jeu] #toasts .toast.gemmes{justify-content:flex-start}
+.jeu.combat .dlg-zone{top:max(calc(var(--pad) + 150px),var(--ba-combat-top,0px));align-items:center;justify-content:flex-end;overflow:auto;overscroll-behavior:contain}
+.jeu.combat .dlg-zone .plaque-nom{order:0}
+.jeu.combat .dlg-zone .dlg{order:1;flex:0 0 auto;min-height:0}
+.jeu.combat .dlg-zone .choix{order:2;margin:0;width:min(calc(1500 * var(--c)),100%);flex:0 1 auto;min-height:0;align-content:start}
+.jeu.combat .dlg-zone:has(.choix:not([hidden])) .dlg-corps{max-height:none;min-height:0;overflow:visible;padding:calc(10 * var(--c)) calc(20 * var(--c))}
+.jeu.combat .dlg-zone:has(.choix:not([hidden])) .dlg-texte{font-size:clamp(15px,calc(22 * var(--t)),30px);line-height:1.28}
+.jeu.combat .dlg-zone:has(.choix:not([hidden])) .dlg-outils{display:none}
+.jeu.combat .dlg-zone:has(.choix:not([hidden])) .dlg-suite{display:none}
+.jeu.combat .dlg-zone:has(.choix:not([hidden])) .plaque-nom{margin-bottom:0}
+.jeu.combat .dlg-zone:has(.choix:not([hidden])) .para+.para{margin-top:calc(4 * var(--c))}
+.jeu.cadran .sprites .sprite.center{height:calc(59% * var(--sprite));max-width:35%;bottom:16%;--parle-k:1}
+.jeu.cadran .sprites .sprite.left,.jeu.cadran .sprites .sprite.right{height:calc(70% * var(--sprite));max-width:34%;bottom:12%;--parle-k:1}
+.jeu.cadran .sprites .sprite.left{left:6%}.jeu.cadran .sprites .sprite.right{right:6%}
+@media (max-width:900px) and (orientation:portrait){
+  .menu-pile{grid-template-columns:minmax(0,1fr)}
+  .nemesis-fen .nemesis{flex-direction:column}
+  .nemesis-fen .nm-liste{flex:0 0 auto;max-height:32%;overflow:auto;box-shadow:inset 0 -1px 0 var(--ligne)}
+  .nemesis-fen .nm-page{min-width:0;min-height:0}
+  .jeu:not(.ui-cine) .jeu-lieu{max-width:calc(100% - 2 * var(--pad));top:0;padding:4px 6px}
+  .jeu .jeu-hud{top:var(--ba-lieu-height,60px);left:var(--pad);right:var(--pad);justify-content:flex-end;gap:4px}
+  .jeu .jeu-hud .dos-o{width:auto;min-width:44px;min-height:44px;height:44px;padding:4px 5px;flex-direction:row;align-items:center;justify-content:center;gap:3px}
+  .jeu .jeu-hud .dos-o span{writing-mode:horizontal-tb;transform:none;font-size:max(10px,calc(11 * var(--t)));letter-spacing:.01em}
+  .jeu .jeu-hud .dos-o::before,.jeu .jeu-hud .dos-o::after{display:none}
+  .jeu .combat-hud.verre{top:var(--ba-hud-top,112px);left:var(--pad);right:var(--pad);width:auto;margin:0;padding:6px}
+  .jeu:not(.combat) .dlg-zone{top:max(calc(110px + var(--pad)),var(--ba-combat-top,0px))}
+  .jeu.combat .combat-hud .combatHud{gap:4px}
+  .jeu.combat .dlg-zone:has(.choix:not([hidden])) .dlg-corps{padding:8px 10px}
+  .jeu.combat .dlg-zone:has(.choix:not([hidden])) .dlg-texte{font-size:max(15px,calc(19 * var(--t)));line-height:1.24}
+  .jeu.cadran .sprites .sprite.center{height:calc(42% * var(--sprite));bottom:35%;max-width:34%}
+  .jeu.cadran .sprites .sprite.left,.jeu.cadran .sprites .sprite.right{height:calc(46% * var(--sprite));bottom:33%;max-width:33%}
+  .pbody[data-ecran=jeu] #toasts{bottom:calc(8px + env(safe-area-inset-bottom));width:min(82vw,410px)}
+}
+@media (max-height:580px) and (orientation:landscape){
+  .jeu.combat .dlg-zone{top:var(--ba-combat-top,130px);gap:3px}
+  .jeu.combat .dlg-zone:has(.choix:not([hidden])) .dlg-corps{padding:4px 10px}
+  .jeu.combat .dlg-zone:has(.choix:not([hidden])) .dlg-texte{font-size:max(14px,calc(19 * var(--t)));line-height:1.22}
+  .jeu.combat .choix .ch{min-height:40px}
+}
+/* Le cartouche utilise les dimensions réelles de l’en-tête, pas une hauteur supposée. */
+.jeu .combat-hud.verre{top:var(--ba-hud-top,calc(var(--pad) + 46px))}
+.ui-cine .jeu .combat-hud.verre{top:var(--ba-hud-top,var(--pad))}
+.jeu.combat .dlg-zone{top:max(calc(var(--pad) + 12px),var(--ba-combat-top,130px))}
+/* Le texte intégral et tous les choix restent atteignables même aux échelles élevées.
+   Sur les petits écrans, seul l'ensemble de la zone défile (la question ne se retrouve pas coupée
+   derrière une boîte à hauteur arbitraire) ; aucun changement au minuteur. */
+.jeu.combat .dlg-zone{justify-content:safe flex-end}
+.jeu.combat .dlg-zone .choix:not([hidden]){flex:0 0 auto;overflow:visible}
+.pbody[data-ecran=jeu] #toasts{bottom:calc(8px + env(safe-area-inset-bottom))}
+.jeu .dlg-zone{bottom:calc(var(--pad) + var(--ba-toast-height,0px))}
+.val-repere{display:block;color:var(--texte-3);font:500 calc(12 * var(--t))/1.2 var(--serif);margin-top:3px}
+.reg-col,.cx-liste,.nm-liste,.nm-page,.entete-t{min-width:0}
+.val-tete{flex-wrap:wrap}
+.val-tete b{white-space:normal;overflow-wrap:anywhere}
+@media (min-aspect-ratio:1/1){.prog-corps{grid-template-columns:minmax(0,1.1fr) repeat(2,minmax(0,1fr))}}
+@media (max-width:900px) and (orientation:portrait){
+  .onglets{flex-wrap:wrap;overflow-x:visible;gap:4px;padding-bottom:8px}
+  .onglet{white-space:normal;padding-inline:12px;min-width:0;max-width:100%;font-size:max(11px,calc(14 * var(--t)))}
+  .menu-pile .livre{padding-inline:calc(22 * var(--c));gap:5px}
+}

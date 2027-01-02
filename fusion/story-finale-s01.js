@@ -279,7 +279,7 @@ Le choc est encore là, imprimé dans leurs veines. Ils étaient prêts à livre
 
 Ellion passe parmi les rangs, l’expression sévère, évaluant les pertes. À ses côtés, Tia. Impassible. Elle observe chaque corps tombé, Sylvinien ou non. Hylee reste figée, ses mains tremblantes. Son regard est vide, perdu dans la vision de ces abominations.
 
-Elle n’avait jamais combattu. Et surtout pas ça.`,
+Elle avait déjà affronté le danger, mais jamais une bataille de cette ampleur. Et surtout pas ça.`,
       'c16_panique', [hyleeShaken]),
 
     c16_panique: scene('Le froid lui échappe', aftermath, aftermathMusic, 'Narrateur',
@@ -489,9 +489,9 @@ Elle voit Hylee recroquevillée contre Remerii, voit la panique qui s’accroche
     c16_iriana_culpabilite: scene('Rester à distance', aftermath, aftermathMusic, 'Narrateur',
       `Et une réalité brutale la frappe.
 
-Hylee n’a jamais connu la guerre.
+Hylee n’a jamais connu la guerre à pareille échelle.
 
-Elle n’a jamais combattu.
+Elle a déjà combattu pour survivre, mais jamais au milieu d’une armée.
 
 Elle n’a jamais rien vu de tout cela.
 

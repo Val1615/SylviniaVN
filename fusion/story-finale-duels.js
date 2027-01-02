@@ -186,7 +186,7 @@
         const terr = v.blizzard >= 8 ? ['Tempête porteuse', 't4'] : v.blizzard >= 5 ? ['Neige battue', 't3'] : v.blizzard >= 2 ? ['Glace fendue', 't2'] : ['Tempête mourante', 't1'];
         let combo = '';
         if (id === 'c18_bh_sync') combo = `<span class="combo"><b>❄ Synchronisation</b> fenêtre ${(Math.max(QTE_MIN, Math.min(QTE_MAX, (5000 + 800 * lien - (f.s08Brulure ? 600 : 0)) * QTE_SCALE)) / 1000).toFixed(1).replace('.', ',')} s${bon.map((x) => ` <i class="${x[1][0] === '+' ? 'bon' : 'mal'}">${x[0]} ${x[1]}</i>`).join('')}</span>`;
-        else if (id === 'c18_bh_dragon') combo = `<span class="combo"><b>❄ Dragon de glace</b> Arcane d’Hylee : <i class="${v.flux < 5 ? 'mal' : 'bon'}">Portail 5</i> <i class="${v.flux < 4 ? 'mal' : 'bon'}">Gorge 4</i> <i class="bon">Ligne 2</i></span>`;
+        else if (id === 'c18_bh_dragon') combo = `<span class="combo"><b>❄ Dragon de glace</b> Arcane d’Hylee : <i class="${v.flux < 5 ? 'mal' : 'bon'}">Portail 5</i> <i class="${v.flux < 4 ? 'mal' : 'bon'}">Gorge 4</i> <i class="${v.flux < 2 ? 'mal' : 'bon'}">Ligne 2</i></span>`;
         else if (id === 'c18_bh_blizzard') combo = `<span class="combo">Seule pour l’instant. Chaque rafale, la cicatrice la fait payer.</span>`;
         const on = roles[2];
         return `<div class="fdTandem" data-int="${'{IT}'}"><span class="duo"><span class="pj rem${on === 'r' || on === 'x' ? ' on' : ''}"><b>Remerii</b><em>${roles[0]}</em></span><span class="lien l${on === 'r' ? 0 : Math.min(3, lien + 1)}" title="Lien"><i></i></span><span class="pj hyl${on === 'h' || on === 'x' ? ' on' : ''}${roles[1] === 'Hors de portée' ? ' loin' : ''}"><b>Hylee</b><em>${roles[1]}</em></span></span><span class="terrain ${terr[1]}"><em>Terrain</em>${terr[0]}</span></div>${combo ? `<div class="fdTandemCombo">${combo}</div>` : ''}`;
@@ -197,7 +197,11 @@
   const flags = () => (typeof state !== 'undefined' && state && state.flags) || {};
   const clamp = (n) => Math.max(0, Math.min(10, n));
   const calc = (id, step) => {
-    const d = DUELS[id]; const f = flags(); const v = { ...(d.extra || {}) };
+    const d = DUELS[id]; const saved = flags();
+    // Une sauvegarde issue de l’ancien chemin QTE peut manquer s08Sync :
+    // une conséquence ultérieure prouve néanmoins que la synchronisation a réussi.
+    const f = id === 's08' && (saved.s08Q6 || saved.s08Dragon) && saved.s08Sync !== 'ok' ? { ...saved, s08Sync: 'ok' } : saved;
+    const v = { ...(d.extra || {}) };
     d.gauges.forEach((g) => { v[g.k] = g.start; });
     const applyEv = (ev) => {
       let fx = null;
@@ -206,8 +210,19 @@
       else fx = f[ev.key] != null ? ev.map[f[ev.key]] : null;
       if (fx) Object.entries(fx).forEach(([k, n]) => { v[k] = (v[k] || 0) + n; });
     };
-    d.events.slice(0, step).forEach(applyEv);
-    (d.qteExtra || []).forEach(applyEv);
+    if (id === 's08') {
+      d.events.slice(0, Math.min(step, 3)).forEach(applyEv);
+      if (step >= 3) {
+        const charge = (d.qteExtra || []).find((ev) => ev.key === 's08Q6');
+        if (charge) applyEv(charge);
+        v.flux = clamp(v.flux); // Le surplus de synchronisation ne devient pas un crédit caché.
+      }
+      d.events.slice(3, step).forEach(applyEv);
+      (d.qteExtra || []).filter((ev) => ev.key !== 's08Q6').forEach(applyEv);
+    } else {
+      d.events.slice(0, step).forEach(applyEv);
+      (d.qteExtra || []).forEach(applyEv);
+    }
     d.gauges.forEach((g) => { v[g.k] = clamp(v[g.k]); });
     return v;
   };
@@ -466,8 +481,21 @@
     return `<div class="fdTac" data-phase="${t.phase}" data-int="${it}"><span class="fdPhase">${t.name}</span>${intent}<span class="fdOrder" aria-label="Ordre des tours">${order}</span></div>`;
   };
   let last = { key: '', vals: null };
+  // Les scènes narratives et QTE intercalaires peuvent ne pas déclarer fstep.
+  // Restituer uniquement la manche affichée, sans modifier la scène ni ses QTE.
+  const s08HudStep = (sc, id) => {
+    const base = sc.fstep || 0;
+    if (sc.fduel !== 's08' || sc.fgameover) return base;
+    if (/^c18_(?:valurn_renvoi|bh_portail_qte)/.test(id)) return Math.max(base, 4);
+    if (/^c18_(?:conduit|dragon(?:_|$)|bh_conduit_qte|bh_charge_qte|bh_dragon(?:_|$))/.test(id)) return Math.max(base, 3);
+    if (/^c18_(?:sceau|medig|choix_hylee|reponse_hylee|souvenir_lien|choix_arcane|arcane_)/.test(id)) return Math.max(base, 2);
+    if (id === 'c18_bh_avant_tour_qte') return Math.max(base, 1);
+    return base;
+  };
   const hudHtml = (sc, id, opts = {}) => {
-    const d = DUELS[sc.fduel]; const step = sc.fstep || 0; const v = calc(sc.fduel, step);
+    const step = s08HudStep(sc, id);
+    if (step !== (sc.fstep || 0)) sc = { ...sc, fstep: step };
+    const d = DUELS[sc.fduel]; const v = calc(sc.fduel, step);
     const prevStep = sc.fprev != null ? sc.fprev : Math.max(0, step - 1);
     const prev = opts.static ? v : (last.key === id && last.vals ? last.vals : calc(sc.fduel, prevStep));
     const shown = d.gauges.filter((g) => g.from == null || step >= g.from || sc.freveal === g.k);
@@ -1234,7 +1262,7 @@
     's07Renversement:retenir': 'Coût 1 : emprise −4', 's07Renversement:mort': 'Coût 2 : emprise −5', 's07Renversement:tresse': 'Coût 3 : emprise −6', 's07Renversement:question': 'Sans coût : emprise −2',
     's08Gardien:rempart': 'Pression −1, Blizzard −2', 's08Gardien:assaut': 'Pression −2, Blizzard −3', 's08Gardien:tout': 'Pression −4, Blizzard −7',
     's08Sync:ok': 'Avant la fin de la barre',
-    's08Dragon:portail': 'Pression −4, Blizzard −3, Flux −5', 's08Dragon:gorge': 'Pression −3, Blizzard −2, Flux −4', 's08Dragon:tenir': 'Blizzard +1, Flux −2',
+    's08Dragon:portail': 'Pression −4, Blizzard −3, Flux −5', 's08Dragon:gorge': 'Pression −3, Blizzard −2, Flux −4', 's08Dragon:tenir': 'Pression −3, Blizzard +1, Flux −2',
   };
   const noteOf = (c) => { if (!c || !c.flags || c.note) return null; for (const [k, v] of Object.entries(c.flags)) { const n = NOTE[k + ':' + v]; if (n) return n; } return null; };
   const decorate = (list) => (Array.isArray(list) ? list.map((c) => { const n = noteOf(c); if (n) c.note = n; return c; }) : list);
@@ -1303,7 +1331,7 @@
       return `<span class="fdCq ${good === true ? 'bon' : good === false ? 'mal' : ''}">${g.who} · ${shortName(g)} <b>${dv > 0 ? '+' : '−'}${Math.abs(dv)}</b></span>`;
     });
     if (v.temps != null && p.temps != null && v.temps !== p.temps) out.push(`<span class="fdCq bon">Temps volé <b>+${v.temps - p.temps} s</b></span>`);
-    return out.join('');
+    return out.join(' ');
   };
   const rulesBtn = '<button type="button" class="fdRulesBtn" data-fdrules="1" title="Objectif et règles du duel" aria-label="Règles du duel">?</button>';
   // ───── HUD discret (v0.426) : barre fine en haut (jauges + ? + ▾), consigne sur une ligne, détails repliables ─────
@@ -1328,16 +1356,16 @@
     }));
   }, true);
   const guideHtml = (sc, id) => {
-    if (sc.fgameover) return `<div class="fdGuide fdGuideGo" data-fdmore="1"><span class="fdTurn"><b>Défaite</b>${RULES[sc.fduel] ? RULES[sc.fduel].lose : ''}</span></div>`;
+    if (sc.fgameover) return `<div class="fdGuide fdGuideGo" data-fdmore="1"><span class="fdTurn"><b>Défaite :</b> ${RULES[sc.fduel] ? RULES[sc.fduel].lose : ''}</span></div>`;
     const t = TURN[id]; const cq = t ? '' : consequences(sc);
     const r = RULES[sc.fduel];
-    const body = t ? `<b>Ce tour</b>${t}` : cq ? `<b>Conséquences</b>${cq}` : `<b>Objectif</b>${r ? r.obj : ''}`;
+    const body = t ? `<b>Ce tour :</b> ${t}` : cq ? `<b>Conséquences :</b> ${cq}` : `<b>Objectif :</b> ${r ? r.obj : ''}`;
     return `<div class="fdGuide" data-fdmore="1" title="Toucher pour déplier les détails"><span class="fdTurn">${body}</span></div>`;
   };
   const pauseHtml = (d, step) => {
     const D = DUELS[d]; const v = calc(d, step);
     const boxes = D.gauges.filter((g) => g.from == null || step >= g.from).map((g) => `<div class="combatBox fd-${g.k}" title="${g.who} · ${g.name}"><div class="combatTop"><span><i class="fdWho">${D.whoOf ? D.whoOf(g, 1) : g.who}</i><span class="fdNom">${compactName(g)}</span></span><b>${v[g.k]}<small>/10</small></b></div><div class="combatTrack"><div class="combatFill" style="width:${v[g.k] * 10}%;--from:${v[g.k] * 10}%;background:${g.fill}"></div></div></div>`).join('');
-    return wrapHud(d, `<div class="combatHud fdHud fdPause" data-duel="${d}" style="--fd-n:${D.gauges.filter((g) => g.from == null || step >= g.from).length}">${boxes}</div>`, `<div class="fdGuide fdGuidePause"><span class="fdTurn"><b>Duel en suspens</b>${D.title} reprend après ce passage.</span></div>`, '', '', false, true);
+    return wrapHud(d, `<div class="combatHud fdHud fdPause" data-duel="${d}" style="--fd-n:${D.gauges.filter((g) => g.from == null || step >= g.from).length}">${boxes}</div>`, `<div class="fdGuide fdGuidePause"><span class="fdTurn"><b>Duel en suspens :</b> ${D.title} reprend après ce passage.</span></div>`, '', '', false, true);
   };
   const GUIDE_CSS = `.fdGuide{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px;padding:5px 6px 5px 10px;border-radius:9px;background:rgba(6,8,18,.42);border:1px solid rgba(255,230,170,.16);font-size:12.5px;line-height:1.3}
 .fdGuide .fdTurn{min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 8px}

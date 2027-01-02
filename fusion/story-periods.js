@@ -142,7 +142,7 @@
           relationships: relationshipEffects,
           resources: commonResources,
           items: commonItems,
-          flags: [`storyWorld_${slug(periodId)}_${slug(definition.id)}_${slug(approachId)}`],
+          flags: [`storyWorld_${slug(periodId)}_${slug(definition.id)}_${slug(approachId)}`, ...(definition.flags || [])],
         },
       };
     });
@@ -569,7 +569,7 @@
           description: "Le dernier arrivage de grain est humide, incomplet et déjà entouré par une file de civils silencieux.",
           presence: "Lineva supervise le comptage tandis que l’intendance recalcule des rations devenues impossibles.",
           visualScene: "c4d_24",
-          background: "c4d_warroom_night",
+          background: "./chronique-alternative/assets/backgrounds/forthaven.webp",
           character: "lineva",
           activities: [{
             id: "chargement",
@@ -596,7 +596,7 @@
           description: "Sous les murs, des silhouettes mortes se rassemblent au-delà de la portée des archers et attendent qu’une relève faiblisse.",
           presence: "Lineva a glissé le parchemin refroidi de Draven sous sa veste avant de rejoindre la garde.",
           visualScene: "c4d_29",
-          background: "c4d_warroom_night",
+          background: "./chronique-alternative/assets/places/forthaven.jpg",
           character: "lineva",
           activities: [{
             id: "lineva",
@@ -1726,9 +1726,11 @@
           description: "Les armes sont vérifiées une dernière fois sous des lanternes couvertes.",
           presence: "Draven organise des voies de repli tandis que Hylee et Remerii peuvent coordonner leur magie.",
           visualScene: "c14_g_006",
+          background: "c8_camp_base",
           character: "draven",
           activities: [{
             id: "preparation-combat",
+            flags: ["c14GroupRetreatPlan"],
             title: "Préparer ce qui arrive après le premier choc",
             speaker: "Draven",
             intro: "La bataille ne se résumera pas à l’assaut. Blessés, replis et civils réclament déjà une place sur les cartes.",
