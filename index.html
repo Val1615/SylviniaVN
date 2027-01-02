@@ -11157,7 +11157,7 @@ function renderC5SageDuel(scene){
   if(d.waiting){const b=document.createElement('button'); b.className='choiceBtn continueBtn'; b.innerHTML='<span>Continuer</span><span class="arrow">›</span>'; b.onclick=()=>{d.waiting=false; d.last=null; d.deadline=0; d.deadlineStep=null; if(d.failed){go('c5_sage_fail'); return;} d.step++; if(d.step>=C5_SAGE_DUEL_STEPS.length){finishC5SageDuel(); return;} save(); renderC5SageDuel(scene);}; choices.appendChild(b);} 
   else if(d.readyStep!==d.step){
     clearC5SageTimer();
-    const b=document.createElement('button'); b.className='choiceBtn continueBtn';
+    const b=document.createElement('button'); b.className='choiceBtn'; b.dataset.baAction='cadran-start';
     b.innerHTML='<span>Commencer la manche (30 s)</span><span class="arrow">›</span>';
     b.onclick=()=>{d.readyStep=d.step;d.deadline=0;d.deadlineStep=null;save();renderC5SageDuel(scene);}; choices.appendChild(b);
   }
@@ -54328,7 +54328,7 @@ Le choix d’attendre devient, lui aussi, une manière d’agir.`,
 <script src="fusion/story-generique.js?v=28"></script>
 <script src="fusion/story-music-hold.js?v=1"></script>
 <script src="fusion/story-playtest-corrections.js?v=1"></script>
-<script src="assets/ui/biblio-astrale/adapter.js?v=61"></script>
+<script src="assets/ui/biblio-astrale/adapter.js?v=62"></script>
 <script src="fusion/story-perf-monitor.js?v=1"></script>
 <script src="assets/js/chapter14-silhouettes.js?v=2"></script>
 <!-- Sylvinia Studio : modifications publiées depuis l'éditeur (studio/). Fichier vide = jeu d'origine. -->
