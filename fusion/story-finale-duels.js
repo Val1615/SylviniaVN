@@ -481,8 +481,21 @@
     return `<div class="fdTac" data-phase="${t.phase}" data-int="${it}"><span class="fdPhase">${t.name}</span>${intent}<span class="fdOrder" aria-label="Ordre des tours">${order}</span></div>`;
   };
   let last = { key: '', vals: null };
+  // Les scènes narratives et QTE intercalaires peuvent ne pas déclarer fstep.
+  // Restituer uniquement la manche affichée, sans modifier la scène ni ses QTE.
+  const s08HudStep = (sc, id) => {
+    const base = sc.fstep || 0;
+    if (sc.fduel !== 's08' || sc.fgameover) return base;
+    if (/^c18_(?:valurn_renvoi|bh_portail_qte)/.test(id)) return Math.max(base, 4);
+    if (/^c18_(?:conduit|dragon(?:_|$)|bh_conduit_qte|bh_charge_qte|bh_dragon(?:_|$))/.test(id)) return Math.max(base, 3);
+    if (/^c18_(?:sceau|medig|choix_hylee|reponse_hylee|souvenir_lien|choix_arcane|arcane_)/.test(id)) return Math.max(base, 2);
+    if (id === 'c18_bh_avant_tour_qte') return Math.max(base, 1);
+    return base;
+  };
   const hudHtml = (sc, id, opts = {}) => {
-    const d = DUELS[sc.fduel]; const step = sc.fstep || 0; const v = calc(sc.fduel, step);
+    const step = s08HudStep(sc, id);
+    if (step !== (sc.fstep || 0)) sc = { ...sc, fstep: step };
+    const d = DUELS[sc.fduel]; const v = calc(sc.fduel, step);
     const prevStep = sc.fprev != null ? sc.fprev : Math.max(0, step - 1);
     const prev = opts.static ? v : (last.key === id && last.vals ? last.vals : calc(sc.fduel, prevStep));
     const shown = d.gauges.filter((g) => g.from == null || step >= g.from || sc.freveal === g.k);
