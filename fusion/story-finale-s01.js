@@ -489,9 +489,9 @@ Elle voit Hylee recroquevillée contre Remerii, voit la panique qui s’accroche
     c16_iriana_culpabilite: scene('Rester à distance', aftermath, aftermathMusic, 'Narrateur',
       `Et une réalité brutale la frappe.
 
-Hylee n’a jamais connu la guerre.
+Hylee n’a jamais connu la guerre à pareille échelle.
 
-Elle n’a jamais combattu.
+Elle a déjà combattu pour survivre, mais jamais au milieu d’une armée.
 
 Elle n’a jamais rien vu de tout cela.
 
