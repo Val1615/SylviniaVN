@@ -3379,7 +3379,7 @@ body:not(.experimentalUI) .syl-notify-layer .syl-toast{
 
           <section class="progressionSection">
             <div class="progressionSectionHead">
-              <h4>Valeurs d’Hylee</h4>
+              <h4>Valeurs de l’aventure</h4>
               <span id="progressionChapterLabel">Chapitre I</span>
             </div>
             <div class="progressionStatsGrid" id="progressionStatsGrid"></div>
@@ -11139,8 +11139,9 @@ function enterC5SageDuel(scene){
   },1050);
 }
 function renderC5SageDuel(scene){
+  document.getElementById('stage')?.classList.add('c5SageLayout');
   if(!state.c5SageDuel||state.c5SageDuel.finished)initC5SageDuel();
-  const d=state.c5SageDuel; const step=C5_SAGE_DUEL_STEPS[d.step]||C5_SAGE_DUEL_STEPS[0];
+  const d=state.c5SageDuel; const step=C5_SAGE_DUEL_STEPS[d.step]||C5_SAGE_DUEL_STEPS[0]; if(d.deadlineStep===d.step&&d.deadline>0&&d.readyStep===undefined)d.readyStep=d.step;
   document.querySelectorAll('.chapterLabel').forEach(el=>{el.textContent=getSceneChapterLabel(state.scene);});
   document.getElementById('stage').classList.add('combatMode');
   setStageBg('c5_salle_miroirs',true);
@@ -11154,12 +11155,18 @@ function renderC5SageDuel(scene){
   else {textEl.textContent=step.text+status; paintSceneChars([['hylee','hylee2_thinking','left','back'],['remerii','remerii_strict','right','back'],['saidin',step.sprite||'saidin_mysterious','center']]);}
   const choices=document.getElementById('choices'); choices.innerHTML='';
   if(d.waiting){const b=document.createElement('button'); b.className='choiceBtn continueBtn'; b.innerHTML='<span>Continuer</span><span class="arrow">›</span>'; b.onclick=()=>{d.waiting=false; d.last=null; d.deadline=0; d.deadlineStep=null; if(d.failed){go('c5_sage_fail'); return;} d.step++; if(d.step>=C5_SAGE_DUEL_STEPS.length){finishC5SageDuel(); return;} save(); renderC5SageDuel(scene);}; choices.appendChild(b);} 
-  else {step.choices.forEach(ch=>{const locked=c5SageChoiceLocked(ch); const b=document.createElement('button'); b.className='choiceBtn'+(locked?' lockedChoice':''); b.disabled=locked; const note=c5SageChoiceNote(ch,locked); const noteHtml=note?`<small>${note}</small>`:''; const devEff=state.devMode&&ch.effects?`<small class="devReward ${choiceValueDevClass(ch.effects)}">DEV · Valeurs : ${Object.entries(ch.effects).filter(([k,v])=>v!==0).map(([k,v])=>`${statNames[k]||k} ${v>0?'+':''}${v}`).join(' · ')||'aucun gain'}</small>`:''; b.innerHTML=`<span>${locked?'🔒 ':''}${ch.label}${noteHtml}${devEff}</span><span class="arrow">›</span>`; if(!locked)b.onclick=()=>{clearC5SageTimer(); d.deadline=0; d.deadlineStep=null; applyC5SageEffects(ch.effects||{}); if(ch.clarity)d.clarity+=ch.clarity; if(ch.fracture){d.fractures+=ch.fracture; d.perfect=false;} if(!ch.perfect)d.perfect=false; if(ch.memory&&!d.temporaryMemories.includes(ch.memory))d.temporaryMemories.push(ch.memory); if(ch.rupture){d.failed=true; d.failReason='rupture'; d.perfect=false;} if(d.fractures>=2){d.failed=true; d.failReason='fractures';} d.last={reaction:ch.reaction,chars:[['hylee','hylee2_thinking','left','back'],['remerii','remerii_strict','right','back'],['saidin',ch.rupture?'saidin_menacing':(step.sprite||'saidin_mysterious'),'center']]}; d.history.push({step:d.step+1,label:ch.label,clarity:d.clarity,fractures:d.fractures,rupture:!!ch.rupture}); d.waiting=true; save(); renderC5SageDuel(scene);}; choices.appendChild(b);});}
+  else if(d.readyStep!==d.step){
+    clearC5SageTimer();
+    const b=document.createElement('button'); b.className='choiceBtn continueBtn';
+    b.innerHTML='<span>Commencer la manche (30 s)</span><span class="arrow">›</span>';
+    b.onclick=()=>{d.readyStep=d.step;d.deadline=0;d.deadlineStep=null;save();renderC5SageDuel(scene);}; choices.appendChild(b);
+  }
+  else {step.choices.forEach(ch=>{const locked=c5SageChoiceLocked(ch); const b=document.createElement('button'); b.className='choiceBtn'+(locked?' lockedChoice':''); b.disabled=locked; b.dataset.baRequirements=window.sylviniaChoiceRequirements?.(ch,true)||''; const note=c5SageChoiceNote(ch,locked); const noteHtml=note?`<small>${note}</small>`:''; const devEff=state.devMode&&ch.effects?`<small class="devReward ${choiceValueDevClass(ch.effects)}">DEV · Valeurs : ${Object.entries(ch.effects).filter(([k,v])=>v!==0).map(([k,v])=>`${statNames[k]||k} ${v>0?'+':''}${v}`).join(' · ')||'aucun gain'}</small>`:''; b.innerHTML=`<span>${locked?'🔒 ':''}${ch.label}${noteHtml}${devEff}</span><span class="arrow">›</span>`; if(!locked)b.onclick=()=>{clearC5SageTimer(); d.deadline=0; d.deadlineStep=null; applyC5SageEffects(ch.effects||{}); if(ch.clarity)d.clarity+=ch.clarity; if(ch.fracture){d.fractures+=ch.fracture; d.perfect=false;} if(!ch.perfect)d.perfect=false; if(ch.memory&&!d.temporaryMemories.includes(ch.memory))d.temporaryMemories.push(ch.memory); if(ch.rupture){d.failed=true; d.failReason='rupture'; d.perfect=false;} if(d.fractures>=2){d.failed=true; d.failReason='fractures';} d.last={reaction:ch.reaction,chars:[['hylee','hylee2_thinking','left','back'],['remerii','remerii_strict','right','back'],['saidin',ch.rupture?'saidin_menacing':(step.sprite||'saidin_mysterious'),'center']]}; d.history.push({step:d.step+1,label:ch.label,clarity:d.clarity,fractures:d.fractures,rupture:!!ch.rupture}); d.waiting=true; save(); renderC5SageDuel(scene);}; choices.appendChild(b);});}
   const stats=document.getElementById('stats');
   const stepTotal=C5_SAGE_DUEL_STEPS.length;
   const stepNow=Math.min((d.step||0)+1,stepTotal);
   stats.innerHTML=`<div class="combatHud"><div class="combatBox"><div class="combatTop"><span>Clarté</span><span>${d.clarity}/6</span></div><div class="combatTrack"><div class="combatFill read" style="width:${Math.min(100,(d.clarity/6)*100)}%"></div></div></div><div class="combatBox"><div class="combatTop"><span>Fractures</span><span>${d.fractures}/2</span></div><div class="combatTrack"><div class="combatFill fatigue" style="width:${Math.min(100,(d.fractures/2)*100)}%"></div></div></div><div class="combatBox"><div class="combatTop"><span>Temps</span><span id="c5SageTimer">${d.waiting?'—':'30s'}</span></div><div class="combatTrack"><div id="c5SageTimerFill" class="combatFill" style="width:${d.waiting?0:100}%"></div></div></div></div><div class="combatMeta"><span>Manche <b>${stepNow}/${stepTotal}</b></span><span>Audace <b>${(state.stats&&state.stats.audace)||0}</b></span><span>Sang-froid <b>${(state.stats&&state.stats.sangfroid)||0}</b></span><span>Lucidité <b>${(state.stats&&state.stats.lucidite)||0}</b></span><span>Lien Remerii <b>${(state.stats&&state.stats.lien)||0}</b></span><span>Résonance <b>${(state.stats&&state.stats.resonance)||0}</b></span></div>`;
-  if(!d.waiting) startC5SageTimer(); else updateC5SageTimerDisplay();
+  if(!d.waiting&&d.readyStep===d.step) startC5SageTimer(); else { clearC5SageTimer(); updateC5SageTimerDisplay(); }
   updateDevUI(); save(); updateProgressUI();
 }
 function finishC5SageDuel(){clearC5SageTimer(); const d=state.c5SageDuel||{}; if((d.clarity||0)<4){d.failed=true; d.failReason='clarity'; go('c5_sage_fail'); return;} state.flags={...(state.flags||{}),c5SageDuelPassed:true,c5SageClarity:d.clarity,c5SageFractures:d.fractures}; unlockProgressItems(['eclat_chronal_saidin']); const mem=['saidin_accompagne_groupe','saidin_dilemme_grave',...(d.temporaryMemories||[])]; if(d.clarity>=5&&d.fractures<=1)mem.push('saidin_cadran_limpide'); if(d.clarity>=6&&d.fractures===0)mem.push('saidin_fil_or_hylee'); unlockProgressMemories(mem); d.finished=true; go('c5_sage_success');}
@@ -11429,7 +11436,22 @@ function renderC7NaiahDuel(scene){const requested=scene.c7NaiahDuel||'duel1'; le
   else {textEl.textContent=(step.text||'Naïah attaque dans l’angle mort des pensées.')+status; (step.choices||[]).forEach(ch=>{const b=document.createElement('button'); b.className='choiceBtn'; const pacte=''; const loss=(state.devMode&&ch.loss)?`<small>DEV · Santé mentale -${ch.loss}</small>`:''; b.innerHTML=`<span>${ch.label}${loss}</span><span class="arrow">›</span>`; b.onclick=()=>c7ResolveNaiahChoice(ch,false); choices.appendChild(b);});}
   const stats=document.getElementById('stats'); const total=steps.length; const current=Math.min(d.step+1,total); stats.innerHTML=`<div class="combatHud c7DuelPulse"><div class="combatBox"><div class="combatTop"><span>Santé mentale</span><span>${d.mental}/3</span></div><div class="combatTrack"><div class="combatFill fatigue" style="width:${Math.min(100,(d.mental/3)*100)}%"></div></div></div><div class="combatBox"><div class="combatTop"><span>Jeu de Naïah</span><span>?</span></div><div class="combatTrack"><div class="combatFill read" style="width:50%"></div></div></div><div class="combatBox"><div class="combatTop"><span>Temps</span><span id="c7NaiahTimer">${d.waiting?'—':(d.qte?((c7TimerDuration()/1000).toFixed(1)+'s'):(d.phase==='duel2'?'20s':'30s'))}</span></div><div class="combatTrack"><div id="c7NaiahTimerFill" class="combatFill" style="width:${d.waiting?0:100}%"></div></div></div></div><div class="combatMeta"><span>${d.phase==='duel2'?'Duel II':'Duel I'} <b>${current}/${total}</b></span><span>Forêt Interdite <b>instable</b></span></div>`;
   if(!d.waiting)startC7NaiahTimer(); else updateC7NaiahTimerDisplay(); updateDevUI(); save(); updateProgressUI();}
-function restartChapter7(){clearC7NaiahTimer(); startChapter7();}
+function captureC7EntrySnapshot(){
+  const {c7EntrySnapshot: discarded, ...entry}=state;
+  state.c7EntrySnapshot=JSON.parse(JSON.stringify(entry));
+}
+function restartChapter7(){
+  const entry=state.c7EntrySnapshot;
+  if(!entry || entry.scene!=='c7_01'){
+    toast('Reprise du chapitre VII','Cette ancienne sauvegarde ne contient pas l’état d’entrée du chapitre. Reprenez un signet antérieur au VII pour éviter de cumuler les gains.');
+    return;
+  }
+  clearC7NaiahTimer(); clearTimeout(window.__c7NaiahTransitionTimer);
+  const preferences={};
+  for(const key of ['musicOn','menuMusicOn','easyMode','mobileUI','devMode']) if(typeof state[key]==='boolean') preferences[key]=state[key];
+  state={...JSON.parse(JSON.stringify(entry)),...preferences,c7EntrySnapshot:JSON.parse(JSON.stringify(entry)),lastScreen:'game'};
+  setScreen('game'); render();
+}
 function setStageBg(key,zoom=false){const bg=document.getElementById('bg'); const src=(A&&A[key])?A[key]:''; bg.style.backgroundImage=src?`url('${src}')`:'none'; bg.classList.toggle('zoom',!!zoom); bg.dataset.bgKey=key||''; return bg;}
 function shouldSuppressSceneChars(scene){const bgKey=String((scene&&scene.bg)||''); const bgSrc=String((A&&A[bgKey])||''); const sub=String((scene&&scene.sub)||''); const isKeyScene=(bgSrc.includes('/keyscenes/')||/(^|_)key_/i.test(bgKey)||/Illustration CG|Image clé|CG/i.test(sub)); return !!(scene&&(scene.hideChars===true||scene.clearChars===true||isKeyScene||(isIntroScene(state.scene)&&(bgKey.startsWith('intro_cg_')||bgSrc.includes('/cg_')||/Illustration CG|Image clé|CG/i.test(sub)))));}
 function enterCombat(scene){updateDevUI(); const setupKey=(DUEL_STEPS[0]&&DUEL_STEPS[0].bg)||scene.bg; unlockCodexImageKey(setupKey); setStageBg(setupKey,true); document.getElementById('chars').innerHTML=''; document.getElementById('sceneTitle').textContent=scene.title; document.getElementById('sceneSub').textContent=scene.sub; document.getElementById('speaker').textContent='Narrateur'; document.getElementById('text').innerHTML='La clairière se fige. Le souffle se coupe. Remerii ne parle plus comme une mentor, mais comme une épreuve.'; document.getElementById('choices').innerHTML=''; document.getElementById('stats').innerHTML=''; playMusic(resolveSceneMusic(state.scene, scene.music)); const stage=document.getElementById('stage'); stage.classList.add('combatMode'); const overlay=document.getElementById('combatTransition'); overlay.querySelector('.combatTitle').textContent=scene.title; overlay.querySelector('.combatSub').textContent=scene.sub; overlay.classList.remove('hidden'); overlay.classList.remove('active'); void overlay.offsetWidth; overlay.classList.add('active'); state.duelIntroPending=true; clearTimeout(window.__combatTransitionTimer); window.__combatTransitionTimer=setTimeout(()=>{overlay.classList.add('hidden'); overlay.classList.remove('active'); state.duelIntroPending=false; state.duelIntroPlayed=true; save(); renderDuel(scene);},1050);}
@@ -14146,6 +14168,11 @@ function unlockProgressMemories(keys=[],opts={}){
 }
 function applySceneProgressRewards(sceneId,scene={}){
   ensureProgressDefaults();
+  if(sceneId==='c11i_end'){
+    state.flags={...(state.flags||{}),journalFragmentsReadable:true,amaneaJournalReadable:true,irianaFoundAmaneaJournal:true};
+    unlockProgressMemories(['iriana_amanea_piano','iriana_trouve_coffret_amanea']);
+  }else if(sceneId==='c12i_end') unlockProgressMemories(['souvenir_allenna']);
+  else if(sceneId==='c13i_end') unlockProgressMemories(['amanea_monstre_cree','iriana_derniere_trahison']);
   if(isIntroScene(sceneId)) return;
   const rewards={...(SCENE_PROGRESS_REWARDS[sceneId]||{})};
   if(scene.items) rewards.items=[...(rewards.items||[]),...(Array.isArray(scene.items)?scene.items:[scene.items])];
@@ -18426,8 +18453,8 @@ function render(){
   if(state.scene==='c4v_61'){ state.flags={...(state.flags||{}),chapter4VComplete:true}; unlockJournalFragments('ch4v'); }
   if(state.scene==='c4d_38'){ state.flags={...(state.flags||{}),chapter4DComplete:true}; unlockJournalFragments('ch4d'); }
   if(state.scene==='c5_47'){ state.flags={...(state.flags||{}),chapter5Complete:true}; unlockJournalFragments('ch5'); }
-  if(state.scene==='c6_32'){ state.flags={...(state.flags||{}),chapter6Complete:true}; unlockJournalFragments('ch7'); }
-  if(state.scene==='c7_end'){ state.flags={...(state.flags||{}),chapter7Complete:true}; unlockJournalFragments('ch8'); }
+  if(state.scene==='c6_32'){ state.flags={...(state.flags||{}),chapter6Complete:true}; unlockJournalFragments('ch6'); }
+  if(state.scene==='c7_end'){ state.flags={...(state.flags||{}),chapter7Complete:true}; unlockJournalFragments('ch7'); }
   if(scene.ending&&!isIntroScene(state.scene)){ state.seenEnding=true; state.flags={...(state.flags||{}),chapter1Complete:true}; unlockJournalFragments('ch1'); scene.text=endingText(); }
   if(scene.duelResult) scene.text=duelResultText();
   document.querySelectorAll('.chapterLabel').forEach(el=>{el.textContent=getSceneChapterLabel(state.scene);}); document.getElementById('sceneTitle').textContent=scene.title||''; document.getElementById('sceneSub').textContent=scene.sub||'';
@@ -18440,14 +18467,14 @@ function render(){
   visibleChars.forEach(ch=>{const [kind,sprite,pos,extra]=ch; let resolvedSprite=(kind==='hylee')?resolveHyleeSprite(sprite):sprite; if(window.__sylviniaShouldUsePartyOutfit&&window.__sylviniaPartySpriteRemap&&window.__sylviniaShouldUsePartyOutfit(state.scene,scene)){resolvedSprite=window.__sylviniaPartySpriteRemap(resolvedSprite); const remappedRaw=window.__sylviniaPartySpriteRemap(sprite); if(A[remappedRaw]) resolvedSprite=remappedRaw;} const img=document.createElement('img'); img.src=A[resolvedSprite]||A[sprite]; const extraClasses=((extra||'') + (kind==='lineva' ? ' projection' : '')).trim(); img.className=`char enter ${kind} ${pos||'center'} ${extraClasses}`; chars.appendChild(img);});
   document.getElementById('speaker').textContent=scene.speaker||'Narrateur'; const textEl=document.getElementById('text'); const sceneText=(typeof scene.text==='function'?scene.text():scene.text)||''; renderVNDialogueText(textEl,scene,sceneText);
   const choices=document.getElementById('choices'); choices.innerHTML='';
-  if(scene.choices&&scene.choices.length){scene.choices.forEach(ch=>{const locked=!choiceAvailable(ch); const note=choiceNote(ch); const devText=choiceValueDevText(ch); const devClass=choiceValueDevClass(choiceValueEffects(ch)); const b=document.createElement('button'); b.className='choiceBtn'+(locked?' lockedChoice':''); b.disabled=locked; b.innerHTML=`<span>${locked?'🔒 ':''}${ch.label}${note?`<small>${note}</small>`:''}${devText?`<small class="devReward ${devClass}">${devText}</small>`:''}</span><span class="arrow">›</span>`; b.onclick=()=>{if(!locked)choose(ch)}; choices.appendChild(b);});}
+  if(scene.choices&&scene.choices.length){scene.choices.forEach(ch=>{const locked=!choiceAvailable(ch); const note=choiceNote(ch); const devText=choiceValueDevText(ch); const devClass=choiceValueDevClass(choiceValueEffects(ch)); const b=document.createElement('button'); b.className='choiceBtn'+(locked?' lockedChoice':''); b.disabled=locked; b.dataset.baRequirements=window.sylviniaChoiceRequirements?.(ch,false)||''; b.innerHTML=`<span>${locked?'🔒 ':''}${ch.label}${note?`<small>${note}</small>`:''}${devText?`<small class="devReward ${devClass}">${devText}</small>`:''}</span><span class="arrow">›</span>`; b.onclick=()=>{if(!locked)choose(ch)}; choices.appendChild(b);});}
   else {const b=document.createElement('button'); b.className='choiceBtn continueBtn'; b.innerHTML='<span>Continuer</span><span class="arrow">›</span>'; b.onclick=()=>go(scene.next); choices.appendChild(b);}
   const stats=document.getElementById('stats'); stats.innerHTML=''; const statSource=activeStats(); const names=activeStatNames(); Object.entries(statSource).forEach(([k,v])=>{const s=document.createElement('span'); s.className='stat'; s.innerHTML=`${names[k]||k} <b>${v}</b>`; stats.appendChild(s);});
   updateDevUI();
   playMusic(resolveSceneMusic(state.scene, scene.music||'music_training')); save(); updateProgressUI();
 }
 function choose(ch){ if(!choiceAvailable(ch))return; applyChoiceEffects(ch); if(typeof ch.pacteNaiah==='number'&&ch.pacteNaiah!==0){const d=(typeof c7EnsureDuel==='function')?c7EnsureDuel('duel1'):(state.c7Naiah=state.c7Naiah||{}); d.pacte=Math.max(0,(d.pacte||0)+ch.pacteNaiah);} if(ch.flags){state.flags={...(state.flags||{}),...ch.flags};} if(ch.items){unlockProgressItems(ch.items);} if(ch.memories){unlockProgressMemories(ch.memories);} if(ch.next==='menu'){ save(); if(isIntroScene()) exitIntroToMenu(); else setScreen('title'); return;} go(ch.next,{skipHistory:ch.skipHistory===true});}
-function go(next,opts={}){ if(next!=='c5_sage_start')clearC5SageTimer(); if(!String(next||'').startsWith('c7_duel'))clearC7NaiahTimer(); if(next==='restart_c7'){restartChapter7(); return;} if(next==='restart_c5_sage'){restartC5AfterSageFailure(); return;} if(next==='menu'){ if(isIntroScene()) exitIntroToMenu(); else setScreen('title'); return;} ensureCodexDefaults(); if(!opts.skipHistory && state.scene && state.scene!==next){ state.history.push(state.scene); if(state.history.length>120) state.history=state.history.slice(-120); } if(next==='c3_22' && state.scene!==next){ state.c3ShadowDuel=null; state.c3ShadowResult=null; state.c3ShadowIntroPlayed=false; state.c3ShadowIntroPending=false; } if(next==='c5_sage_start' && state.scene!==next){ state.c5SageDuel=null; state.c5SageIntroPlayed=false; state.c5SageIntroPending=false; } state.scene=next; setScreen('game'); render();}
+function go(next,opts={}){ if(next!=='c5_sage_start')clearC5SageTimer(); if(!String(next||'').startsWith('c7_duel'))clearC7NaiahTimer(); if(next==='restart_c7'){restartChapter7(); return;} if(next==='restart_c5_sage'){restartC5AfterSageFailure(); return;} if(next==='menu'){ if(isIntroScene()) exitIntroToMenu(); else setScreen('title'); return;} ensureCodexDefaults(); if(!opts.skipHistory && state.scene && state.scene!==next){ state.history.push(state.scene); if(state.history.length>120) state.history=state.history.slice(-120); } if(next==='c3_22' && state.scene!==next){ state.c3ShadowDuel=null; state.c3ShadowResult=null; state.c3ShadowIntroPlayed=false; state.c3ShadowIntroPending=false; } if(next==='c5_sage_start' && state.scene!==next){ state.c5SageDuel=null; state.c5SageIntroPlayed=false; state.c5SageIntroPending=false; } const enteringVII=next==='c7_01'&&!String(state.scene||'').startsWith('c7_'); state.scene=next; if(enteringVII){state.c7Naiah=null;state.c7NaiahIntroPlayed={};state.c7NaiahIntroPending=false;captureC7EntrySnapshot();} setScreen('game'); render();}
 function newGame(opts={}){
   const requireConfirm=opts.confirm!==false;
   if(requireConfirm){
@@ -18457,7 +18484,9 @@ function newGame(opts={}){
   const keepMobile=state.mobileUI===true;
   const keepDev=state.devMode===true;
   const keepMenuMusic=state.menuMusicOn!==false;
-  state={scene:'p01',stats:{...START_STATS},introStats:{...INTRO_STATS},flags:{},inventory:[],memories:[],sceneRewards:[],journalFragments:[],devJournalForceAccess:false,musicOn:true,menuMusicOn:keepMenuMusic,easyMode:vnEasyModeEnabled&&vnEasyModeEnabled(),mobileUI:keepMobile,lastScreen:'game',seenEnding:false,duel:null,duelResult:null,c3ShadowDuel:null,c3ShadowResult:null,c5SageDuel:null,c5SageIntroPlayed:false,c5SageIntroPending:false,c3ShadowIntroPlayed:false,c3ShadowIntroPending:false,duelIntroPlayed:false,duelIntroPending:false,devMode:keepDev,history:[],codexTab:'entries',codexUnlocked:['hylee','remerii','valeurs'],codexUnlockedImages:[],codexUnlockedMusic:['music_menu']};
+  let introCompleted=state.flags?.introComplete===true;
+  try { const savedIntro=JSON.parse(localStorage.getItem('sylvinia_vn_intro_v82')||'null'); introCompleted=introCompleted||isIntroEndingScene(savedIntro?.scene||''); }catch(_err){}
+  state={scene:'p01',stats:{...START_STATS},introStats:{...INTRO_STATS},flags:introCompleted?{introComplete:true}:{},inventory:[],memories:[],sceneRewards:[],journalFragments:introCompleted?['intro']:[],devJournalForceAccess:false,musicOn:true,menuMusicOn:keepMenuMusic,easyMode:vnEasyModeEnabled&&vnEasyModeEnabled(),mobileUI:keepMobile,lastScreen:'game',seenEnding:false,duel:null,duelResult:null,c3ShadowDuel:null,c3ShadowResult:null,c5SageDuel:null,c5SageIntroPlayed:false,c5SageIntroPending:false,c3ShadowIntroPlayed:false,c3ShadowIntroPending:false,duelIntroPlayed:false,duelIntroPending:false,devMode:keepDev,history:[],codexTab:'entries',codexUnlocked:['hylee','remerii','valeurs'],codexUnlockedImages:[],codexUnlockedMusic:['music_menu']};
   ['42','43','44','45','53','55','56','57','58','59','60','61','67','68','69','70','71','72','73','74','75','76','77','78','79','81','82','106'].forEach(v=>localStorage.removeItem('sylvinia_vn_v'+v));
   setScreen('game');
   render();
@@ -18587,13 +18616,15 @@ function startChapter6(){
 
 function startChapter7(){
   let prev=readMainSave();
+  if(prev&&String(prev.scene||'').startsWith('c7_')){return restartChapter7();}
   if(!canStartChapter7()){
     toast('Chapitre VII verrouillé','Termine le Chapitre VI pour ouvrir la route de Naïah.');
     updateChapterLocks();
     return;
   }
   const prevFlags=(prev&&prev.flags)||{};
-  state={scene:'c7_01',stats:{...START_STATS,...((prev&&prev.stats)||{})},introStats:{...INTRO_STATS},flags:{...prevFlags,chapter1Complete:true,chapter2Complete:true,chapter3Complete:true,chapter4Complete:true,chapter5Complete:true,chapter6Complete:true},inventory:[...new Set([...(prev&&prev.inventory||[]),'jeton_imperial'])],journalFragments:[...new Set([...(prev&&prev.journalFragments||[]),'ch1','ch2','ch3','ch5','ch7',...((prevFlags.chapter4VComplete||prevFlags.chapter4Complete)?['ch4v']:[]),...((prevFlags.chapter4DComplete||prevFlags.chapter4Complete)?['ch4d']:[])])],devJournalForceAccess:false,memories:[...new Set([...(prev&&prev.memories||[])])],sceneRewards:[...new Set([...(prev&&prev.sceneRewards||[])])],musicOn:(prev&&typeof prev.musicOn==='boolean')?prev.musicOn:true,menuMusicOn:(prev&&typeof prev.menuMusicOn==='boolean')?prev.menuMusicOn:true,easyMode:(prev&&typeof prev.easyMode==='boolean')?prev.easyMode:(vnEasyModeEnabled&&vnEasyModeEnabled()),mobileUI:(prev&&typeof prev.mobileUI==='boolean')?prev.mobileUI:state.mobileUI===true,lastScreen:'game',seenEnding:true,duel:null,duelResult:(prev&&prev.duelResult)||{title:'Progression fragile'},c7Naiah:{phase:'duel1',step:0,mental:3,pacte:0,waiting:false,last:null,qte:null,history:[],startStats:{...START_STATS,...((prev&&prev.stats)||{})}},c7NaiahIntroPlayed:{},c7NaiahIntroPending:false,c3ShadowDuel:null,c3ShadowResult:null,c5SageDuel:null,c5SageIntroPlayed:false,c5SageIntroPending:false,c3ShadowIntroPlayed:false,c3ShadowIntroPending:false,duelIntroPlayed:false,duelIntroPending:false,devMode:state.devMode || ((prev&&typeof prev.devMode==='boolean')?prev.devMode:false),history:[],codexTab:'entries',codexUnlocked:[...new Set(['hylee','remerii','valeurs','valurn','naiah','foret_interdite','akuhn_nabad','obscurcis','pacte_naiah','duel_ombres_naiah',...((prev&&prev.codexUnlocked)||[])])],codexUnlockedImages:[...new Set([...(prev&&prev.codexUnlockedImages||[])])],codexUnlockedMusic:[...new Set(['music_menu',...(prev&&prev.codexUnlockedMusic||[])])]} ;
+  state={...(prev||{}),scene:'c7_01',stats:{...START_STATS,...((prev&&prev.stats)||{})},introStats:{...INTRO_STATS},flags:{...prevFlags,chapter1Complete:true,chapter2Complete:true,chapter3Complete:true,chapter4Complete:true,chapter5Complete:true,chapter6Complete:true},inventory:[...new Set([...(prev&&prev.inventory||[]),'jeton_imperial'])],journalFragments:[...new Set([...(prev&&prev.journalFragments||[]),'ch1','ch2','ch3','ch5','ch6',...((prevFlags.chapter4VComplete||prevFlags.chapter4Complete)?['ch4v']:[]),...((prevFlags.chapter4DComplete||prevFlags.chapter4Complete)?['ch4d']:[])])],devJournalForceAccess:false,memories:[...new Set([...(prev&&prev.memories||[])])],sceneRewards:[...new Set([...(prev&&prev.sceneRewards||[])])],musicOn:(prev&&typeof prev.musicOn==='boolean')?prev.musicOn:true,menuMusicOn:(prev&&typeof prev.menuMusicOn==='boolean')?prev.menuMusicOn:true,easyMode:(prev&&typeof prev.easyMode==='boolean')?prev.easyMode:(vnEasyModeEnabled&&vnEasyModeEnabled()),mobileUI:(prev&&typeof prev.mobileUI==='boolean')?prev.mobileUI:state.mobileUI===true,lastScreen:'game',seenEnding:true,duel:null,duelResult:(prev&&prev.duelResult)||{title:'Progression fragile'},c7Naiah:{phase:'duel1',step:0,mental:3,pacte:0,waiting:false,last:null,qte:null,history:[],startStats:{...START_STATS,...((prev&&prev.stats)||{})}},c7NaiahIntroPlayed:{},c7NaiahIntroPending:false,c3ShadowDuel:null,c3ShadowResult:null,c5SageDuel:null,c5SageIntroPlayed:false,c5SageIntroPending:false,c3ShadowIntroPlayed:false,c3ShadowIntroPending:false,duelIntroPlayed:false,duelIntroPending:false,devMode:state.devMode || ((prev&&typeof prev.devMode==='boolean')?prev.devMode:false),history:[],codexTab:'entries',codexUnlocked:[...new Set(['hylee','remerii','valeurs','valurn','naiah','foret_interdite','akuhn_nabad','obscurcis','pacte_naiah','duel_ombres_naiah',...((prev&&prev.codexUnlocked)||[])])],codexUnlockedImages:[...new Set([...(prev&&prev.codexUnlockedImages||[])])],codexUnlockedMusic:[...new Set(['music_menu',...(prev&&prev.codexUnlockedMusic||[])])]} ;
+  captureC7EntrySnapshot();
   setScreen('game');
   render();
 }
@@ -19231,8 +19262,7 @@ Valurn sourit enfin.
     if(typeof unlockJournalFragments==='function'){
       const oldUnlock=unlockJournalFragments;
       unlockJournalFragments=function(keys=[],opts={}){
-        const mapped=(Array.isArray(keys)?keys:[keys]).map(k=>k==='ch8'?'ch7':(k==='ch7' && JOURNAL_FRAGMENTS && JOURNAL_FRAGMENTS.ch6 ? 'ch6':k));
-        return oldUnlock(mapped, opts);
+        return oldUnlock(keys, opts); // Les écritures nouvelles utilisent les identifiants canoniques.
       };
     }
 
@@ -19316,7 +19346,7 @@ Hylee pince les lèvres pour ne pas sourire trop fort. Ce n’est pas grand-chos
     // Démarrages directs : utiliser les nouvelles clés de fragments sans casser les anciennes sauvegardes.
     if(typeof startChapter7==='function'){
       const oldStartChapter7=startChapter7;
-      startChapter7=function(){ oldStartChapter7(); if(state && Array.isArray(state.journalFragments)){ state.journalFragments=[...new Set(state.journalFragments.map(k=>k==='ch8'?'ch7':(k==='ch7'?'ch6':k)))]; } };
+      startChapter7=function(){ return oldStartChapter7(); };
     }
 
   }catch(e){ console.warn('Correctifs complémentaires non appliqués', e); }
@@ -21069,7 +21099,7 @@ Hylee hoche la tête. Ce n'est pas un recul. C'est une manière plus honnête d'
       document.getElementById('sceneSub').textContent=d.qte?`Défense directe · ${qteWord}`:(d.waiting?'Écho des ombres':`${step.phase} · ${step.title}`);
       document.getElementById('speaker').textContent=d.qte?'Instinct':(d.waiting?'Naïah':(step.speaker||'Naïah'));
       const textEl=document.getElementById('text');
-      const status=`\n\nSanté mentale : ${'♥'.repeat(d.mental)}${'♡'.repeat(Math.max(0,3-d.mental))} · Pacte Naïah : ${d.pacte}/15`;
+      const status=`\n\nSanté mentale : ${'♥'.repeat(d.mental)}${'♡'.repeat(Math.max(0,3-d.mental))} · Pacte Naïah : ${d.pacte} (complicité dès 15)`;
       const choices=document.getElementById('choices');
       choices.innerHTML='';
       clearC7QteLayer();
@@ -21108,6 +21138,8 @@ Hylee hoche la tête. Ce n'est pas un recul. C'est une manière plus honnête d'
         (step.choices||[]).forEach(ch=>{
           const b=document.createElement('button');
           b.className='choiceBtn';
+          const pacteDelta=typeof ch.pacte==='number'?Math.max(0,(d.pacte||0)+ch.pacte)-(d.pacte||0):0;
+          b.dataset.baPacte=(pacteDelta>0?'+':'')+String(pacteDelta);
           const pacte=(state.devMode && typeof ch.pacte==='number' && ch.pacte!==0)?`<small class="devReward ${ch.pacte<0?'negative':''}">DEV · Pacte Naïah ${ch.pacte>0?'+':''}${ch.pacte}</small>`:'';
           const loss=(state.devMode && ch.loss)?`<small class="devReward negative">DEV · Santé mentale -${ch.loss}</small>`:'';
           const effects=(state.devMode && ch.effects)?Object.entries(ch.effects).filter(([k,v])=>v!==0).map(([k,v])=>`${(statNames&&statNames[k])||k} ${v>0?'+':''}${v}`).join(' · '):'';
@@ -21120,7 +21152,7 @@ Hylee hoche la tête. Ce n'est pas un recul. C'est une manière plus honnête d'
       const stats=document.getElementById('stats');
       const total=steps.length;
       const current=Math.min(d.step+1,total);
-      stats.innerHTML=`<div class="combatHud c7DuelPulse"><div class="combatBox"><div class="combatTop"><span>Santé mentale</span><span>${d.mental}/3</span></div><div class="combatTrack"><div class="combatFill fatigue" style="width:${Math.min(100,(d.mental/3)*100)}%"></div></div></div><div class="combatBox"><div class="combatTop"><span>Pacte Naïah</span><span>${d.pacte}/15</span></div><div class="combatTrack"><div class="combatFill read" style="width:${Math.min(100,(d.pacte/15)*100)}%"></div></div></div><div class="combatBox"><div class="combatTop"><span>Temps</span><span id="c7NaiahTimer">${d.waiting?'—':(d.qte?((c7TimerDuration()/1000).toFixed(1)+'s'):(d.phase==='duel2'?'20s':'30s'))}</span></div><div class="combatTrack"><div id="c7NaiahTimerFill" class="combatFill" style="width:${d.waiting?0:100}%"></div></div></div></div><div class="combatMeta"><span>${d.phase==='duel2'?'Duel II':'Duel I'} <b>${current}/${total}</b></span><span>Objectif pacte <b>10+</b></span><span>Complicité <b>15+</b></span></div>`;
+      stats.innerHTML=`<div class="combatHud c7DuelPulse"><div class="combatBox"><div class="combatTop"><span>Santé mentale</span><span>${d.mental}/3</span></div><div class="combatTrack"><div class="combatFill fatigue" style="width:${Math.min(100,(d.mental/3)*100)}%"></div></div></div><div class="combatBox"><div class="combatTop"><span>Pacte Naïah</span><span>${d.pacte}</span></div><div class="combatTrack"><div class="combatFill read" style="width:${Math.min(100,(d.pacte/15)*100)}%"></div></div></div><div class="combatBox"><div class="combatTop"><span>Temps</span><span id="c7NaiahTimer">${d.waiting?'—':(d.qte?((c7TimerDuration()/1000).toFixed(1)+'s'):(d.phase==='duel2'?'20s':'30s'))}</span></div><div class="combatTrack"><div id="c7NaiahTimerFill" class="combatFill" style="width:${d.waiting?0:100}%"></div></div></div></div><div class="combatMeta"><span>${d.phase==='duel2'?'Duel II':'Duel I'} <b>${current}/${total}</b></span><span>Objectif pacte <b>10+</b></span><span>Complicité <b>15+</b></span></div>`;
       if(!d.waiting) startC7NaiahTimer(); else updateC7NaiahTimerDisplay();
       updateDevUI(); save(); updateProgressUI();
     };
@@ -21814,7 +21846,7 @@ La conversation est terminée depuis plusieurs secondes déjà. Aucun des deux n
     "bg": "c8_port_isole",
     "music": "music_iriana",
     "speaker": "Narrateur",
-    "text": "Chapitre  IX\n\nUn sombre conseiller\n\nLe vent marin souffle sur le port isolé, apportant avec lui l’odeur du sel et du bois humide. Draven se tient sur le quai, encadré par Iriana et quelques soldats Sylviniens en uniforme impeccable. L’homme, bien que concentré, jette de temps à autre un regard à la princesse Sylvinienne, cherchant à capter ses réactions. Les deux navires en approche, leurs coques marquées par les batailles et la mer, rappellent à Draven l’état critique de sa province.\n\nLes bateaux accostent lentement, le grincement du bois et les cris des marins brisant le silence pesant. Les soldats à bord descendent un à un, fatigués mais disciplinés, leurs armures éraflées témoignant des combats qu’ils ont dû affronter. À leur tête, un homme au visage durci par les années et marqué par une cicatrice notable s’avance.",
+    "text": "Chapitre VIII\n\nUn sombre conseiller\n\nLe vent marin souffle sur le port isolé, apportant avec lui l’odeur du sel et du bois humide. Draven se tient sur le quai, encadré par Iriana et quelques soldats Sylviniens en uniforme impeccable. L’homme, bien que concentré, jette de temps à autre un regard à la princesse Sylvinienne, cherchant à capter ses réactions. Les deux navires en approche, leurs coques marquées par les batailles et la mer, rappellent à Draven l’état critique de sa province.\n\nLes bateaux accostent lentement, le grincement du bois et les cris des marins brisant le silence pesant. Les soldats à bord descendent un à un, fatigués mais disciplinés, leurs armures éraflées témoignant des combats qu’ils ont dû affronter. À leur tête, un homme au visage durci par les années et marqué par une cicatrice notable s’avance.",
     "chars": [
       [
         "draven",
@@ -22652,11 +22684,11 @@ La conversation est terminée depuis plusieurs secondes déjà. Aucun des deux n
         oldGoC8(next,opts);
         if(state && String(state.scene||'').startsWith('c8_')){
           state.flags={...(state.flags||{}),chapter7Complete:true};
-          if(typeof unlockJournalFragments==='function') unlockJournalFragments('ch8',{silent:true});
+          if(typeof unlockJournalFragments==='function') unlockJournalFragments('ch7',{silent:true});
         }
         if(state && state.scene==='c8_end'){
           state.flags={...(state.flags||{}),chapter8Complete:true};
-          if(typeof unlockJournalFragments==='function') unlockJournalFragments('ch9');
+          if(typeof unlockJournalFragments==='function') unlockJournalFragments('ch8');
         }
         save();
         if(typeof updateProgressUI==='function') updateProgressUI();
@@ -22878,10 +22910,11 @@ La conversation est terminée depuis plusieurs secondes déjà. Aucun des deux n
         previousGoC9(next,opts);
         if(state && String(state.scene||'').startsWith('c9_')){
           state.flags={...(state.flags||{}),chapter8Complete:true};
-          if(typeof unlockJournalFragments==='function') unlockJournalFragments('ch9',{silent:true});
+          if(typeof unlockJournalFragments==='function') unlockJournalFragments('ch8',{silent:true});
         }
         if(state && state.scene==='c9_end'){
           state.flags={...(state.flags||{}),chapter9Complete:true};
+          if(typeof unlockJournalFragments==='function') unlockJournalFragments('ch9');
           if(typeof unlockProgressMemories==='function') unlockProgressMemories(['iriana_alamma_face']);
         }
         if(typeof save==='function') save();
@@ -26112,7 +26145,7 @@ Le sourire de Naïah revient enfin, plus léger, presque familier. Il ne ressemb
     "bg": "c10_key_01",
     "music": "music_c10_horreur",
     "speaker": "Narrateur",
-    "text": "C’est comme si elle mourait aussi à chaque cri, à chaque souffle volé.\n\nElle suffoque, sa gorge nouée par une force qui écrase sa poitrine, sa tête prête à exploser sous les radiations abominables de douleur et d’horreur qui saturent l’espace.\n\nC’est insupportable.\n\nElle plonge ses doigts dans ses propres cheveux, crispant sa mâchoire, luttant pour ne pas perdre la raison.\n\nPuis tout s’arrête.\n\nUn silence assourdissant s’abat sur la prison.\n\nLes ames ont cessé de hurler… parce qu’elles n’existent plus.",
+    "text": "C’est comme si elle mourait aussi à chaque cri, à chaque souffle volé.\n\nElle suffoque, sa gorge nouée par une force qui écrase sa poitrine, sa tête prête à exploser sous les radiations abominables de douleur et d’horreur qui saturent l’espace.\n\nC’est insupportable.\n\nElle plonge ses doigts dans ses propres cheveux, crispant sa mâchoire, luttant pour ne pas perdre la raison.\n\nPuis tout s’arrête.\n\nUn silence assourdissant s’abat sur la prison.\n\nLes âmes ont cessé de hurler… parce qu’elles n’existent plus.",
     "chars": [
       [
         "iriana",
@@ -49992,8 +50025,8 @@ Le dôme se contracte jusqu’à devenir une pupille rouge. Puis il se ferme.`;
         const value=(state.stats && typeof state.stats.lien==='number') ? state.stats.lien : 0;
         const pct=Math.max(0,Math.min(100,Math.round(value/cap*100)));
         if(typeof setText==='function'){
-          setText('progressionRemeriiValue',`${value} / ${cap}`);
-          setText('progressionRemeriiMeta',`${value} / ${cap}`);
+          setText('progressionRemeriiValue',String(value));
+          setText('progressionRemeriiMeta',`Repère : ${cap}`);
         }
         const fill=document.getElementById('progressionRemeriiFill');
         if(fill) fill.style.width=pct+'%';
@@ -54026,7 +54059,7 @@ Le choix d’attendre devient, lui aussi, une manière d’agir.`,
         if(/^c12/.test(id))return 12;
         if(/^c11/.test(id))return 11;
         if(/^c10/.test(id))return 10;
-        const m=id.match(/^c(\d+)_/);
+        const m=id.match(/^c(\d+)(?:[a-z]+)?_/i);
         return m?Number(m[1]):0;
       }
 
@@ -54044,7 +54077,8 @@ Le choix d’attendre devient, lui aussi, une manière d’agir.`,
         const inv=(state&&Array.isArray(state.journalFragments))?state.journalFragments:[];
         const id=String((state&&state.scene)||'');
         const rank=currentChapterRank();
-        if(inv.includes(key))return true;
+        // ch6..ch9 used legacy aliases. The actual chapter completion is authoritative.
+        if(inv.includes(key)&&!['ch6','ch7','ch8','ch9'].includes(key))return true;
         switch(key){
           case 'intro': return !!(f.introComplete||(typeof isIntroEndingScene==='function'&&isIntroEndingScene(id)));
           case 'ch1': return !!(f.chapter1Complete||rank>1||state.seenEnding===true);
@@ -54053,10 +54087,10 @@ Le choix d’attendre devient, lui aussi, une manière d’agir.`,
           case 'ch4v': return !!(f.chapter4VComplete||id==='c4v_61');
           case 'ch4d': return !!(f.chapter4DComplete||id==='c4d_38');
           case 'ch5': return !!(f.chapter5Complete||rank>5);
-          case 'ch6': return !!(f.chapter6Complete||rank>6||inv.includes('ch7')); // ancien alias
-          case 'ch7': return !!(f.chapter7Complete||rank>7||inv.includes('ch8')); // ancien alias
-          case 'ch8': return !!(f.chapter8Complete||rank>8||inv.includes('ch9')); // ancien ch9 = VIII
-          case 'ch9': return !!(f.chapter9Complete||rank>9);
+          case 'ch6': return !!(f.chapter6Complete||rank>6||id==='c6_32');
+          case 'ch7': return !!(f.chapter7Complete||rank>7||id==='c7_end');
+          case 'ch8': return !!(f.chapter8Complete||rank>8||id==='c8_end');
+          case 'ch9': return !!(f.chapter9Complete||rank>9||id==='c9_end');
           case 'ch10': return !!(f.chapter10IrianaComplete||inv.includes('ch10'));
           default: return false;
         }
@@ -54287,13 +54321,14 @@ Le choix d’attendre devient, lui aussi, une manière d’agir.`,
 <script src="fusion/story-finale-duels.js?v=18"></script>
 <script src="fusion/story-finale-cinema.js?v=25"></script>
 <script src="fusion/story-finale-atmos.js?v=8"></script>
-<script src="fusion/story-chapter-preload.js?v=5"></script>
+<script src="fusion/story-chapter-preload.js?v=6"></script>
 <script src="fusion/story-video-veille.js?v=1"></script>
 <script src="fusion/story-generique-credits.js?v=13"></script>
 <script src="fusion/story-generique-chronique.js?v=4"></script>
 <script src="fusion/story-generique.js?v=28"></script>
 <script src="fusion/story-music-hold.js?v=1"></script>
-<script src="assets/ui/biblio-astrale/adapter.js?v=60"></script>
+<script src="fusion/story-playtest-corrections.js?v=1"></script>
+<script src="assets/ui/biblio-astrale/adapter.js?v=61"></script>
 <script src="fusion/story-perf-monitor.js?v=1"></script>
 <script src="assets/js/chapter14-silhouettes.js?v=2"></script>
 <!-- Sylvinia Studio : modifications publiées depuis l'éditeur (studio/). Fichier vide = jeu d'origine. -->
