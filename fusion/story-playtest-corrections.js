@@ -29,6 +29,15 @@
     }
     return groups.length?(state.devMode?'DEV · Conditions ignorées : ':'Requis : ')+groups.join(' · '):'';
   };
+  if(typeof choiceNote==='function'){
+    const previousNote=choiceNote;
+    window.choiceNote=choiceNote=function(ch){
+      const req=window.sylviniaChoiceRequirements(ch,false);
+      if(!req)return previousNote.apply(this,arguments);
+      const narrative=String(ch?.note||'').split(' · ').filter(part=>!/^\s*(?:Audace|Lucidité|Sang-froid|Résonance|Lien Remerii)\s+\d+\s*$/i.test(part)).join(' · ');
+      return [req,narrative].filter(Boolean).join(' · ');
+    };
+  }
   const choiceName = {hylee:'d’Hylee',iriana:'d’Iriana',valurn:'de Valurn',draven:'de Draven',lineva:'de Lineva',remerii:'de Remerii',naiah:'de Naïah',amanea:'d’Amanea',tia:'de Tia',allenna:'d’Allenna',saidin:'de Saidin'};
   window.sylviniaChoiceHeader = function(id=state.scene){
     const sc=S[id]||{};
