@@ -11,7 +11,7 @@
 "use strict";
 if (window.__bibliothequeAstrale) return; window.__bibliothequeAstrale = true;
 const BASE = (document.currentScript && document.currentScript.src || "").replace(/adapter\.js.*$/, "") || "assets/ui/biblio-astrale/";
-const VER = "52";
+const VER = "54";
 const SKIN_KEY = "sylvinia_ui_biblio_v1";
 const KEY = "sylvinia_biblio_astrale_v2";           // réglages d’interface + signets + journal de lecture
 const ROM = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI", "XVII", "XVIII", "XIX", "XX"];
@@ -70,7 +70,7 @@ function parseChap(label) {
 let CHAP = {}, D = {};
 function donnees() {
   const chapters = (val("CHAPTER_SELECT_DATA", []) || []).map((c) => { const o = { key: c.key, label: c.label, title: c.title, subtitle: c.subtitle, tags: c.tags || [], body: c.body || "", img: c.image, action: c.action };
-    const m = /_(I|G)$/.exec(o.label || ""); if (m) { o.route = m[1] === "I" ? "Iriana" : "Groupe"; o.label = o.label.replace(/_(I|G)$/, ""); } return o; });
+    const m = /[-_](I|G)$/.exec(o.label || ""); if (m) { o.route = m[1] === "I" ? "Iriana" : "Groupe"; o.label = o.label.replace(/[-_](I|G)$/, ""); } return o; });
   CHAP = Object.fromEntries(chapters.map((c, i) => [c.key, { ...c, i }]));
   D = { chapters, entries: val("CODEX_ENTRIES", {}), entryGroups: val("CODEX_ENTRY_GROUPS", []), images: val("CODEX_IMAGES", {}), imageGroups: val("CODEX_IMAGE_GROUPS", []), music: val("CODEX_MUSIC", {}), musicGroups: val("CODEX_MUSIC_GROUPS", []),
     items: val("PROGRESSION_ITEMS", {}), memories: val("PROGRESSION_MEMORIES", {}), caps: val("PROGRESSION_STAT_CAPS", {}) };
@@ -203,8 +203,16 @@ function toast(html, cls = "") { const t = document.createElement("div"); t.clas
 
 /* ---------- Routeur interne (même grammaire que le prototype : #/ecran/param?q) ---------- */
 let H = "#/avertissement", retourVers = "#/titre";
+function synchroniserChronoC7() {
+  if (!actif() || document.body.classList.contains("ba-passe")) return;
+  const enLecture = PB.dataset.ecran === "jeu" && /^#\/jeu(?:[/?]|$)/.test(H) &&
+    !$("#couche").childElementCount && !document.body.classList.contains("ba-monde");
+  if (enLecture) window.sylviniaResumeC7Timer?.();
+  else window.sylviniaPauseC7Timer?.();
+}
 function aller(h, opts = {}) {
   H = h; if (!actif()) return;
+  if (!/^#\/jeu(?:[/?]|$)/.test(H)) window.sylviniaPauseC7Timer?.();
   const tr = $("#transition");
   if (opts.direct || PB.classList.contains("reduit")) return route();
   tr.classList.remove("on"); void tr.offsetWidth; tr.classList.add("on"); son("page"); clearTimeout(aller._t); aller._t = setTimeout(route, 230); setTimeout(() => tr.classList.remove("on"), 760);
@@ -212,6 +220,7 @@ function aller(h, opts = {}) {
 function route() {
   const h = H || "#/titre"; const [path, qs] = h.slice(2).split("?"); const parts = path.split("/"); const q = new URLSearchParams(qs || "");
   fermerCouche(); clearTimeout(autoT); clearInterval(typeT); clearTimeout(carteT);
+  if (parts[0] !== "jeu") { dispositionObserver?.disconnect(); dispositionObserver = null; }
   PB.classList.remove("intime"); PB.dataset.ecran = parts[0];
   donnees();
   const f = { avertissement: ecranAvertissement, intro: ecranIntro, ouverture: ecranOuverture, mode: ecranMode, titre: ecranTitre, chapitres: ecranChapitres,
@@ -219,11 +228,13 @@ function route() {
   f(parts.slice(1), q);
   orner($("#ecran"));
   if (q.get("ov")) ouvrirCouche(q.get("ov"), q);
+  synchroniserChronoC7();
   if (!["codex", "jeu"].includes(parts[0])) jouerMusique(pisteEcran());
 }
+function lienRetourLecture(h) { return h === "#/jeu" && J ? `#/jeu?lecture=${encodeURIComponent(J.id)}&p=${J.p}` : h; }
 function monter(html, cls) { const e = $("#ecran"); e.className = cls || ""; e.innerHTML = html; e.scrollTop = 0; if (cls !== "e-jeu") J = null; }
 R.addEventListener("click", (ev) => {
-  const go = ev.target.closest("[data-go]"); if (go) { ev.preventDefault(); son("clic"); if (go.dataset.retour) retourVers = go.dataset.retour; naviguer(go.dataset.go); return; }
+  const go = ev.target.closest("[data-go]"); if (go) { ev.preventDefault(); son("clic"); if (go.dataset.retour) retourVers = lienRetourLecture(go.dataset.retour); naviguer(go.dataset.go); return; }
   const act = ev.target.closest("[data-act]"); if (act) { son("clic"); actions[act.dataset.act]?.(act, ev); }
 });
 // navigation : les écrans qui ont un équivalent moteur passent par setScreen (logique, musique, sauvegarde du moteur)
@@ -316,6 +327,7 @@ function ecranMode() {
 }
 
 /* ---------- 5. Menu titre : pile de livres ---------- */
+function intituléChapitre(ch) { const label = String(ch.label || ""), title = String(ch.title || ""); return title === label || title.startsWith(label + " · ") ? title : [label,title].filter(Boolean).join(" · "); }
 function sceneLib(id) { const s = S_()[id]; const ch = CHAP[CH_OF(id)] || D.chapters[0] || { label: "" }; return { ch, s, court: `${(ch.label || "").replace("Chapitre ", "Ch. ")} · ${s ? s.title : ""}` }; }
 function aSauvegarde() { const s = ST(); if (!(s.scene && S_()[s.scene])) return false; try { const r = JSON.parse(localStorage.getItem("sylvinia_vn_v82") || "null"); return !!(r && r.scene); } catch { return true; } }
 function versionJeu() { const m = /v\s?0?\.(\d{3,4})/i.exec(document.querySelector(".versionTag, #versionLabel, .versionBadge")?.textContent || ""); return m ? `v0.${m[1]}` : "v0.412"; }
@@ -454,7 +466,7 @@ function reprendre(h) {
     return;
   }
   const f = fn("resume"); if (f) { pilote = true; try { f(); } catch (e) { console.warn(e); } finally { pilote = false; } } else document.getElementById("resumeBtn")?.click();
-  aller("#/jeu");
+  aller(q.get("lecture") === ST().scene && q.has("p") ? `#/jeu?p=${encodeURIComponent(q.get("p"))}` : "#/jeu");
 }
 actions.nouvelle = () => confirmer("Nouvelle chronique", "Recommencer le Chapitre I depuis la première page ? Vos valeurs, choix et codex de l’aventure repartent de zéro ; vos signets restent rangés dans la bibliothèque.", "Commencer", () => {
   G.journal = []; sauver(); carteLancer = () => { const f = fn("newGame"); pilote = true; try { if (f) f({ confirm: false }); } finally { pilote = false; } }; aller("#/carte/ch1"); });
@@ -551,7 +563,26 @@ function ecranCarte([k], q) {
 actions["carte-go"] = () => { clearTimeout(carteT); const f = carteLancer; carteLancer = null; if (f) f(); else { reprendre(); return; } aller("#/jeu"); };
 
 /* ---------- 8. Scène de jeu — rendue à partir du moteur ---------- */
-let autoT, typeT, J = null;
+let autoT, typeT, J = null, dispositionObserver = null;
+function surveillerDisposition() {
+  dispositionObserver?.disconnect();
+  const jeu = $(".jeu"), lieu = $(".jeu-lieu"), nav = $(".jeu-hud"), hud = $(".combat-hud"), toasts = $("#toasts");
+  if (!jeu || !lieu || !nav || !hud) return;
+  const mesure = () => {
+    if (!jeu.isConnected) return;
+    const top = jeu.getBoundingClientRect().top;
+    const bas = (el) => el.getClientRects().length ? Math.ceil(el.getBoundingClientRect().bottom - top + 6) : 0;
+    const set = (k, n) => { const v = Math.max(0, n) + "px"; if (jeu.style.getPropertyValue(k) !== v) jeu.style.setProperty(k, v); };
+    set("--ba-lieu-height", bas(lieu));
+    const portrait = matchMedia("(max-width:900px) and (orientation:portrait)").matches;
+    set("--ba-hud-top", portrait ? Math.max(bas(lieu), bas(nav)) : bas(lieu));
+    set("--ba-combat-top", Math.max(bas(lieu), bas(nav), bas(hud)));
+    set("--ba-toast-height", toasts?.childElementCount ? Math.ceil(toasts.getBoundingClientRect().height + 8) : 0);
+  };
+  dispositionObserver = new ResizeObserver(mesure);
+  [jeu, lieu, nav, hud, toasts].filter(Boolean).forEach((el) => dispositionObserver.observe(el));
+  requestAnimationFrame(mesure);
+}
 function pagesDe(txt) {
   const paras = String(txt || "").split(/\n\s*\n/).map((t) => t.replace(/\s*\n\s*/g, " ").trim()).filter(Boolean);
   const out = []; let cur = "";
@@ -571,7 +602,7 @@ function pagesDe(txt) {
   morceaux.forEach(({ t, suite }) => { const c = cout(t); if (cur && poids + c > lim) { out.push(cur); cur = t; poids = c; } else { cur = cur ? cur + (suite ? " " : "\n") + t : t; poids += c; } });
   if (cur) out.push(cur); return out.length ? out : [""];
 }
-const brut = (html) => String(html || "").replace(/<br\s*\/?>/gi, "\n").replace(/<\/(p|div|li|h\d)>/gi, "\n\n").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;|&rsquo;/g, "’").replace(/\n{3,}/g, "\n\n").trim();
+const brut = (html) => String(html || "").replace(/<br\s*\/?>/gi, "\n").replace(/<\/(p|div|li|h\d)>/gi, "\n\n").replace(/<\/(b|strong)>\s*(?=\S)/gi, "</$1> ").replace(/(?<=[^\s>])<(b|strong)(?:\s[^>]*)?>/gi, " <$1>").replace(/<\/span>\s*(?=<(?:b|strong)(?:\s|>))/gi, "</span> ").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;|&rsquo;/g, "’").replace(/\n{3,}/g, "\n\n").trim();
 const estIntime = (id, s) => /^c6_/.test(id) || /^c13g_(soft|secret)_/.test(id) || /intim/i.test(String(s && s.music || ""));
 // séquences du moteur sans équivalent dans le prototype (QTE chronométrés) : la scène du moteur reste affichée le temps de la séquence
 function mondeLibreActif() {
@@ -637,6 +668,8 @@ function texteCombat() {
 }
 // chronomètre de duel actif (Temps / Réflexe) : le texte doit être lisible tout de suite
 const chronoActif = (hud) => /id="[^"]*Timer"[^>]*>\s*\d+([.,]\d+)?\s*s/i.test(hud || "");
+function effetPacteBouton(b, eff) { if (/^[+-]?\d+$/.test(b.dataset.baPacte || "")) eff.pacteNaiah = Number(b.dataset.baPacte); return eff; }
+function conditionsBouton(b, smalls) { return b.dataset.baRequirements || smalls.filter((x) => /(?:^| · )(?:Requis(?: narratif)?|Pré-requis)\s*:/i.test(x)).join(" · "); }
 function lireMoteur() {
   const s0 = ST(); const id = s0.scene; const s = S_()[id] || {};
   const stage = document.getElementById("stage"), bgEl = document.getElementById("bg");
@@ -667,12 +700,21 @@ function lireMoteur() {
       || (!combat && liste.length === btns.length ? liste[i] : null);
     let eff = {};
     try { if (ch) { const f = fn("choiceValueEffects"); eff = f ? f(ch) : (ch.effects || {}); } }
-    catch { eff = (ch && ch.effects) || {}; }
-    // gemmes duel : effects numériques hors START_STATS sur le bouton (hint) — laisser vide si inconnu
+    catch { eff = {}; }
+    const intro = String(id || "").startsWith("intro_"), actuel = valeursObservees(intro);
+    const maxIntro = val("INTRO_VALUE_MAX", null);
+    eff = Object.fromEntries(Object.entries(eff || {}).filter(([,v]) => typeof v === "number" && Number.isFinite(v)).map(([k,v]) => {
+      if (typeof actuel[k] !== "number") return [k,v];
+      const cible = Math.max(0, actuel[k] + v);
+      return [k, intro && Number.isFinite(maxIntro) ? Math.min(maxIntro,cible) - actuel[k] : cible - actuel[k]];
+    }));
+    eff = effetPacteBouton(b,eff);
+    // gemmes duel : seuls les effets renseignés par le moteur sont utilisés.
     const smalls = [...b.querySelectorAll("small:not(.devReward)")].map((x) => x.textContent.trim()).filter(Boolean);
-    const note = (ch && typeof ch.note === "string" && ch.note) || (!combat ? smalls.join(" · ") : (smalls[0] || ""));
+    const note = smalls.filter((x) => !/^Requis\s*:/i.test(x)).join(" · ") || (ch && typeof ch.note === "string" ? ch.note : "");
+    const req = conditionsBouton(b, smalls);
     const label = lab || (ch && ch.label) || "";
-    return { b, ch, label, note, eff: eff || {}, verrou: b.disabled || b.classList.contains("lockedChoice") || b.classList.contains("locked"), req: ch && ch.requires };
+    return { b, ch, label, note, eff: eff || {}, verrou: b.disabled || b.classList.contains("lockedChoice") || b.classList.contains("locked"), req };
   });
   // Duel en suspens (interlude du roman entre deux tours d’un duel du final) : le HUD reste affiché, en compact.
   const interlude = !combat && !!(stage && stage.classList.contains("fdInterlude"));
@@ -717,7 +759,7 @@ function empreinte() {
   for (const im of document.querySelectorAll("#chars img")) e += "\u241fc" + (im.getAttribute("src") || "") + "\u241e" + im.style.display + "\u241e" + im.className;
   e += "\u241f" + (document.getElementById("speaker")?.textContent || "") + "\u241f" + (document.getElementById("sceneTitle")?.textContent || "") + "\u241f" + (document.getElementById("sceneSub")?.textContent || "");
   e += "\u241f" + (tx ? tx.childElementCount + "\u241e" + tx.textContent : "") + "\u241f" + TXT.html.length;
-  if (chx) { e += "\u241fk" + chx.className + (chx.hidden ? 1 : 0); for (const b of chx.getElementsByTagName("button")) e += "\u241fb" + ident(b) + b.className + (b.disabled ? 1 : 0) + (b.hidden ? 1 : 0) + b.style.display + "\u241e" + b.textContent; }
+  if (chx) { e += "\u241fk" + chx.className + (chx.hidden ? 1 : 0); for (const b of chx.getElementsByTagName("button")) e += "\u241fb" + ident(b) + b.className + (b.disabled ? 1 : 0) + (b.hidden ? 1 : 0) + b.style.display + "\u241e" + b.textContent + (b.dataset.baRequirements || "") + (b.dataset.baPacte || ""); }
   if (combat || inter) e += "\u241fh" + (document.getElementById("stats")?.innerHTML || "");
   return e;
 }
@@ -734,7 +776,7 @@ function majJeuCoeur(force) {
   if (J && J.emp === emp && !force && $(".jeu")) { compter("adapter.maj.inchangee"); return; }
   const M = lireMoteur(); const s = M.s; const ch = CHAP[CH_OF(M.id)] || D.chapters[0] || { label: "", title: "" };
   // clé de remontage : ni la jauge/chrono du HUD, ni les chiffres du texte (décompte) ne relancent la page
-  const cle = M.id + "|" + (M.combat ? normTxt(M.text).replace(/\d+([.,]\d+)?\s*s?\b/g, "#").length : M.text.length) + "|" + M.choix.map((c) => c.label + (c.verrou ? "!" : "")).join("/") + "|" + (M.cont ? 1 : 0) + "|" + (M.combat ? 1 : 0);
+  const cle = M.id + "|" + (M.combat ? normTxt(M.text).replace(/\d+([.,]\d+)?\s*s?\b/g, "#").length : M.text.length) + "|" + M.choix.map((c) => c.label + (c.verrou ? "!" : "") + "|" + c.req + "|" + c.note + "|" + JSON.stringify(c.eff)).join("/") + "|" + (M.cont ? 1 : 0) + "|" + (M.combat ? 1 : 0);
   const intime = estIntime(M.id, s); PB.classList.toggle("intime", intime);
   if (J && J.cle === cle && !force && $(".jeu")) {
     J.M = M; J.emp = emp; compter("adapter.maj.legere"); // boutons du moteur frais (le moteur peut re-rendre #choices sans changer les libellés)
@@ -745,13 +787,14 @@ function majJeuCoeur(force) {
   const memeFond = J && $(".jeu") && J.M.bg === M.bg && J.M.video === M.video;
   // combat : une seule page défilante (pas de pagination qui coupe la consigne d’un tour chronométré)
   const pages = M.combat ? [M.text] : pagesDe(M.text);
-  const prev = J; J = { id: M.id, M, s, pages, p: 0, plein: false, auto: prev ? prev.auto : false, cle, emp, chrono: M.combat && chronoActif(M.hud) }; compter("adapter.maj.complete");
+  const prev = J; const memePage = prev && !M.combat && prev.id === M.id && prev.M.text === M.text;
+  J = { id: M.id, M, s, pages, p: memePage ? Math.min(prev.p,pages.length-1) : 0, plein: false, auto: prev ? prev.auto : false, cle, emp, chrono: M.combat && chronoActif(M.hud) }; compter("adapter.maj.complete");
   if (!memeFond) {
     fond(); particules(intime ? 34 : 18);
     monter(`<section class="jeu ${M.zoom ? "zoom" : ""} ${M.combat ? "combat" : ""}">
     <div class="jeu-bg" style="background-image:url('${esc(M.bg)}')">${M.video ? `<video class="jeu-video" src="${esc(M.video)}" muted loop playsinline autoplay></video>` : ""}</div><div class="jeu-voile"></div>
     <div class="sprites"></div>
-    <header class="jeu-lieu z-hud"><button class="btn-ui ico" data-act="ui" title="Interface (H)" aria-label="Changer l’interface (touche H)"><i aria-hidden="true"></i></button><span class="cote z-lbl">${esc(ch.key === "intro" ? "✦" : (ch.label || "").replace("Chapitre ", ""))}</span><div class="jl-t"><small>${esc(ch.label)} · ${esc(ch.title)}</small><b></b></div></header>
+    <header class="jeu-lieu z-hud"><button class="btn-ui ico" data-act="ui" title="Interface (H)" aria-label="Changer l’interface (touche H)"><i aria-hidden="true"></i></button><span class="cote z-lbl">${esc(ch.key === "intro" ? "✦" : (ch.label || "").replace("Chapitre ", ""))}</span><div class="jl-t"><small>${esc(intituléChapitre(ch))}</small><b></b></div></header>
     <nav class="jeu-hud z-hud" aria-label="Menu de jeu">
       <button class="dos-o dos ico" style="--dc:#5a1e2e;--h:118" data-act="ov" data-ov="journal" aria-label="Journal"><i>❦</i><span>Journal</span></button>
       <button class="dos-o dos ico" style="--dc:#1b2a5c;--h:132" data-act="ov" data-ov="signets" aria-label="Signets"><i>⚑</i><span>Signets</span></button>
@@ -773,18 +816,19 @@ function majJeuCoeur(force) {
       </article>
     </div>
   </section>`, "e-jeu");
-    orner($("#ecran")); appliquerUI();
+    orner($("#ecran")); appliquerUI(); surveillerDisposition();
     $(".jeu").addEventListener("click", (ev) => { if (ev.target.closest("button, .choix, a, .combat-hud")) return; avancer(); });
     const v = $(".jeu-video"); if (v) { v.muted = true; v.play().catch(() => {}); }
   }
   const hudEl = $(".combat-hud"); if (hudEl) { hudEl.hidden = !M.hud; hudEl.innerHTML = M.hud; }
   $(".jeu")?.classList.toggle("combat", M.combat);
+  $(".jeu")?.classList.toggle("cadran", M.id === "c5_sage_start");
   window.playStorySceneCamera?.($(".jeu-bg"), M.id, s.camera);
   majSprites(M.chars, M.speaker); majLieu(); afficherPage(!!J.chrono);
   jouerMusique(pisteEcran());
 }
 function majLieu() {
-  const M = J.M; const b = $(".jl-t b"); if (b) b.textContent = `${M.title}${M.sub ? " — " + M.sub : ""}`;
+  const M = J.M; const b = $(".jl-t b"); if (b) { b.textContent = `${M.title}${M.sub ? " — " + M.sub : ""}`; b.title = b.textContent; }
   majDevScene();
 }
 function majDevScene() {
@@ -863,14 +907,9 @@ function afficherPage(direct) {
 }
 // déclenche l’action exacte portée par le bouton du moteur (gestionnaire posé par le moteur et ses correctifs)
 function declencher(b) {
-  if (!b) return false;
-  try {
-    const ev = new MouseEvent("click", { bubbles: true, cancelable: true, view: window });
-    if (typeof b.onclick === "function") { b.onclick.call(b, ev); return true; }
-    b.dispatchEvent(ev);
-    if (!ev.defaultPrevented) b.click();
-    return true;
-  } catch (e) { console.warn("[biblio] action moteur", e); return false; }
+  if (!b || b.disabled) return false;
+  try { b.click(); return true; }
+  catch (e) { console.warn("[biblio] action moteur", e); return false; }
 }
 function avancer() {
   if (!J) return; if (!J.plein) { clearInterval(typeT); afficherPage(true); return; }
@@ -885,28 +924,35 @@ function suivante() {
   const nx = M.s.next; if (nx && fn("go")) { fn("go")(nx); planifierMaj(); return; }
   ouvrirCouche("fin");
 }
-function apresJeu(q) { if (!J) return; if (q.has("choix")) { J.p = J.pages.length - 1; afficherPage(true); } else if (q.has("p")) { J.p = Math.min(+q.get("p"), J.pages.length - 1); afficherPage(true); } if (q.get("ov")) ouvrirCouche(q.get("ov"), q); }
+function apresJeu(q) { if (!J) return; if (q.has("choix")) { J.p = J.pages.length - 1; afficherPage(true); } else if (q.has("p") && Number.isFinite(+q.get("p"))) { J.p = Math.max(0, Math.min(Math.trunc(+q.get("p")), J.pages.length - 1)); afficherPage(true); } if (q.get("ov")) ouvrirCouche(q.get("ov"), q); }
 function allerSceneMoteur(id) { const s = ST(); if (!S_()[id]) return; if (!Array.isArray(s.history)) s.history = []; if (s.scene && s.scene !== id) s.history.push(s.scene); s.scene = id; moteurJeu(); fn("save")?.(); if (PB.dataset.ecran !== "jeu") { H = "#/jeu"; route(); } else majJeu(true); }
 function montrerChoix() {
   const box = $(".choix"); const coul = ["#5a1e2e", "#1b2a5c", "#4a2e1c", "#3a2160", "#15403a"];
   const intime = PB.classList.contains("intime");
-  box.innerHTML = `<p class="question z-lbl"><i aria-hidden="true">${intime ? "♥" : "◆"}</i> ${intime ? "La réponse d’Hylee" : (fn("sylviniaChoiceHeader")?.(J.id) || (J.M.combat ? "La riposte d’Hylee" : "Le choix d’Hylee"))}</p>` +
+  box.innerHTML = `<p class="question z-lbl"><i aria-hidden="true">${intime ? "♥" : "◆"}</i> ${esc(fn("sylviniaChoiceHeader")?.(J.id) || (intime ? "La réponse" : J.M.combat ? "La riposte" : "Le choix"))}</p>` +
     J.M.choix.map((c, i) => { const m = c.verrou; const strat = /^Choix stratégique/i.test(brut(c.label)); const lab = brut(c.label).replace(/^Choix stratégique\s*:\s*/i, "");
-      const gems = Object.entries(c.eff || {}).filter(([, v]) => v).map(([k, v]) => { const V = VLAB[k] || [k, k, k.slice(0, 2).toUpperCase()]; return `<span class="gem z-lbl" style="--v:var(--v-${k},var(--or))" title="${V[1]} ${v > 0 ? "+" : ""}${v}"><span class="gl">${V[1]}</span><span class="gc">${V[2]}</span> ${v > 0 ? "+" : ""}${v}</span>`; }).join("");
-      const req = m && c.req ? Object.entries(c.req).map(([k, v]) => `${(VLAB[k] || [k, k, k])[2]} ${v}`).join(" · ") : "";
-      const note = brut(c.note || "").replace(/^Requis\s*:[^·]*·?\s*/i, "").replace(/^[A-ZÉa-zé\-]+ · /, "");
+      const gems = Object.entries(c.eff || {}).filter(([, v]) => v).map(([k, v]) => { const V = VLAB[k] || [k, k, k.slice(0, 2).toUpperCase()]; return `<span class="gem z-lbl" style="--v:var(--v-${k},var(--or))" title="Effet prévu : ${esc(V[1])} ${v > 0 ? "+" : ""}${v}"><span class="gl">${V[1]}</span><span class="gc">${V[2]}</span> ${v > 0 ? "+" : ""}${v}</span>`; }).join("");
+      const req = c.req || "";
+      const note = brut(c.note || "");
       return `<button class="ch dos ${i === 0 ? "actif" : ""} ${m ? "verrou" : ""} ${strat ? "strat" : ""}" style="--dc:${coul[i % coul.length]};--r:${[30, 0, 56, 14, 40][i % 5]}" data-i="${i}" ${m ? 'aria-disabled="true"' : ""}>
-        <span class="n">${ROM[i + 1] || i + 1}</span><span class="ch-t"><strong>${strat ? '<small class="strat-l">★ Choix stratégique</small>' : ""}${esc(lab)}</strong>${note ? `<em>${esc(note)}</em>` : ""}</span>
-        <span class="g">${m ? `<span class="req">🔒&#xFE0E; ${esc(req || "verrouillé")}</span>` : G.reg.facile ? gems : ""}</span></button>`; }).join("");
+        <span class="n">${ROM[i + 1] || i + 1}</span><span class="ch-t"><strong>${strat ? '<small class="strat-l">★ Choix stratégique</small>' : ""}${esc(lab)}</strong>${req ? `<span class="req">${m ? "🔒 " : ""}${esc(req)}</span>` : m ? '<span class="req">🔒 Condition non précisée par le moteur</span>' : ""}${note ? `<em>${esc(note)}</em>` : ""}</span>
+        <span class="g">${!m && G.reg.facile ? gems : ""}</span></button>`; }).join("");
   box.hidden = false;
   const sel = (i) => $$(".ch", box).forEach((b, j) => b.classList.toggle("actif", j === i));
   $$(".ch", box).forEach((b, i) => { b.addEventListener("pointerenter", () => sel(i)); b.addEventListener("focus", () => sel(i));
-    b.addEventListener("click", () => { const c = J.M.choix[i]; if (b.classList.contains("verrou")) { toast(c.req ? "Ce choix demande davantage de " + Object.keys(c.req).map((k) => (VLAB[k] || [k, k])[1]).join(", ") + "." : "Ce choix n’est pas encore accessible."); return; } choisir(c); }); });
+    b.addEventListener("click", () => { const c = J.M.choix[i]; if (b.classList.contains("verrou")) { toast(c.req ? esc(c.req) : "Ce choix n’est pas encore accessible."); return; } choisir(c); }); });
+}
+function valeursObservees(intro) {
+  const etat = ST();
+  const valeurs = { ...(intro ? etat.introStats || {} : etat.stats || {}) };
+  if (!intro && typeof etat.c7Naiah?.pacte === "number") valeurs.pacteNaiah = etat.c7Naiah.pacte;
+  return valeurs;
 }
 function choisir(c) {
-  son("choix"); const eff = Object.entries(c.eff || {}).filter(([, v]) => v);
-  G.journal.push({ id: J.id, choix: brut(c.label), eff: c.eff || {} }); sauver();
-  if (eff.length) toast(eff.map(([k, v]) => `<span class="gem" style="--v:var(--v-${k},var(--or))">${VLAB[k] ? VLAB[k][1] : k} ${v > 0 ? "+" : ""}${v}</span>`).join(" "), "gemmes");
+  if (!c.b || c.b.disabled || !c.b.isConnected) { planifierMaj(); return; }
+  son("choix");
+  const sceneChoisie = J.id, intro = String(sceneChoisie || "").startsWith("intro_");
+  const avant = valeursObservees(intro);
   const next = c.ch && c.ch.next;
   const versMenu = next === "menu";
   const storyTarget = next && String(next).startsWith("story_world_");
@@ -914,6 +960,16 @@ function choisir(c) {
   let ok = declencher(c.b);
   if (!ok && c.ch && fn("choose")) { try { fn("choose")(c.ch); ok = true; } catch (e) { console.warn("[biblio] choose", e); } }
   if (!ok && next && fn("go")) { try { fn("go")(next); ok = true; } catch (e) { console.warn("[biblio] go", e); } }
+  if (ok) {
+    // Récompenses effectivement constatées, après le clic moteur (l'état reste maître).
+    const apres = valeursObservees(intro), reels = {};
+    for (const [k,v] of Object.entries(apres)) {
+      if (typeof v === "number" && typeof avant[k] === "number" && v !== avant[k]) reels[k] = v - avant[k];
+    }
+    const eff = Object.entries(reels);
+    G.journal.push({ id: sceneChoisie, choix: brut(c.label), eff: reels }); sauver();
+    if (eff.length) toast(eff.map(([k,v]) => `<span class="gem" style="--v:var(--v-${esc(k)},var(--or))">${esc(VLAB[k]?.[1] || k)} ${v > 0 ? "+" : ""}${v}</span>`).join(" "), "gemmes");
+  }
   if (versMenu) setTimeout(() => { if (!document.body.classList.contains("ba-monde")) ouvrirCouche("fin"); }, 480);
   // laisser openPeriod / QTE poser sw-open ou ba-passe avant de rafraîchir
   setTimeout(() => { syncCouches(); if (!document.body.classList.contains("ba-monde") && !document.body.classList.contains("ba-passe")) planifierMaj(); }, storyTarget ? 80 : 40);
@@ -954,13 +1010,13 @@ window.addEventListener("keydown", (e) => {
 function navListe(sel, d) { const L = $$(sel); if (!L.length) return; let i = L.findIndex((b) => b.classList.contains("actif")); i = (i + d + L.length) % L.length; L.forEach((b, j) => b.classList.toggle("actif", j === i)); L[i].focus({ preventScroll: true }); }
 
 /* ---------- Couches (fenêtres) ---------- */
-function fermerCouche() { $("#couche").innerHTML = ""; $("#couche").className = ""; $$(".dos-v.emprunte").forEach((d) => d.classList.remove("emprunte")); }
+function fermerCouche() { $("#couche").innerHTML = ""; $("#couche").className = ""; $$(".dos-v.emprunte").forEach((d) => d.classList.remove("emprunte")); queueMicrotask(synchroniserChronoC7); }
 function fenetre(titre, kicker, corps, cls = "") {
   $("#couche").className = "ouverte"; $("#couche").innerHTML = `<div class="voile-c" data-act="fermer"></div>
     <section class="fen verre z-pan ${cls}" role="dialog" aria-modal="true" aria-label="${esc(titre)}" data-orn>
       <header class="fen-tete z-hud"><div><p class="kicker">${kicker}</p><h2 class="fen-titre">${titre}</h2></div><button class="rond ico fermer" data-act="fermer" aria-label="Fermer">✕</button></header>
       <div class="fen-corps">${corps}</div></section>`;
-  orner($("#couche"));
+  orner($("#couche")); synchroniserChronoC7();
 }
 function confirmer(t, msg, ok, f) { fenetre(t, "Confirmation", `<p class="conf-msg">${msg}</p><div class="conf-act"><button class="btn" data-act="fermer"><span>Annuler</span></button><button class="btn-or" id="confOk"><span>${ok}</span></button></div>`, "petite");
   $("#confOk").onclick = () => { fermerCouche(); f(); }; }
@@ -982,7 +1038,7 @@ function ouvrirCouche(type, q) {
     fenetre("Signets", "Ranger ou reprendre un emprunt", htmlSignets(PB.dataset.ecran === "jeu"), "large");
   } else if (type === "fin") {
     const ch = CHAP[CH_OF(ST().scene)] || { label: "", title: "" }; const s = ST().stats || {};
-    fenetre("Fin du chapitre", `${esc(ch.label)} · ${esc(ch.title)}`, `<div class="fin-txt"><span class="fin-cul" aria-hidden="true">❦</span><p>Le volume se referme ici. Vos choix ont été inscrits au registre ; le récit se poursuit dans le volume suivant de la bibliothèque.</p>
+    fenetre("Fin du chapitre", esc(intituléChapitre(ch)), `<div class="fin-txt"><span class="fin-cul" aria-hidden="true">❦</span><p>Le volume se referme ici. Vos choix ont été inscrits au registre ; le récit se poursuit dans le volume suivant de la bibliothèque.</p>
       <div class="fin-stats">${VALS.map(([k, l]) => `<span class="gem" style="--v:var(--v-${k})">${l} ${s[k] || 0}</span>`).join("")}</div></div>
       <div class="conf-act"><button class="btn" data-go="#/progression" data-retour="#/titre"><span>Voir le registre</span></button><button class="btn" data-go="#/chapitres" data-retour="#/titre"><span>Autres volumes</span></button><button class="btn-or" data-go="#/titre"><span>Écran titre</span></button></div>`, "petite");
   } else if (type === "nemesis") { carnetNemesis(q && q.get ? q.get("f") : null); }
@@ -1021,9 +1077,9 @@ actions.effacer = (b) => confirmer("Effacer le signet", "Retirer ce signet de la
 function rafraichirSignets() { const box = $(".signets"); if (!box) return; box.outerHTML = htmlSignets(PB.dataset.ecran === "jeu"); }
 function ecranSignets() {
   fond("biblio", IMG("bibliotheque.webp")); particules(20);
-  const n = slots().filter((s) => s.scene).length;
-  monter(`<section class="page-livre">${entete("Fiches d’emprunt", "Signets", retourVers, `<span class="compteur z-lbl"><b>${n}</b> / 7<em>rangés</em></span>`)}
-    <div class="pl-corps verre z-pan" data-orn>${htmlSignets(false)}<p class="note-bas">Ranger un nouveau signet se fait en cours de lecture (onglet <b>Signets</b>). Le signet automatique suit la dernière page lue.</p></div></section>`, "e-signets");
+  const n = slots().filter((s) => s.slot !== 0 && s.scene).length;
+  monter(`<section class="page-livre">${entete("Fiches d’emprunt", "Signets", retourVers, `<span class="compteur z-lbl"><b>${n}</b> / 6<em>manuels</em></span>`)}
+    <div class="pl-corps verre z-pan" data-orn>${htmlSignets(false)}<p class="note-bas">Ranger un nouveau signet se fait en cours de lecture (onglet <b>Signets</b>). Six emplacements manuels, plus un signet automatique distinct.</p></div></section>`, "e-signets");
 }
 
 /* ---------- Codex ---------- */
@@ -1101,19 +1157,24 @@ function ecranProgression() {
   fond("biblio", IMG("bibliotheque.webp")); particules(18);
   const s = ST(); const stats = s.stats || {}; const inv = (s.inventory || []).filter((k) => D.items[k]); const mem = (s.memories || []).filter((k) => D.memories[k]);
   const pt = fn("progressTier"); const palier = (k, v) => { try { return pt ? pt(k, v) : ""; } catch { return ""; } };
-  const barre = ([k, l]) => { const v = stats[k] || 0, cap = D.caps[k] || 25; return `<div class="valeur" style="--v:var(--v-${k})"><div class="val-tete"><span class="val-gem" aria-hidden="true"></span><b>${l}</b><span class="val-pal">${palier(k, v)}</span><strong>${v}</strong></div><div class="val-piste"><em style="width:${Math.min(100, v / cap * 100)}%"></em><i style="left:${8 / cap * 100}%"></i><i style="left:${16 / cap * 100}%"></i></div></div>`; };
+  const barre = ([k, l]) => {
+    const v = typeof stats[k] === "number" ? stats[k] : 0, repere = Number(D.caps[k]) > 0 ? Number(D.caps[k]) : null;
+    const tier = k === "lien" ? fn("remeriiPerceptionTier")?.(v)?.title || palier(k,v) : palier(k,v);
+    const info = repere ? `Repère visuel : ${repere}, valeur réelle : ${v} (sans plafond)` : `Valeur réelle : ${v}`;
+    return `<div class="valeur" style="--v:var(--v-${k})" title="${esc(info)}"><div class="val-tete"><span class="val-gem" aria-hidden="true"></span><b>${l}</b><span class="val-pal">${esc(tier)}</span><strong>${v}</strong></div>${repere ? `<div class="val-piste" aria-label="${esc(info)}"><em style="width:${Math.max(0,Math.min(100,v/repere*100))}%"></em></div><small class="val-repere">Repère visuel ${repere}${v > repere ? " · dépassé" : ""}</small>` : ""}</div>`;
+  };
   const fiche = (o, cls) => `<article class="fiche-cat ${cls}"><span class="fc-ico" aria-hidden="true">${esc(o.icon || "✦")}</span><div><small>${esc(o.type || o.chapter || "")}</small><b>${esc(o.title)}</b><p>${esc(brut(o.body || ""))}</p></div></article>`;
   const N = nemesis(); const vide = (t) => `<p class="note-vide">${t}</p>`;
   const chronOk = Boolean(window.SylviniaGenerique?.debloque?.());
   const chron = window.SylviniaGenerique ? (chronOk
     ? `<button class="compteur z-lbl chronique-btn" data-act="ov" data-ov="chronique" aria-label="Ouvrir Ma Chronique"><b>✦</b><em>Ma Chronique</em></button>`
     : `<span class="compteur z-lbl chronique-btn verrou" aria-disabled="true" title="Se débloque en terminant le Tome I"><b>🔒&#xFE0E;</b><em>Ma Chronique</em></span>`) : "";
-  monter(`<section class="progression">${entete("Carnet d’Hylee · registre du voyage", "Progression", retourVers, `${chron}<button class="compteur z-lbl nemesis-btn" data-act="ov" data-ov="nemesis" aria-label="Ouvrir le Carnet du Némésis"><b>${N.trouves.length}</b> / ${N.ordre.length}<em>Carnet du Némésis</em></button>`)}
+  monter(`<section class="progression">${entete("Carnet du récit · registre du voyage", "Progression", retourVers, `${chron}<button class="compteur z-lbl nemesis-btn" data-act="ov" data-ov="nemesis" aria-label="Ouvrir le Carnet du Némésis"><b>${N.trouves.length}</b> / ${N.ordre.length}<em>Fragments du Némésis</em></button>`)}
     <div class="prog-corps">
-      <section class="reg-col verre z-pan" data-orn><h2 class="col-titre">Valeurs d’Hylee</h2>${VALS.slice(0, 4).map(barre).join("")}
-        <div class="lien-remerii">${barre(VALS[4])}<p class="lr-note">Le regard de Remerii : chaque choix qui la touche s’inscrit ici.</p></div></section>
+      <section class="reg-col verre z-pan" data-orn><h2 class="col-titre">Valeurs globales du récit</h2>${VALS.slice(0, 4).map(barre).join("")}
+        <div class="lien-remerii">${barre(VALS[4])}<p class="lr-note">Le regard de Remerii · valeur cumulative. Les repères de la jauge indiquent des paliers, pas un maximum.</p></div></section>
       <section class="reg-col verre z-pan" data-orn><h2 class="col-titre">Inventaire <b>${inv.length}</b></h2><div class="fiches">${inv.map((k) => fiche(D.items[k], "objet")).join("") || vide("Le sac d’Hylee est encore léger : les objets s’y rangent au fil des chapitres.")}</div></section>
-      <section class="reg-col verre z-pan" data-orn><h2 class="col-titre">Souvenirs <b>${mem.length}</b></h2><div class="fiches">${mem.map((k) => fiche(D.memories[k], "souvenir")).join("") || vide("Les souvenirs se gravent ici à mesure que le lien se tisse.")}</div></section>
+      <section class="reg-col verre z-pan" data-orn><h2 class="col-titre">Souvenirs de progression <b>${mem.length}</b></h2><div class="fiches">${mem.map((k) => fiche(D.memories[k], "souvenir")).join("") || vide("Les souvenirs se gravent ici à mesure que le lien se tisse.")}</div></section>
     </div></section>`, "e-progression");
 }
 function nemesis() {
@@ -1339,7 +1400,7 @@ function observer() {
       if (cache) { if (r.type === "childList" || (r.type === "attributes" && r.attributeName !== "style" && r.attributeName !== "src")) { utile = true; break; } continue; }
       const c = categorie(r, cible); if (window.SylviniaPerf?.on) compter("adapter.cat." + c); if (c !== "interface") utile = true; }
     if (utile) planifierMaj();
-  }).observe(cible, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["class", "disabled", "hidden", "style", "src"] });
+  }).observe(cible, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["class", "disabled", "hidden", "style", "src", "data-ba-requirements", "data-ba-pacte"] });
   // filet de sécurité léger : contrôle d’empreinte périodique (rien n’est relu si rien n’a changé)
   setInterval(() => { if (!document.hidden && actif() && PB.dataset.ecran === "jeu" && !document.body.classList.contains("ba-passe") && !document.body.classList.contains("ba-monde")) planifierMaj(); }, 400);
   new MutationObserver(() => { if (!actif() || syncCouches._cleanQte) return; const avant = document.body.classList.contains("ba-monde"); syncCouches();
