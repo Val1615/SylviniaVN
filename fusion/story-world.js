@@ -174,6 +174,13 @@
       const period = periodById(id);
       if (period) previous.periodRuns[id] = normaliseRun(period, previous.periodRuns[id]);
     });
+    // Compatibilité des anciens parcours : seul le moment effectivement conclu valide le plan.
+    const prepRun = previous.periodRuns['algratal-apres-conseil'];
+    if (prepRun && (prepRun.completedActivities.includes('caserne/preparation-combat') ||
+      prepRun.completedActivities.includes('preparation-combat') ||
+      prepRun.actions.some((action) => action.spotId === 'caserne' && action.activityId === 'preparation-combat'))) {
+      setFlag('c14GroupRetreatPlan', true);
+    }
     if (previous.activePeriod && !periodById(previous.activePeriod)) previous.activePeriod = null;
     state.storyWorld = previous;
     return previous;
@@ -612,7 +619,7 @@
       }).join("")
       : `<span class="sw-stat"><small>Perspective</small> <b>${escapeHtml(period.perspective)}</b></span>`;
     document.getElementById("swStatus").innerHTML = `
-      <span class="sw-time"><b>${complete ? "Temps écoulé" : escapeHtml(slot.label)}</b><small>${Math.min(run.slot, period.maxActions)}/${period.maxActions}</small></span>
+      <span class="sw-time"><b>${complete ? "Temps écoulé" : escapeHtml(slot.label)}</b><small>${Math.min(run.slot, period.maxActions)}/${period.maxActions} utilisés</small></span>
       ${stats}`;
   }
 
@@ -629,7 +636,7 @@
         <span class="sw-spot-icon">${escapeHtml(spot.icon)}</span><span><strong>${escapeHtml(spot.shortName)}</strong><small>${escapeHtml(status)}</small></span>
       </button>`;
     }).join("");
-    panel.innerHTML = `<div class="sw-drawer-intro"><span>Lieux disponibles</span><p>Choisir un lieu replie automatiquement ce panneau pour rendre la scène au décor.</p></div><div class="sw-spot-list">${spots}</div>`;
+    panel.innerHTML = `<div class="sw-drawer-intro"><span>Lieux disponibles</span><p>Choisir un lieu replie ce panneau sans dépenser de créneau. Seule une activité conclue consomme un créneau.</p></div><div class="sw-spot-list">${spots}</div>`;
   }
 
   function activityStatusText(value, activity) {
@@ -736,7 +743,7 @@
             <p class="sw-dialogue-text">${escapeHtml(current.text || "").replace(/\n/g, "<br>")}</p>
           </div>
           <div class="sw-dialogue-actions sw-sequence-actions">
-            <span class="sw-actions-label">Échange ${session.step + 1}/${sequence.length}</span>
+            <span class="sw-actions-label">${phase === "opening" ? "Dialogue" : "Conséquence"} · Page ${session.step + 1}/${sequence.length}</span>
             <div class="sw-sequence-progress" aria-hidden="true"><i style="width:${Math.round(((session.step + 1) / sequence.length) * 100)}%"></i></div>
             <button type="button" class="sw-primary-button" data-sw-action="advance-scene">${escapeHtml(actionLabel)} ›</button>
           </div>
@@ -1313,7 +1320,14 @@
       resolveRhythmBeat(true);
     } else if (action === "skip-minigame") {
       completeMiniGame({ type: "skipped", score: 0, max: 1, skipped: true });
-    } else if (action === "finish") completePeriod();
+    } else if (action === "finish") {
+      const remaining = Math.max(0, activePeriod.maxActions - run.slot);
+      if (remaining > 0) {
+        const detail = remaining === 1 ? "Il reste 1 créneau." : `Il reste ${remaining} créneaux.`;
+        if (!window.confirm(`${detail}\nReprendre le récit clôt définitivement ce temps libre pour ce parcours. Les activités déjà conclues sont conservées ; les moments non terminés seront abandonnés. Seul un signet antérieur permet de revenir.\n\nReprendre le récit ?`)) return;
+      }
+      completePeriod();
+    }
     else if (action === "title") returnToTitle();
   }
 
