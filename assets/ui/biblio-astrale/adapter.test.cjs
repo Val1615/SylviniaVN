@@ -104,3 +104,45 @@ assert(css.includes("justify-content:safe flex-end"));
 assert(css.includes("max-height:none;min-height:0;overflow:visible"));
 assert(css.includes("--ba-toast-height"));
 console.log("Bibliothèque astrale: requirements, single-click real gains, text separation, page return, timer UI, counters and CSS invariants OK");
+
+// S15 regression: production engine button must survive the Astrale adapter as an explicit action.
+function checkCadranStart(engine, adapter, assert) {
+  function extract(src, from, to) {
+    const i=src.indexOf(from), j=src.indexOf(to,i+from.length);
+    assert(i>=0 && j>i, from); return src.slice(i,j);
+  }
+  const engineFn=extract(engine,"function renderC5SageDuel(scene)","function finishC5SageDuel()");
+  const adapterFn=extract(adapter,"function effetPacteBouton(","\nfunction ecranJeu");
+  const elements={}, buttons=[];
+  const clazz=(initial="")=>({add(){},contains(n){return initial.split(" ").includes(n);}});
+  const get=(id)=>elements[id]??(elements[id]={classList:clazz(id==="stage"?"combatMode":""),querySelectorAll:()=>[],style:{},textContent:"",innerHTML:"",appendChild(b){buttons.push(b);}});
+  const mkButton=()=>({className:"",style:{},dataset:{},disabled:false,hidden:false,closest:()=>null,
+    get classList(){return clazz(this.className);},querySelector(){return this;},
+    cloneNode(){return {textContent:this.innerHTML.replace(/<[^>]+>/g,"").replace(/›/g,""),querySelectorAll:()=>[]};},
+    querySelectorAll:()=>[],click(){this.onclick?.();}});
+  const doc={getElementById:get,querySelectorAll:q=>q==="#choices button"?buttons:[],createElement:mkButton};
+  const state={scene:"c5_sage_start",stats:{},c5SageDuel:{step:0,waiting:false,clarity:0,fractures:0}};
+  const step={phase:"test",title:"test",speaker:"Saidin",text:"Question longue",choices:[]};
+  let timerStarts=0;
+  Object.defineProperty(get("choices"),"innerHTML",{set(){buttons.length=0;},get(){return "";}});
+  const no=()=>{};
+  const render=new Function("document","state","C5_SAGE_DUEL_STEPS","clearC5SageTimer","updateC5SageTimerDisplay","startC5SageTimer","getSceneChapterLabel","setStageBg","playMusic","paintSceneChars","updateDevUI","save","updateProgressUI",engineFn+"\nreturn renderC5SageDuel;")(doc,state,[step],no,no,()=>timerStarts++,()=>"",no,no,no,no,no,no);
+  const read=new Function("document","ST","S_","A_","texteCombat","brut","valeursObservees","val","fn",adapterFn+"\nreturn lireMoteur;")(doc,()=>state,()=>({}),()=>({}),()=>step.text,s=>String(s??""),()=>({}),()=>null,()=>null);
+  render({});
+  assert(timerStarts===0,"No timer before explicit start");
+  assert(buttons.length===1 && buttons[0].dataset.baAction==="cadran-start","Explicit start button");
+  const m=read();
+  assert(m.cont===null && m.choix.length===1,"Astrale must expose an actual choice, not generic advance");
+  assert(m.choix[0].label==="Commencer la manche (30 s)","Exact visible start label");
+  m.choix[0].b.click();
+  assert(timerStarts===1 && state.c5SageDuel.readyStep===0,"Only explicit click begins timer");
+  const continuation=mkButton(); continuation.className="choiceBtn continueBtn"; continuation.innerHTML="<span>Continuer</span>"; buttons.push(continuation);
+  assert(read().cont===buttons[0],"Standard continuation still works");
+}
+
+checkCadranStart(fs.readFileSync(path.join(__dirname,'../../../index.html'),'utf8'),src,assert);
+const logBeforeStart=log.length;
+ctx.choice={b:{disabled:false,isConnected:true,dataset:{baAction:'cadran-start'},click(){clicks++;}},ch:null,label:'Commencer la manche (30 s)',eff:{}};
+run('choisir(choice)');
+assert.equal(log.length,logBeforeStart,'Starting a timer is not a narrative choice');
+console.log('Cadran: explicit start in Astrale, no auto-start, no spurious journal choice');
